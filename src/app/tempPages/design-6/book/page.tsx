@@ -1,7 +1,6 @@
 import { BookingWizard } from "@/components/booking/booking-wizard";
 import { SafetyNotice } from "@/components/common/safety-notice";
 import { Container } from "@/components/ui/container";
-import { Section } from "@/components/ui/section";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { getSiteContent } from "@/lib/site-content.server";
 
@@ -14,19 +13,16 @@ export default async function Design6BookPage() {
   return (
     <div className="min-h-screen bg-gradient-to-b from-[#FBF7EF] via-[#FFF1F5] to-[#EFF8F2] py-12 md:py-20">
       <Container>
-        <div className="mb-12 text-center">
-          <SectionHeading
-            eyebrow={copy.bookPageEyebrow}
-            title={copy.bookPageTitle}
-            intro={copy.bookPageIntro}
-          />
-        </div>
+        <SectionHeading
+          eyebrow={copy.bookPageEyebrow}
+          title={copy.bookPageTitle}
+          intro={copy.bookPageIntro}
+          className="mx-auto mb-10 text-center md:mb-12"
+        />
 
-        <Section className="py-0">
-          <BookingWizard initialSessions={content.sessions} />
-        </Section>
+        <BookingWizard initialSessions={content.sessions} />
 
-        <div className="mt-16">
+        <div className="mx-auto mt-16 max-w-4xl">
           <SafetyNotice
             heading={content.legalAndSafety.safetyHeading}
             text={content.legalAndSafety.safetyText}
