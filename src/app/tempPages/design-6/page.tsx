@@ -15,7 +15,7 @@ import { clockMs, formatDuration, formatEventDateRange } from "@/lib/format";
 import { getSiteContent } from "@/lib/site-content.server";
 import type { EventWorkshopRow } from "@/types/database";
 import { Design6BookingCta } from "./components/design6-booking-cta";
-import { serviceCardTheme } from "./components/design6-theme";
+import { reviewCardClass, serviceCardTheme } from "./components/design6-theme";
 
 export const revalidate = 60;
 
@@ -322,15 +322,15 @@ export default async function Design6HomePage() {
               </p>
             ) : null}
             <ul className="mt-8 grid list-none gap-6 p-0 lg:grid-cols-3">
-              {approvedReviews.map((item) => (
+              {approvedReviews.map((item, idx) => (
                 <li key={item.id} className="min-w-0">
-                  <figure className="flex h-full flex-col rounded-card border border-pink-200/70 bg-white/90 p-6 shadow-soft">
+                  <figure className={`flex h-full flex-col rounded-card border p-6 shadow-soft ${reviewCardClass(idx)}`}>
                     <blockquote className="grow">
                       <p className="line-clamp-6 leading-relaxed text-neutral-700 [overflow-wrap:anywhere]">
                         {item.quote}
                       </p>
                     </blockquote>
-                    <figcaption className="mt-4 border-t border-pink-100 pt-3 font-semibold text-pink-700 [overflow-wrap:anywhere]">
+                    <figcaption className="mt-4 border-t border-[#EFE4D0] pt-3 font-semibold text-pink-700 [overflow-wrap:anywhere]">
                       — {item.display_name || "Anonymous"}
                     </figcaption>
                   </figure>

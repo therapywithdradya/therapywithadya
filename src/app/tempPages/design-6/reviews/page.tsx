@@ -5,16 +5,11 @@ import { SectionHeading } from "@/components/ui/section-heading";
 import { getTestimonials } from "@/lib/content";
 import { getSiteContent } from "@/lib/site-content.server";
 import type { TestimonialRow } from "@/types/database";
+import { reviewCardClass } from "../components/design6-theme";
 
 export const revalidate = 60;
 
 const BASE = "/tempPages/design-6";
-
-const cardPastels = [
-  "bg-white/95 border-pink-200/80",
-  "bg-[#FBF7EF] border-[#E3D5BC]/80",
-  "bg-[#FFF1F5] border-pink-200/80",
-];
 
 function StarRating({ rating }: { rating: number }) {
   const clamped = Math.min(5, Math.max(1, Math.round(rating)));
@@ -36,9 +31,7 @@ function TestimonialCard({ item, idx }: { item: TestimonialRow; idx: number }) {
   return (
     <li className="min-w-0">
       <figure
-        className={`flex h-full flex-col rounded-card border p-6 shadow-soft ${
-          cardPastels[idx % cardPastels.length]
-        }`}
+        className={`flex h-full flex-col rounded-card border p-6 shadow-soft ${reviewCardClass(idx)}`}
       >
         {typeof item.rating === "number" && item.rating > 0 ? (
           <div className="mb-4">
@@ -48,7 +41,7 @@ function TestimonialCard({ item, idx }: { item: TestimonialRow; idx: number }) {
         <blockquote className="grow">
           <p className="text-neutral-700 leading-relaxed [overflow-wrap:anywhere]">{item.quote}</p>
         </blockquote>
-        <figcaption className="mt-5 border-t border-neutral-200/70 pt-4 font-semibold text-pink-700 [overflow-wrap:anywhere]">
+        <figcaption className="mt-5 border-t border-[#EFE4D0] pt-4 font-semibold text-pink-700 [overflow-wrap:anywhere]">
           — {name}
         </figcaption>
       </figure>
