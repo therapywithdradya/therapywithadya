@@ -4,21 +4,21 @@ import { Design6Header } from "./components/design6-header";
 import { Design6Footer } from "./components/design6-footer";
 
 const design6Tokens = {
-  "--background": "#FFFDF7",
-  "--surface": "#F3F1FF",
-  "--ink": "#1E293B",
-  "--muted": "#475569",
-  "--primary": "#6366F1",
-  "--primary-hover": "#4F46E5",
+  "--background": "#FAF6EE",
+  "--surface": "#FDEEF3",
+  "--ink": "#171717",
+  "--muted": "#525252",
+  "--primary": "#171717",
+  "--primary-hover": "#000000",
   "--on-primary": "#FFFFFF",
-  "--accent": "#2E8B6E",
-  "--border": "#DCE2F2",
-  "--focus-ring": "#6366F1",
+  "--accent": "#2F7A55",
+  "--border": "#E3D5BC",
+  "--focus-ring": "#DB2777",
   "--success": "#15803D",
   "--error": "#B91C1C",
-  "--elevation-soft": "0 2px 14px rgb(99 102 241 / 0.07)",
-  "--elevation-card": "0 8px 28px rgb(99 102 241 / 0.09)",
-  "--elevation-nav": "0 2px 12px rgb(99 102 241 / 0.08)",
+  "--elevation-soft": "0 2px 14px rgb(23 23 23 / 0.06)",
+  "--elevation-card": "0 8px 28px rgb(23 23 23 / 0.09)",
+  "--elevation-nav": "0 2px 12px rgb(23 23 23 / 0.07)",
 } as CSSProperties;
 
 export default async function Design6Layout({
@@ -32,7 +32,7 @@ export default async function Design6Layout({
     <div
       id="design-6-root"
       style={design6Tokens}
-      className="flex min-h-screen flex-col bg-[#FFFDF7] text-[#1E293B] font-sans antialiased selection:bg-indigo-100 selection:text-indigo-900"
+      className="flex min-h-screen flex-col bg-[#FAF6EE] text-[#171717] font-sans antialiased selection:bg-pink-100 selection:text-pink-900"
     >
       <Design6Header
         siteName={content.brand.siteName}

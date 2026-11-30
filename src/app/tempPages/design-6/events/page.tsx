@@ -40,10 +40,10 @@ function splitEvents(
 function EventDateDisplay({ event }: { event: EventWorkshopRow }) {
   const when = formatEventDateRange(event.starts_at, event.ends_at, site.businessTimezone);
   if (!when.startIso) {
-    return <p className="mt-3 text-sm text-slate-500 [overflow-wrap:anywhere]">{when.text}</p>;
+    return <p className="mt-3 text-sm text-neutral-500 [overflow-wrap:anywhere]">{when.text}</p>;
   }
   return (
-    <p className="mt-3 text-sm text-slate-500 [overflow-wrap:anywhere]">
+    <p className="mt-3 text-sm text-neutral-500 [overflow-wrap:anywhere]">
       <time dateTime={when.startIso}>{when.startLabel}</time>
       {when.endIso && when.endLabel ? (
         <>
@@ -57,7 +57,7 @@ function EventDateDisplay({ event }: { event: EventWorkshopRow }) {
 
 function EventCard({ event }: { event: EventWorkshopRow }) {
   return (
-    <article className="flex h-full flex-col rounded-card border border-indigo-200/80 bg-white/95 shadow-soft overflow-hidden">
+    <article className="flex h-full flex-col rounded-card border border-pink-200/80 bg-white/95 shadow-soft overflow-hidden">
       {event.image_path ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
@@ -71,17 +71,17 @@ function EventCard({ event }: { event: EventWorkshopRow }) {
         />
       ) : null}
       <div className="flex flex-1 flex-col p-6">
-        <Badge className="w-fit bg-indigo-50 text-indigo-700 border-indigo-200">
+        <Badge className="w-fit bg-pink-50 text-pink-700 border-pink-200">
           {kindLabel(event.kind)}
         </Badge>
-        <h3 className="mt-3 font-heading text-[clamp(1.15rem,2vw,1.4rem)] text-slate-900 [overflow-wrap:anywhere]">
+        <h3 className="mt-3 font-heading text-[clamp(1.15rem,2vw,1.4rem)] text-neutral-900 [overflow-wrap:anywhere]">
           {event.title}
         </h3>
         <EventDateDisplay event={event} />
         {event.location ? (
-          <p className="mt-1 text-sm text-slate-500 [overflow-wrap:anywhere]">{event.location}</p>
+          <p className="mt-1 text-sm text-neutral-500 [overflow-wrap:anywhere]">{event.location}</p>
         ) : null}
-        <p className="mt-3 grow text-body text-slate-700 [overflow-wrap:anywhere]">
+        <p className="mt-3 grow text-body text-neutral-700 [overflow-wrap:anywhere]">
           {event.description}
         </p>
       </div>
@@ -100,19 +100,19 @@ export default async function Design6EventsPage() {
     <>
       <section
         aria-labelledby="events-page-title"
-        className="bg-gradient-to-b from-[#FFFDF2] to-[#F3F1FF] py-section"
+        className="bg-gradient-to-b from-[#FBF7EF] to-[#FDEEF3] py-section"
       >
         <Container>
-          <p className="font-heading text-xs font-semibold tracking-[0.18em] text-indigo-600 uppercase">
+          <p className="font-heading text-xs font-semibold tracking-[0.18em] text-pink-700 uppercase">
             {copy.eyebrow}
           </p>
           <h1
             id="events-page-title"
-            className="mt-3 font-heading text-display text-slate-900 [overflow-wrap:anywhere]"
+            className="mt-3 font-heading text-display text-neutral-900 [overflow-wrap:anywhere]"
           >
             {copy.title}
           </h1>
-          <p className="mt-4 max-w-[70ch] text-lead text-slate-600 [overflow-wrap:anywhere]">
+          <p className="mt-4 max-w-[70ch] text-lead text-neutral-600 [overflow-wrap:anywhere]">
             {copy.intro}
           </p>
         </Container>
@@ -121,13 +121,13 @@ export default async function Design6EventsPage() {
       {!hasAny ? (
         <section
           aria-labelledby="events-none-title"
-          className="bg-gradient-to-b from-[#EFF7FF] to-[#E6F2FC] py-section border-y border-sky-200/60"
+          className="bg-gradient-to-b from-[#F7F0E3] to-[#EFE4D0] py-section border-y border-[#E3D5BC]/60"
         >
           <Container>
-            <h2 id="events-none-title" className="font-heading text-heading text-slate-900 [overflow-wrap:anywhere]">
+            <h2 id="events-none-title" className="font-heading text-heading text-neutral-900 [overflow-wrap:anywhere]">
               {copy.title}
             </h2>
-            <p className="mt-6 text-slate-600">
+            <p className="mt-6 text-neutral-600">
               No events or workshops are scheduled right now. Check back soon or contact {content.brand.practitionerName} for custom bookings.
             </p>
           </Container>
@@ -136,7 +136,7 @@ export default async function Design6EventsPage() {
         <>
           <section
             aria-labelledby="events-upcoming-title"
-            className="bg-gradient-to-b from-[#EFF7FF] to-[#E6F2FC] py-section border-y border-sky-200/60"
+            className="bg-gradient-to-b from-[#F7F0E3] to-[#EFE4D0] py-section border-y border-[#E3D5BC]/60"
           >
             <Container>
               <SectionHeading
@@ -145,7 +145,7 @@ export default async function Design6EventsPage() {
                 title={copy.upcomingTitle}
               />
               {upcoming.length === 0 ? (
-                <p className="mt-6 text-slate-600">No upcoming events right now.</p>
+                <p className="mt-6 text-neutral-600">No upcoming events right now.</p>
               ) : (
                 <ul className="mt-8 grid list-none gap-6 p-0 md:grid-cols-2" role="list">
                   {upcoming.map((event) => (
@@ -161,7 +161,7 @@ export default async function Design6EventsPage() {
           {past.length > 0 ? (
             <section
               aria-labelledby="events-past-title"
-              className="bg-gradient-to-b from-[#FBF7EE] to-[#F5EDE0] py-section"
+              className="bg-gradient-to-b from-[#F7F0E3] to-[#EFE4D0] py-section"
             >
               <Container>
                 <SectionHeading
@@ -184,7 +184,7 @@ export default async function Design6EventsPage() {
 
       <section
         aria-labelledby="events-cta-title"
-        className="bg-gradient-to-r from-[#EAE8FF] via-[#EFF8F2] to-[#FFF5F7] py-section border-t border-indigo-100"
+        className="bg-gradient-to-r from-[#FCE4EC] via-[#EFF8F2] to-[#FFF5F7] py-section border-t border-[#E3D5BC]"
       >
         <Container>
           <SectionHeading
@@ -192,19 +192,19 @@ export default async function Design6EventsPage() {
             eyebrow={copy.ctaEyebrow}
             title={copy.ctaTitle}
           />
-          <p className="mt-4 max-w-[60ch] text-slate-600 [overflow-wrap:anywhere]">
+          <p className="mt-4 max-w-[60ch] text-neutral-600 [overflow-wrap:anywhere]">
             {copy.ctaText}
           </p>
           <div className="mt-8 flex flex-wrap gap-4">
             <Link
               href={`${BASE}/contact`}
-              className="inline-flex min-h-11 items-center rounded-button bg-indigo-500 px-6 font-semibold text-white shadow-xs hover:bg-indigo-600 transition"
+              className="inline-flex min-h-11 items-center rounded-button bg-neutral-900 px-6 font-semibold text-white shadow-xs hover:bg-black transition"
             >
               Enquire about events and workshops
             </Link>
             <Link
               href={`${BASE}/book`}
-              className="inline-flex min-h-11 items-center rounded-button border border-indigo-200 bg-white px-6 font-semibold text-indigo-700 shadow-xs hover:bg-indigo-50 transition"
+              className="inline-flex min-h-11 items-center rounded-button border border-pink-200 bg-white px-6 font-semibold text-pink-700 shadow-xs hover:bg-pink-50 transition"
             >
               {content.brand.bookLabel}
             </Link>

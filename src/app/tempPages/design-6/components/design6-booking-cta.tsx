@@ -18,21 +18,21 @@ export function Design6BookingCta({
   return (
     <section
       aria-labelledby={headingId}
-      className="scroll-mt-48 bg-gradient-to-r from-[#E4E1FF] via-[#E8EDFF] to-[#DFF3EC] py-section text-slate-800 border-y border-indigo-200/70"
+      className="scroll-mt-48 bg-neutral-950 py-section text-neutral-200 border-y border-neutral-800"
     >
       <Container className="max-w-3xl text-center">
         <h2
           id={headingId}
-          className="font-heading text-heading text-slate-900 [overflow-wrap:anywhere]"
+          className="font-heading text-heading text-white [overflow-wrap:anywhere]"
         >
           {title || site.home.bookingTitle}
         </h2>
-        <p className="mx-auto mt-4 max-w-xl text-lead text-slate-700 [overflow-wrap:anywhere]">
+        <p className="mx-auto mt-4 max-w-xl text-lead text-neutral-300 [overflow-wrap:anywhere]">
           {text ?? site.home.bookingText}
         </p>
         <Link
           href={`${BASE}/book`}
-          className="mt-8 inline-flex min-h-12 max-w-full items-center justify-center rounded-button bg-[#FFFDF2] border border-amber-200/80 px-6 font-semibold text-indigo-700 shadow-soft [overflow-wrap:anywhere] hover:bg-white hover:border-indigo-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 transition"
+          className="mt-8 inline-flex min-h-12 max-w-full items-center justify-center rounded-button bg-pink-300 px-6 font-semibold text-neutral-950 shadow-soft [overflow-wrap:anywhere] hover:bg-pink-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-300 transition"
         >
           {bookLabel || site.bookLabel}
         </Link>

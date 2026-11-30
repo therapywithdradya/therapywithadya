@@ -39,23 +39,30 @@ export function Design6Footer({ content }: { content?: EditableSiteContent }) {
       })
     : listedSocials();
 
-  const hasContact = Boolean(email || phone || whatsapp || location);
+  const waDigits = whatsapp ? whatsapp.replace(/\D/g, "") : "";
+  const waUrl = whatsapp?.startsWith("http")
+    ? whatsapp
+    : waDigits
+      ? `https://wa.me/${waDigits}`
+      : undefined;
+
+  const hasContact = Boolean(email || phone || waUrl || location);
 
   return (
-    <footer className="border-t border-indigo-100 bg-gradient-to-br from-[#F2F0FF] via-[#EEF7FF] to-[#EDF7F0] text-slate-800">
+    <footer className="border-t border-neutral-800 bg-neutral-950 text-[#EFE4D0]">
       <div className="mx-auto grid max-w-[75rem] gap-10 px-4 sm:px-6 lg:px-8 py-14 md:grid-cols-2 lg:grid-cols-4">
         <div className="max-w-sm">
-          <p className="font-heading text-2xl font-semibold tracking-tight text-slate-900 [overflow-wrap:anywhere]">
+          <p className="font-heading text-2xl font-semibold tracking-tight text-white [overflow-wrap:anywhere]">
             {brand}
           </p>
-          {filled(rawTagline) ? <p className="mt-4 max-w-sm text-sm leading-relaxed text-slate-600">{rawTagline}</p> : null}
+          {filled(rawTagline) ? <p className="mt-4 max-w-sm text-sm leading-relaxed text-neutral-400">{rawTagline}</p> : null}
           {filled(rawPractitioner) && rawPractitioner !== brand ? (
-            <p className="mt-3 text-sm font-medium text-indigo-700">{rawPractitioner}</p>
+            <p className="mt-3 text-sm font-medium text-pink-300">{rawPractitioner}</p>
           ) : null}
         </div>
 
         <nav aria-label="Quick links">
-          <h2 className="font-heading text-xs font-bold tracking-[0.18em] text-indigo-600 uppercase">
+          <h2 className="font-heading text-xs font-bold tracking-[0.18em] text-pink-300 uppercase">
             Quick links
           </h2>
           <ul className="mt-3 space-y-2 text-sm">
@@ -63,7 +70,7 @@ export function Design6Footer({ content }: { content?: EditableSiteContent }) {
               <li key={item.href}>
                 <Link
                   href={item.href}
-                  className="text-slate-700 underline-offset-4 hover:text-indigo-700 hover:underline"
+                  className="text-[#EFE4D0] underline-offset-4 hover:text-pink-200 hover:underline"
                 >
                   {item.label}
                 </Link>
@@ -74,7 +81,7 @@ export function Design6Footer({ content }: { content?: EditableSiteContent }) {
 
         {hasContact ? (
           <div>
-            <h2 className="font-heading text-xs font-bold tracking-[0.18em] text-indigo-600 uppercase">
+            <h2 className="font-heading text-xs font-bold tracking-[0.18em] text-pink-300 uppercase">
               Contact
             </h2>
             <ul className="mt-3 space-y-2 text-sm">
@@ -82,7 +89,7 @@ export function Design6Footer({ content }: { content?: EditableSiteContent }) {
                 <li>
                   <a
                     href={`mailto:${email}`}
-                    className="text-slate-700 underline-offset-4 hover:text-indigo-700 hover:underline [overflow-wrap:anywhere]"
+                    className="text-[#EFE4D0] underline-offset-4 hover:text-pink-200 hover:underline [overflow-wrap:anywhere]"
                   >
                     {email}
                   </a>
@@ -92,32 +99,32 @@ export function Design6Footer({ content }: { content?: EditableSiteContent }) {
                 <li>
                   <a
                     href={`tel:${phone.replace(/\s+/g, "")}`}
-                    className="text-slate-700 underline-offset-4 hover:text-indigo-700 hover:underline"
+                    className="text-[#EFE4D0] underline-offset-4 hover:text-pink-200 hover:underline"
                   >
                     {phone}
                   </a>
                 </li>
               ) : null}
-              {whatsapp ? (
+              {waUrl ? (
                 <li>
                   <a
-                    href={`https://wa.me/${whatsapp.replace(/\D/g, "")}`}
+                    href={waUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-slate-700 underline-offset-4 hover:text-indigo-700 hover:underline"
+                    className="text-[#EFE4D0] underline-offset-4 hover:text-pink-200 hover:underline"
                   >
                     WhatsApp
                   </a>
                 </li>
               ) : null}
-              {location ? <li className="text-slate-600 [overflow-wrap:anywhere]">{location}</li> : null}
+              {location ? <li className="text-neutral-400 [overflow-wrap:anywhere]">{location}</li> : null}
             </ul>
           </div>
         ) : null}
 
         {socials.length > 0 ? (
           <div>
-            <h2 className="font-heading text-xs font-bold tracking-[0.18em] text-indigo-600 uppercase">
+            <h2 className="font-heading text-xs font-bold tracking-[0.18em] text-pink-300 uppercase">
               Social
             </h2>
             <ul className="mt-3 flex flex-wrap gap-2">
@@ -128,7 +135,7 @@ export function Design6Footer({ content }: { content?: EditableSiteContent }) {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={`${item.label} (opens in a new tab)`}
-                    className="inline-flex size-11 items-center justify-center rounded-full border border-indigo-200 bg-white/80 text-indigo-600 shadow-xs hover:border-indigo-400 hover:bg-white transition"
+                    className="inline-flex size-11 items-center justify-center rounded-full border border-white/20 bg-white/5 text-pink-300 hover:border-pink-300 hover:bg-white/10 transition"
                   >
                     <ExternalLink className="size-5 shrink-0" aria-hidden={true} />
                   </a>
@@ -139,17 +146,17 @@ export function Design6Footer({ content }: { content?: EditableSiteContent }) {
         ) : null}
       </div>
 
-      <div className="border-t border-indigo-200/60">
-        <div className="mx-auto flex max-w-[75rem] flex-col gap-3 px-4 sm:px-6 lg:px-8 py-6 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between text-sm text-slate-600">
+      <div className="border-t border-white/10">
+        <div className="mx-auto flex max-w-[75rem] flex-col gap-3 px-4 sm:px-6 lg:px-8 py-6 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between text-sm text-neutral-400">
           <p>© {year} {brand}</p>
           <nav aria-label="Demo Navigation" className="flex flex-wrap gap-x-5 gap-y-2">
-            <Link href="/tempPages" className="font-semibold text-indigo-700 hover:underline">
+            <Link href="/tempPages" className="font-semibold text-pink-300 hover:underline">
               All Design Demos Hub
             </Link>
-            <Link href="/privacy" className="hover:text-indigo-700 hover:underline">
+            <Link href="/privacy" className="hover:text-pink-200 hover:underline">
               Privacy
             </Link>
-            <Link href="/terms-and-cancellation" className="hover:text-indigo-700 hover:underline">
+            <Link href="/terms-and-cancellation" className="hover:text-pink-200 hover:underline">
               Terms and cancellation
             </Link>
           </nav>

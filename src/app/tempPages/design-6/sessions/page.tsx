@@ -20,7 +20,7 @@ export default async function Design6SessionsPage() {
     <>
       <section
         aria-labelledby="sessions-page-title"
-        className="bg-gradient-to-b from-[#EFF8F2] via-[#FFFDF2] to-[#EFF7FF] py-section"
+        className="bg-gradient-to-b from-[#EFF8F2] via-[#FBF7EF] to-[#F7F0E3] py-section"
       >
         <Container>
           <p className="font-heading text-xs font-semibold tracking-[0.18em] text-emerald-700 uppercase">
@@ -28,20 +28,20 @@ export default async function Design6SessionsPage() {
           </p>
           <h1
             id="sessions-page-title"
-            className="mt-3 max-w-[70ch] font-heading text-display text-slate-900 [overflow-wrap:anywhere]"
+            className="mt-3 max-w-[70ch] font-heading text-display text-neutral-900 [overflow-wrap:anywhere]"
           >
             {copy.title}
           </h1>
-          <p className="mt-4 max-w-[70ch] text-lead text-slate-600 [overflow-wrap:anywhere]">
+          <p className="mt-4 max-w-[70ch] text-lead text-neutral-600 [overflow-wrap:anywhere]">
             {copy.intro}
           </p>
 
           <ul className="mt-10 grid list-none gap-6 p-0 md:grid-cols-2 lg:grid-cols-3">
             {sessions.map((session) => (
               <li key={session.slug} className="min-w-0">
-                <Card className="flex h-full flex-col border-indigo-200/80 bg-white/95 p-6">
+                <Card className="flex h-full flex-col border-pink-200/80 bg-white/95 p-6">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-heading text-xs font-semibold tracking-[0.16em] text-indigo-600 uppercase">
+                    <span className="font-heading text-xs font-semibold tracking-[0.16em] text-pink-700 uppercase">
                       {session.durationLabel ?? formatDuration(session.durationMinutes)}
                     </span>
                     {session.mode === "online" ? (
@@ -50,29 +50,29 @@ export default async function Design6SessionsPage() {
                       </Badge>
                     ) : null}
                   </div>
-                  <h2 className="mt-3 font-heading text-[clamp(1.25rem,2.2vw,1.5rem)] leading-snug text-slate-900 [overflow-wrap:anywhere]">
+                  <h2 className="mt-3 font-heading text-[clamp(1.25rem,2.2vw,1.5rem)] leading-snug text-neutral-900 [overflow-wrap:anywhere]">
                     {session.name}
                   </h2>
-                  <p className="mt-3 max-w-[70ch] text-sm leading-relaxed text-slate-600 [overflow-wrap:anywhere]">
+                  <p className="mt-3 max-w-[70ch] text-sm leading-relaxed text-neutral-600 [overflow-wrap:anywhere]">
                     {session.description}
                   </p>
-                  <dl className="mt-5 flex-1 space-y-3 border-t border-slate-100 pt-4 text-sm">
+                  <dl className="mt-5 flex-1 space-y-3 border-t border-neutral-100 pt-4 text-sm">
                     <div className="min-w-0">
-                      <dt className="font-semibold text-slate-800">Duration</dt>
-                      <dd className="text-slate-600">
+                      <dt className="font-semibold text-neutral-800">Duration</dt>
+                      <dd className="text-neutral-600">
                         {session.durationLabel ?? formatDuration(session.durationMinutes)}
                       </dd>
                     </div>
                   </dl>
-                  <div className="mt-6 border-t border-slate-100 pt-5">
+                  <div className="mt-6 border-t border-neutral-100 pt-5">
                     {session.priceLabel ? (
-                      <p className="text-xl font-bold text-indigo-600 [overflow-wrap:anywhere]">
+                      <p className="text-xl font-bold text-pink-700 [overflow-wrap:anywhere]">
                         {session.priceLabel}
                       </p>
                     ) : null}
                     <Link
                       href={`${BASE}/book?session=${encodeURIComponent(session.slug)}`}
-                      className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-button bg-indigo-500 px-4 font-semibold text-white shadow-xs hover:bg-indigo-600 transition"
+                      className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-button bg-neutral-900 px-4 font-semibold text-white shadow-xs hover:bg-black transition"
                     >
                       Book this session
                     </Link>
@@ -86,7 +86,7 @@ export default async function Design6SessionsPage() {
 
       <section
         aria-labelledby="booking-steps-title"
-        className="bg-gradient-to-b from-[#FBF7EE] to-[#F5EDE0] py-section border-y border-amber-200/60"
+        className="bg-gradient-to-b from-[#F7F0E3] to-[#EFE4D0] py-section border-y border-[#E3D5BC]/60"
       >
         <Container>
           <SectionHeading
@@ -98,11 +98,11 @@ export default async function Design6SessionsPage() {
           <ol className="mt-8 grid list-none gap-4 p-0 sm:grid-cols-2 lg:grid-cols-4">
             {copy.bookingSteps.map((step, index) => (
               <li key={step} className="min-w-0">
-                <Card className="h-full border-amber-200/80 bg-white/90 p-5">
-                  <span className="font-heading text-xs font-semibold tracking-[0.16em] text-indigo-600 uppercase">
+                <Card className="h-full border-[#E3D5BC]/80 bg-white/90 p-5">
+                  <span className="font-heading text-xs font-semibold tracking-[0.16em] text-pink-700 uppercase">
                     Step 0{index + 1}
                   </span>
-                  <p className="mt-2 font-medium text-slate-800 [overflow-wrap:anywhere]">{step}</p>
+                  <p className="mt-2 font-medium text-neutral-800 [overflow-wrap:anywhere]">{step}</p>
                 </Card>
               </li>
             ))}
@@ -112,7 +112,7 @@ export default async function Design6SessionsPage() {
 
       <section
         aria-labelledby="sessions-policy-title"
-        className="bg-gradient-to-b from-[#F5F2FF] to-[#FFFDF7] py-section"
+        className="bg-gradient-to-b from-[#FFF1F5] to-[#FAF6EE] py-section"
       >
         <Container>
           <PolicySummary

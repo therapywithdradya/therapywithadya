@@ -29,24 +29,24 @@ export default async function Design6AboutPage() {
 
   return (
     <>
-      {/* 1. Hero — Soft Yellowish-White to Light Indigo */}
+      {/* 1. Hero — Beige to Blush Pink */}
       <section
         aria-labelledby="about-page-title"
-        className="bg-gradient-to-b from-[#FFFDF2] via-[#F4F2FF] to-[#EEF6FF] py-section"
+        className="bg-gradient-to-b from-[#FBF7EF] via-[#FFF1F5] to-[#F7F0E3] py-section"
       >
         <Container className="grid min-w-0 items-center gap-10 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)]">
           <div className="min-w-0">
-            <p className="font-heading text-xs font-semibold tracking-[0.18em] text-indigo-600 uppercase">
+            <p className="font-heading text-xs font-semibold tracking-[0.18em] text-pink-700 uppercase">
               {content.brand.siteName}
             </p>
             <h1
               id="about-page-title"
-              className="mt-3 max-w-[70ch] font-heading text-display text-slate-900 [overflow-wrap:anywhere]"
+              className="mt-3 max-w-[70ch] font-heading text-display text-neutral-900 [overflow-wrap:anywhere]"
             >
               {content.brand.practitionerName}
             </h1>
             {intro ? (
-              <div className="mt-6 border-l-2 border-indigo-400 pl-5 space-y-3 text-lead text-slate-600 [overflow-wrap:anywhere]">
+              <div className="mt-6 border-l-2 border-pink-400 pl-5 space-y-3 text-lead text-neutral-600 [overflow-wrap:anywhere]">
                 {intro.split(/\n\n+/).map((para, i) => (
                   <p key={i}>{para.trim()}</p>
                 ))}
@@ -54,7 +54,7 @@ export default async function Design6AboutPage() {
             ) : null}
             <div className="mt-6 flex flex-wrap gap-2.5">
               {about.heroBadges.map((badge) => (
-                <Badge key={badge} className="bg-white/90 border-indigo-200 text-indigo-700">
+                <Badge key={badge} className="bg-white/90 border-pink-200 text-pink-700">
                   {badge}
                 </Badge>
               ))}
@@ -67,13 +67,13 @@ export default async function Design6AboutPage() {
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <Link
                 href={`${BASE}/book`}
-                className="inline-flex min-h-11 items-center justify-center rounded-button bg-indigo-500 px-6 font-semibold text-white shadow-xs hover:bg-indigo-600 transition w-full sm:w-auto"
+                className="inline-flex min-h-11 items-center justify-center rounded-button bg-neutral-900 px-6 font-semibold text-white shadow-xs hover:bg-black transition w-full sm:w-auto"
               >
                 {content.brand.bookLabel}
               </Link>
               <Link
                 href={`${BASE}/services`}
-                className="inline-flex min-h-11 items-center justify-center rounded-button border border-indigo-200 bg-white px-6 font-semibold text-indigo-700 shadow-xs hover:bg-indigo-50 transition w-full sm:w-auto"
+                className="inline-flex min-h-11 items-center justify-center rounded-button border border-pink-200 bg-white px-6 font-semibold text-pink-700 shadow-xs hover:bg-pink-50 transition w-full sm:w-auto"
               >
                 Explore Services
               </Link>
@@ -98,7 +98,7 @@ export default async function Design6AboutPage() {
       {paragraphs.length > 0 ? (
         <section
           aria-labelledby="about-biography-title"
-          className="bg-gradient-to-b from-[#FBF7EE] to-[#F5EDE0] py-section border-y border-amber-200/60"
+          className="bg-gradient-to-b from-[#F7F0E3] to-[#EFE4D0] py-section border-y border-[#E3D5BC]/60"
         >
           <Container>
             <SectionHeading
@@ -107,14 +107,14 @@ export default async function Design6AboutPage() {
               title={about.biographyTitle}
               className="mx-auto text-center"
             />
-            <Card className="mx-auto mt-8 max-w-4xl border-amber-200/80 bg-[#FFFDF9] p-6 sm:p-10">
-              <div className="space-y-4 leading-relaxed text-slate-600">
+            <Card className="mx-auto mt-8 max-w-4xl border-[#E3D5BC]/80 bg-[#FDFAF4] p-6 sm:p-10">
+              <div className="space-y-4 leading-relaxed text-neutral-600">
                 {paragraphs.map((paragraph, index) => {
                   if (index === 0) {
                     return (
                       <p
                         key={index}
-                        className="font-heading text-lg font-semibold text-slate-900 [overflow-wrap:anywhere]"
+                        className="font-heading text-lg font-semibold text-neutral-900 [overflow-wrap:anywhere]"
                       >
                         {paragraph}
                       </p>
@@ -124,7 +124,7 @@ export default async function Design6AboutPage() {
                     return (
                       <p
                         key={index}
-                        className="border-l-2 border-indigo-400 pl-4 pt-1 italic text-slate-800 [overflow-wrap:anywhere]"
+                        className="border-l-2 border-pink-400 pl-4 pt-1 italic text-neutral-800 [overflow-wrap:anywhere]"
                       >
                         {paragraph}
                       </p>
@@ -142,11 +142,11 @@ export default async function Design6AboutPage() {
         </section>
       ) : null}
 
-      {/* 3. Professional Work — Light Sky Blue */}
+      {/* 3. Professional Work — Warm Beige */}
       {professionalWork.length > 0 ? (
         <section
           aria-labelledby="about-work-title"
-          className="bg-gradient-to-b from-[#EFF7FF] to-[#E5F2FC] py-section"
+          className="bg-gradient-to-b from-[#F7F0E3] to-[#EFE4D0] py-section"
         >
           <Container>
             <SectionHeading
@@ -157,11 +157,11 @@ export default async function Design6AboutPage() {
             />
             <div className="mt-8 grid gap-6 md:grid-cols-2">
               {professionalWork.map((item, i) => (
-                <Card key={i} className="flex h-full flex-col border-sky-200/80 bg-white/90 p-6 sm:p-7">
-                  <p className="font-heading text-xs font-semibold tracking-[0.16em] text-indigo-600 uppercase">
+                <Card key={i} className="flex h-full flex-col border-[#E3D5BC]/80 bg-white/90 p-6 sm:p-7">
+                  <p className="font-heading text-xs font-semibold tracking-[0.16em] text-pink-700 uppercase">
                     {item.eyebrow}
                   </p>
-                  <p className="mt-3 leading-relaxed text-slate-600 [overflow-wrap:anywhere]">
+                  <p className="mt-3 leading-relaxed text-neutral-600 [overflow-wrap:anywhere]">
                     {item.description}
                   </p>
                 </Card>
@@ -191,7 +191,7 @@ export default async function Design6AboutPage() {
                     <span className="font-heading text-xs font-semibold tracking-[0.16em] text-emerald-700 uppercase">
                       Published Study 0{i + 1}
                     </span>
-                    <p className="mt-3 font-heading text-base font-semibold leading-snug text-slate-900 [overflow-wrap:anywhere]">
+                    <p className="mt-3 font-heading text-base font-semibold leading-snug text-neutral-900 [overflow-wrap:anywhere]">
                       {paper}
                     </p>
                   </Card>
@@ -215,10 +215,10 @@ export default async function Design6AboutPage() {
               title={about.certificationsTitle}
             />
             <Card className="mt-8 border-pink-200/80 bg-white/90 p-6 sm:p-8">
-              <p className="text-lead font-medium text-slate-900 [overflow-wrap:anywhere]">
+              <p className="text-lead font-medium text-neutral-900 [overflow-wrap:anywhere]">
                 {about.certificationsSummary}
               </p>
-              <p className="mt-3 max-w-[75ch] text-slate-600 [overflow-wrap:anywhere]">
+              <p className="mt-3 max-w-[75ch] text-neutral-600 [overflow-wrap:anywhere]">
                 {about.certificationsPhilosophy}
               </p>
               {concernsSupported.length > 0 ? (
@@ -230,7 +230,7 @@ export default async function Design6AboutPage() {
                     {concernsSupported.map((concern, i) => (
                       <span
                         key={i}
-                        className="rounded-full border border-pink-200 bg-[#FFFDF9] px-3.5 py-1.5 text-xs font-medium text-slate-800 shadow-xs"
+                        className="rounded-full border border-pink-200 bg-[#FDFAF4] px-3.5 py-1.5 text-xs font-medium text-neutral-800 shadow-xs"
                       >
                         {concern}
                       </span>
@@ -239,7 +239,7 @@ export default async function Design6AboutPage() {
                 </div>
               ) : null}
               {filled(about.concernsOutro) ? (
-                <div className="mt-8 border-l-2 border-indigo-400 pl-4 text-sm italic text-slate-600 space-y-1.5 [overflow-wrap:anywhere]">
+                <div className="mt-8 border-l-2 border-pink-400 pl-4 text-sm italic text-neutral-600 space-y-1.5 [overflow-wrap:anywhere]">
                   {about.concernsOutro.split(/\n+/).map((line, i) => (
                     <p key={i}>{line.trim()}</p>
                   ))}
@@ -250,11 +250,11 @@ export default async function Design6AboutPage() {
         </section>
       ) : null}
 
-      {/* 6. Approaches — Soft Lavender */}
+      {/* 6. Approaches — Blush Pink */}
       {approaches.length > 0 ? (
         <section
           aria-labelledby="about-approaches-title"
-          className="bg-gradient-to-b from-[#F5F2FF] to-[#ECE7FF] py-section border-y border-indigo-100"
+          className="bg-gradient-to-b from-[#FFF1F5] to-[#FCE4EC] py-section border-y border-[#E3D5BC]"
         >
           <Container>
             <SectionHeading
@@ -266,11 +266,11 @@ export default async function Design6AboutPage() {
             />
             <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {approaches.map((app, i) => (
-                <Card key={i} className="border-indigo-200/80 bg-white/90 p-5">
-                  <h3 className="font-heading text-base font-semibold text-slate-900 [overflow-wrap:anywhere]">
+                <Card key={i} className="border-pink-200/80 bg-white/90 p-5">
+                  <h3 className="font-heading text-base font-semibold text-neutral-900 [overflow-wrap:anywhere]">
                     {app.name}
                   </h3>
-                  <p className="mt-2 text-sm text-slate-600 [overflow-wrap:anywhere]">{app.desc}</p>
+                  <p className="mt-2 text-sm text-neutral-600 [overflow-wrap:anywhere]">{app.desc}</p>
                 </Card>
               ))}
             </div>
@@ -278,11 +278,11 @@ export default async function Design6AboutPage() {
         </section>
       ) : null}
 
-      {/* 7. Qualifications & Philosophy — Light Yellowish-White */}
+      {/* 7. Qualifications & Philosophy — Light Beige */}
       {qualifications.length > 0 || approach ? (
         <section
           aria-labelledby="about-qualifications-title"
-          className="bg-gradient-to-b from-[#FFFDF2] to-[#FAF3DF] py-section"
+          className="bg-gradient-to-b from-[#FBF7EF] to-[#F1E6D2] py-section"
         >
           <Container>
             <div className="grid gap-8 lg:grid-cols-2">
@@ -297,18 +297,18 @@ export default async function Design6AboutPage() {
                     {qualifications.map((item) => (
                       <li
                         key={`${item.title}-${item.issuer ?? ""}`}
-                        className="rounded-card border border-amber-200/80 bg-white/90 p-4 shadow-soft [overflow-wrap:anywhere]"
+                        className="rounded-card border border-[#E3D5BC]/80 bg-white/90 p-4 shadow-soft [overflow-wrap:anywhere]"
                       >
-                        <p className="font-heading text-sm font-semibold text-slate-900">{item.title}</p>
+                        <p className="font-heading text-sm font-semibold text-neutral-900">{item.title}</p>
                         {filled(item.subtitle) ? (
-                          <p className="mt-1 text-xs font-medium text-indigo-600">
+                          <p className="mt-1 text-xs font-medium text-pink-700">
                             {item.subtitle.trim()}
                           </p>
                         ) : filled(item.issuer) && item.issuer !== item.title ? (
-                          <p className="mt-1 text-xs font-medium text-indigo-600">{item.issuer.trim()}</p>
+                          <p className="mt-1 text-xs font-medium text-pink-700">{item.issuer.trim()}</p>
                         ) : null}
                         {filled(item.description) ? (
-                          <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+                          <p className="mt-1.5 text-xs leading-relaxed text-neutral-600">
                             {item.description.trim()}
                           </p>
                         ) : null}
@@ -325,8 +325,8 @@ export default async function Design6AboutPage() {
                     eyebrow={about.philosophyEyebrow}
                     title={about.philosophyTitle}
                   />
-                  <Card className="mt-6 border-amber-200/80 bg-white/90 p-6 sm:p-8">
-                    <p className="border-l-2 border-indigo-400 pl-5 leading-relaxed text-slate-600 [overflow-wrap:anywhere]">
+                  <Card className="mt-6 border-[#E3D5BC]/80 bg-white/90 p-6 sm:p-8">
+                    <p className="border-l-2 border-pink-400 pl-5 leading-relaxed text-neutral-600 [overflow-wrap:anywhere]">
                       {approach}
                     </p>
                   </Card>

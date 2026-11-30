@@ -9,11 +9,11 @@ import type { GalleryItemRow } from "@/types/database";
 export const revalidate = 60;
 
 const sectionPastels = [
-  "bg-gradient-to-b from-[#EFF7FF] to-[#E6F2FC]",
-  "bg-gradient-to-b from-[#FBF7EE] to-[#F5EDE0]",
+  "bg-gradient-to-b from-[#FDFAF4] to-[#F7F0E3]",
+  "bg-gradient-to-b from-[#F7F0E3] to-[#EFE4D0]",
   "bg-gradient-to-b from-[#EFF8F2] to-[#E3F2E8]",
   "bg-gradient-to-b from-[#FFF5F7] to-[#FCEAF0]",
-  "bg-gradient-to-b from-[#F5F2FF] to-[#ECE7FF]",
+  "bg-gradient-to-b from-[#FFF1F5] to-[#FCE4EC]",
 ];
 
 function formatCategoryTitle(category: string): string {
@@ -104,29 +104,29 @@ export default async function Design6GalleryPage() {
       <>
         <section
           aria-labelledby="gallery-page-title"
-          className="bg-gradient-to-b from-[#FFFDF2] to-[#F3F1FF] py-section"
+          className="bg-gradient-to-b from-[#FBF7EF] to-[#FDEEF3] py-section"
         >
           <Container>
-            <p className="font-heading text-xs font-semibold tracking-[0.18em] text-indigo-600 uppercase">
+            <p className="font-heading text-xs font-semibold tracking-[0.18em] text-pink-700 uppercase">
               {copy.eyebrow}
             </p>
             <h1
               id="gallery-page-title"
-              className="mt-3 font-heading text-display text-slate-900 [overflow-wrap:anywhere]"
+              className="mt-3 font-heading text-display text-neutral-900 [overflow-wrap:anywhere]"
             >
               {copy.title}
             </h1>
-            <p className="mt-4 max-w-[70ch] text-lead text-slate-600 [overflow-wrap:anywhere]">
+            <p className="mt-4 max-w-[70ch] text-lead text-neutral-600 [overflow-wrap:anywhere]">
               {copy.intro}
             </p>
           </Container>
         </section>
-        <section aria-labelledby="gallery-empty-title" className="bg-[#FBF7EE] py-section">
+        <section aria-labelledby="gallery-empty-title" className="bg-[#F7F0E3] py-section">
           <Container>
-            <h2 id="gallery-empty-title" className="font-heading text-heading text-slate-900">
+            <h2 id="gallery-empty-title" className="font-heading text-heading text-neutral-900">
               Photos
             </h2>
-            <p className="mt-6 text-slate-600">No gallery images right now.</p>
+            <p className="mt-6 text-neutral-600">No gallery images right now.</p>
           </Container>
         </section>
       </>
@@ -140,19 +140,19 @@ export default async function Design6GalleryPage() {
     <>
       <section
         aria-labelledby="gallery-page-title"
-        className="bg-gradient-to-b from-[#FFFDF2] to-[#F3F1FF] py-section"
+        className="bg-gradient-to-b from-[#FBF7EF] to-[#FDEEF3] py-section"
       >
         <Container>
-          <p className="font-heading text-xs font-semibold tracking-[0.18em] text-indigo-600 uppercase">
+          <p className="font-heading text-xs font-semibold tracking-[0.18em] text-pink-700 uppercase">
             {copy.eyebrow}
           </p>
           <h1
             id="gallery-page-title"
-            className="mt-3 font-heading text-display text-slate-900 [overflow-wrap:anywhere]"
+            className="mt-3 font-heading text-display text-neutral-900 [overflow-wrap:anywhere]"
           >
             {copy.title}
           </h1>
-          <p className="mt-4 max-w-[70ch] text-lead text-slate-600 [overflow-wrap:anywhere]">
+          <p className="mt-4 max-w-[70ch] text-lead text-neutral-600 [overflow-wrap:anywhere]">
             {copy.intro}
           </p>
         </Container>
@@ -166,7 +166,7 @@ export default async function Design6GalleryPage() {
           <section
             key={group.category || "uncategorised"}
             aria-labelledby={sectionId}
-            className={`${sectionPastels[groupIndex % sectionPastels.length]} py-section border-t border-indigo-100/70`}
+            className={`${sectionPastels[groupIndex % sectionPastels.length]} py-section border-t border-[#E3D5BC]/70`}
           >
             <Container>
               {isVisuallyHidden ? (
@@ -178,8 +178,8 @@ export default async function Design6GalleryPage() {
               )}
 
               {group.items.length === 0 ? (
-                <div className="mt-6 rounded-card border border-dashed border-indigo-200 bg-white/70 p-8 text-center">
-                  <p className="text-xs sm:text-sm text-slate-600">
+                <div className="mt-6 rounded-card border border-dashed border-pink-200 bg-white/70 p-8 text-center">
+                  <p className="text-xs sm:text-sm text-neutral-600">
                     Photos for &ldquo;{group.label}&rdquo; will be published soon.
                   </p>
                 </div>
@@ -193,7 +193,7 @@ export default async function Design6GalleryPage() {
                       <a
                         href={item.image_path}
                         data-lightbox-id={item.id}
-                        className="block rounded-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
+                        className="block rounded-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-600"
                         aria-label={item.caption ? `${item.alt_text} — ${item.caption}` : item.alt_text}
                       >
                         <SiteImage
@@ -207,7 +207,7 @@ export default async function Design6GalleryPage() {
                         />
                       </a>
                       {item.caption ? (
-                        <p className="mt-2 text-sm text-slate-600 [overflow-wrap:anywhere]">
+                        <p className="mt-2 text-sm text-neutral-600 [overflow-wrap:anywhere]">
                           {item.caption}
                         </p>
                       ) : null}

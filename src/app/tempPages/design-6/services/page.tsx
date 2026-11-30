@@ -3,19 +3,11 @@ import { Card } from "@/components/ui/card";
 import { Container } from "@/components/ui/container";
 import { getSiteContent } from "@/lib/site-content.server";
 import { Design6BookingCta } from "../components/design6-booking-cta";
+import { serviceCardTheme } from "../components/design6-theme";
 
 export const revalidate = 60;
 
 const BASE = "/tempPages/design-6";
-
-const cardPastels = [
-  "bg-[#F4F2FF] border-indigo-200/80",
-  "bg-[#FFF4F7] border-pink-200/80",
-  "bg-[#EFF8F2] border-emerald-200/80",
-  "bg-[#FBF6EB] border-amber-200/80",
-  "bg-[#EFF7FF] border-sky-200/80",
-  "bg-[#F6F1FF] border-violet-200/80",
-];
 
 function mapServiceHref(href?: string): string {
   if (!href) return `${BASE}/contact`;
@@ -32,30 +24,32 @@ export default async function Design6ServicesPage() {
     <>
       <section
         aria-labelledby="services-page-title"
-        className="bg-gradient-to-b from-[#FFFDF2] via-[#EFF7FF] to-[#FBF7EE] py-section"
+        className="bg-gradient-to-b from-[#FBF7EF] via-[#F7F0E3] to-[#F7F0E3] py-section"
       >
         <Container>
           <div className="mx-auto max-w-3xl text-center">
             <h1
               id="services-page-title"
-              className="font-heading text-display text-slate-900 [overflow-wrap:anywhere]"
+              className="font-heading text-display text-neutral-900 [overflow-wrap:anywhere]"
             >
               {copy.title || "Services"}
             </h1>
             <h2
               id="services-offerings-title"
-              className="mt-3 font-heading text-heading text-indigo-600"
+              className="mt-3 font-heading text-heading text-pink-700"
             >
               {copy.offeringsTitle || "What I Offer"}
             </h2>
-            <p className="mt-4 text-lead text-slate-600 [overflow-wrap:anywhere]">
+            <p className="mt-4 text-lead text-neutral-600 [overflow-wrap:anywhere]">
               {copy.offeringsIntro || copy.intro}
             </p>
           </div>
 
           {services.length > 0 ? (
             <div className="mt-12 grid gap-6 lg:grid-cols-2">
-              {services.map((service, idx) => (
+              {services.map((service, idx) => {
+                const theme = serviceCardTheme(idx);
+                return (
                 <section
                   key={service.slug}
                   id={service.slug}
@@ -63,46 +57,44 @@ export default async function Design6ServicesPage() {
                   className="scroll-mt-28 flex"
                 >
                   <Card
-                    className={`flex h-full w-full flex-col p-6 sm:p-8 ${
-                      cardPastels[idx % cardPastels.length]
-                    }`}
+                    className={`flex h-full w-full flex-col p-6 sm:p-8 ${theme.card}`}
                   >
-                    <p className="font-heading text-xs font-semibold tracking-[0.16em] text-indigo-600 uppercase">
+                    <p className={`font-heading text-xs font-semibold tracking-[0.16em] uppercase ${theme.eyebrow}`}>
                       {service.eyebrow}
                     </p>
                     <h2
                       id={`service-${service.slug}`}
-                      className="mt-2 font-heading text-[clamp(1.3rem,2.4vw,1.7rem)] leading-snug text-slate-900 [overflow-wrap:anywhere]"
+                      className={`mt-2 font-heading text-[clamp(1.3rem,2.4vw,1.7rem)] leading-snug [overflow-wrap:anywhere] ${theme.title}`}
                     >
                       {service.title}
                     </h2>
                     {service.hook ? (
-                      <p className="mt-3 border-l-2 border-indigo-400 pl-3.5 text-sm font-medium italic text-slate-800 [overflow-wrap:anywhere]">
+                      <p className={`mt-3 border-l-2 pl-3.5 text-sm font-medium italic [overflow-wrap:anywhere] ${theme.accentBorder} ${theme.title}`}>
                         {service.hook}
                       </p>
                     ) : null}
-                    <div className="mt-4 space-y-2 text-sm leading-relaxed text-slate-600 [overflow-wrap:anywhere]">
+                    <div className={`mt-4 space-y-2 text-sm leading-relaxed [overflow-wrap:anywhere] ${theme.body}`}>
                       {service.longDescription.split(/\n\n+/).map((para, i) => (
                         <p key={i}>{para.trim()}</p>
                       ))}
                     </div>
 
                     {service.highlights && service.highlights.length > 0 ? (
-                      <div className="mt-5 flex-1 space-y-4 border-t border-slate-200/70 pt-5">
+                      <div className={`mt-5 flex-1 space-y-4 border-t pt-5 ${theme.divider}`}>
                         {service.topicsHeading ? (
-                          <h3 className="font-heading text-xs font-bold tracking-wider text-slate-900 uppercase">
+                          <h3 className={`font-heading text-xs font-bold tracking-wider uppercase ${theme.title}`}>
                             {service.topicsHeading}
                           </h3>
                         ) : null}
                         <div>
-                          <h4 className="text-xs font-semibold tracking-wider text-indigo-600 uppercase">
+                          <h4 className={`text-xs font-semibold tracking-wider uppercase ${theme.eyebrow}`}>
                             {service.highlightsTitle ?? "Focus areas"}
                           </h4>
                           <ul className="mt-2.5 flex list-none flex-wrap gap-2 p-0">
                             {service.highlights.map((item) => (
                               <li
                                 key={item}
-                                className="rounded-full border border-slate-200/80 bg-white/90 px-3 py-1 text-xs font-medium text-slate-800"
+                                className={`rounded-full border px-3 py-1 text-xs font-medium ${theme.chip}`}
                               >
                                 {item}
                               </li>
@@ -112,14 +104,14 @@ export default async function Design6ServicesPage() {
 
                         {service.secondaryHighlights && service.secondaryHighlights.length > 0 ? (
                           <div>
-                            <h4 className="text-xs font-semibold tracking-wider text-indigo-600 uppercase">
+                            <h4 className={`text-xs font-semibold tracking-wider uppercase ${theme.eyebrow}`}>
                               {service.secondaryHighlightsTitle}
                             </h4>
                             <ul className="mt-2.5 flex list-none flex-wrap gap-2 p-0">
                               {service.secondaryHighlights.map((item) => (
                                 <li
                                   key={item}
-                                  className="rounded-full border border-slate-200/80 bg-white/90 px-3 py-1 text-xs font-medium text-slate-800"
+                                  className={`rounded-full border px-3 py-1 text-xs font-medium ${theme.chip}`}
                                 >
                                   {item}
                                 </li>
@@ -130,9 +122,9 @@ export default async function Design6ServicesPage() {
                       </div>
                     ) : null}
 
-                    <div className="mt-6 border-t border-slate-200/70 pt-5">
+                    <div className={`mt-6 border-t pt-5 ${theme.divider}`}>
                       {service.metaNote ? (
-                        <p className="text-sm font-medium text-slate-800 [overflow-wrap:anywhere]">
+                        <p className={`text-sm font-medium [overflow-wrap:anywhere] ${theme.title}`}>
                           {service.metaNote}
                         </p>
                       ) : null}
@@ -140,7 +132,7 @@ export default async function Design6ServicesPage() {
                         <div className={service.metaNote ? "mt-4" : ""}>
                           <Link
                             href={mapServiceHref(service.href)}
-                            className="inline-flex min-h-11 items-center justify-center rounded-button border border-indigo-200 bg-white px-5 text-sm font-semibold text-indigo-700 shadow-xs hover:bg-indigo-50 transition w-full sm:w-auto"
+                            className={`inline-flex min-h-11 items-center justify-center rounded-button border px-5 text-sm font-semibold shadow-xs transition w-full sm:w-auto ${theme.button}`}
                           >
                             {service.linkLabel ?? `View ${service.title}`}
                           </Link>
@@ -149,10 +141,11 @@ export default async function Design6ServicesPage() {
                     </div>
                   </Card>
                 </section>
-              ))}
+                );
+              })}
             </div>
           ) : (
-            <p className="mt-6 max-w-[70ch] text-slate-600 [overflow-wrap:anywhere]">
+            <p className="mt-6 max-w-[70ch] text-neutral-600 [overflow-wrap:anywhere]">
               Service outlines will be listed here when they are published.
             </p>
           )}

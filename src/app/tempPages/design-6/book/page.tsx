@@ -12,7 +12,7 @@ export default async function Design6BookPage() {
   const copy = content.sessionsPage;
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#FFFDF2] via-[#F2F0FF] to-[#EFF8F2] py-12 md:py-20">
+    <div className="min-h-screen bg-gradient-to-b from-[#FBF7EF] via-[#FFF1F5] to-[#EFF8F2] py-12 md:py-20">
       <Container>
         <div className="mb-12 text-center">
           <SectionHeading

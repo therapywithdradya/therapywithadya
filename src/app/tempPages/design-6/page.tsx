@@ -15,19 +15,11 @@ import { clockMs, formatDuration, formatEventDateRange } from "@/lib/format";
 import { getSiteContent } from "@/lib/site-content.server";
 import type { EventWorkshopRow } from "@/types/database";
 import { Design6BookingCta } from "./components/design6-booking-cta";
+import { serviceCardTheme } from "./components/design6-theme";
 
 export const revalidate = 60;
 
 const BASE = "/tempPages/design-6";
-
-const serviceCardPastels = [
-  "bg-[#F4F2FF] border-indigo-200/80",
-  "bg-[#FFF4F7] border-pink-200/80",
-  "bg-[#EFF8F2] border-emerald-200/80",
-  "bg-[#FBF6EB] border-amber-200/80",
-  "bg-[#EFF7FF] border-sky-200/80",
-  "bg-[#F6F1FF] border-violet-200/80",
-];
 
 function upcomingEvents(events: EventWorkshopRow[], nowMs: number): EventWorkshopRow[] {
   return events
@@ -97,35 +89,35 @@ export default async function Design6HomePage() {
 
   return (
     <>
-      {/* 1. HERO — Soft Yellowish-White → Light Indigo → Soft Sky Blue */}
+      {/* 1. HERO — Beige → Blush Pink */}
       <section
         aria-labelledby="home-hero-title"
-        className="relative overflow-hidden bg-gradient-to-b from-[#FFFDF2] via-[#F2F0FF] to-[#EAF4FF] py-14 sm:py-20 lg:py-24"
+        className="relative overflow-hidden bg-gradient-to-b from-[#FBF7EF] via-[#FFF1F5] to-[#F3EADB] py-14 sm:py-20 lg:py-24"
       >
         <Container className="grid min-w-0 items-center gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12 xl:gap-16">
           <div className="min-w-0">
-            <p className="max-w-full font-heading text-xs sm:text-sm font-semibold tracking-[0.18em] text-indigo-600 uppercase [overflow-wrap:anywhere]">
+            <p className="max-w-full font-heading text-xs sm:text-sm font-semibold tracking-[0.18em] text-pink-700 uppercase [overflow-wrap:anywhere]">
               {resolvedBrand}
             </p>
             <h1
               id="home-hero-title"
-              className="mt-3.5 font-heading text-[clamp(1.85rem,3.4vw,2.85rem)] font-medium leading-[1.22] tracking-tight text-slate-900 [overflow-wrap:anywhere]"
+              className="mt-3.5 font-heading text-[clamp(1.85rem,3.4vw,2.85rem)] font-medium leading-[1.22] tracking-tight text-neutral-900 [overflow-wrap:anywhere]"
             >
               {content.hero.tagline}
             </h1>
-            <p className="mt-4 max-w-xl text-base sm:text-lg leading-relaxed text-slate-600 [overflow-wrap:anywhere]">
+            <p className="mt-4 max-w-xl text-base sm:text-lg leading-relaxed text-neutral-600 [overflow-wrap:anywhere]">
               {resolvedSupport}
             </p>
             <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <Link
                 href={`${BASE}/book`}
-                className="inline-flex min-h-12 items-center justify-center rounded-button bg-indigo-500 px-6 font-semibold text-white shadow-soft hover:bg-indigo-600 transition w-full sm:w-auto"
+                className="inline-flex min-h-12 items-center justify-center rounded-button bg-neutral-900 px-6 font-semibold text-white shadow-soft hover:bg-black transition w-full sm:w-auto"
               >
                 {resolvedPrimaryLabel}
               </Link>
               <Link
                 href={`${BASE}/sessions`}
-                className="inline-flex min-h-12 items-center justify-center rounded-button border border-indigo-200 bg-[#FFFDF5] px-6 font-semibold text-indigo-700 shadow-xs hover:bg-white hover:border-indigo-300 transition w-full sm:w-auto"
+                className="inline-flex min-h-12 items-center justify-center rounded-button border border-pink-200 bg-[#FBF7EF] px-6 font-semibold text-pink-700 shadow-xs hover:bg-white hover:border-pink-300 transition w-full sm:w-auto"
               >
                 {resolvedSecondaryLabel}
               </Link>
@@ -134,7 +126,7 @@ export default async function Design6HomePage() {
           <div className="relative flex items-center justify-center lg:justify-end">
             <div className="relative w-full">
               <div
-                className="absolute -inset-2 rounded-[1.75rem] bg-gradient-to-tr from-indigo-200/50 via-amber-100/50 to-pink-100/50 blur-lg pointer-events-none"
+                className="absolute -inset-2 rounded-[1.75rem] bg-gradient-to-tr from-pink-200/50 via-[#F3EADB]/60 to-pink-100/50 blur-lg pointer-events-none"
                 aria-hidden="true"
               />
               <SiteImage
@@ -154,7 +146,7 @@ export default async function Design6HomePage() {
       {/* 2. ABOUT PREVIEW — Warm Beige */}
       <section
         aria-labelledby="home-about-title"
-        className="bg-gradient-to-b from-[#FBF7EE] to-[#F5EDE0] py-section border-y border-amber-200/60"
+        className="bg-gradient-to-b from-[#F7F0E3] to-[#EFE4D0] py-section border-y border-[#E3D5BC]/60"
       >
         <Container>
           <SectionHeading
@@ -172,15 +164,15 @@ export default async function Design6HomePage() {
               sizes="(min-width: 768px) 16rem, 100vw"
               className="aspect-[4/5] w-full rounded-[1.25rem] border-4 border-white object-cover shadow-card"
             />
-            <div className="min-w-0 rounded-2xl border border-amber-200/70 bg-[#FFFDF8]/90 p-6 sm:p-8 shadow-soft">
-              <div className="border-l-2 border-indigo-400 pl-5 space-y-3 text-slate-600 [overflow-wrap:anywhere]">
+            <div className="min-w-0 rounded-2xl border border-[#E3D5BC]/70 bg-[#FDFAF4]/90 p-6 sm:p-8 shadow-soft">
+              <div className="border-l-2 border-pink-400 pl-5 space-y-3 text-neutral-600 [overflow-wrap:anywhere]">
                 {aboutIntro.split(/\n\n+/).map((para, i) => (
                   <p key={i}>{para.trim()}</p>
                 ))}
               </div>
               <Link
                 href={`${BASE}/about`}
-                className="mt-5 inline-flex min-h-11 items-center font-semibold text-indigo-600 underline-offset-4 hover:underline"
+                className="mt-5 inline-flex min-h-11 items-center font-semibold text-pink-700 underline-offset-4 hover:underline"
               >
                 {content.homeSections.aboutLinkLabel || "Read more about me"}
               </Link>
@@ -189,10 +181,10 @@ export default async function Design6HomePage() {
         </Container>
       </section>
 
-      {/* 3. SERVICES OVERVIEW — Light Sky Blue */}
+      {/* 3. SERVICES OVERVIEW — Beige (cards: pink, black, blue, green) */}
       <section
         aria-labelledby="home-services-title"
-        className="bg-gradient-to-b from-[#EFF7FF] to-[#E6F2FC] py-section"
+        className="bg-gradient-to-b from-[#FDFAF4] to-[#F7F0E3] py-section"
       >
         <Container>
           <SectionHeading
@@ -204,33 +196,34 @@ export default async function Design6HomePage() {
           />
           {displayServices.length > 0 ? (
             <ul className="mt-8 grid list-none gap-6 p-0 sm:grid-cols-2 lg:grid-cols-3">
-              {displayServices.map((service, idx) => (
-                <li key={service.slug} className="min-w-0">
-                  <div
-                    className={`flex h-full flex-col rounded-card border p-6 shadow-soft transition hover:shadow-card ${
-                      serviceCardPastels[idx % serviceCardPastels.length]
-                    }`}
-                  >
-                    <p className="font-heading text-xs font-semibold tracking-[0.16em] text-indigo-600 uppercase">
-                      {service.eyebrow}
-                    </p>
-                    <h3 className="mt-2 line-clamp-2 font-heading text-[clamp(1.15rem,2vw,1.4rem)] leading-snug text-slate-900 [overflow-wrap:anywhere]">
-                      {service.title}
-                    </h3>
-                    <p className="mt-3 line-clamp-4 flex-1 text-slate-600 [overflow-wrap:anywhere]">
-                      {service.shortDescription}
-                    </p>
-                    <div className="mt-5 border-t border-slate-200/70 pt-3">
-                      <Link
-                        href={`${BASE}/services#${service.slug}`}
-                        className="inline-flex min-h-11 items-center font-semibold text-indigo-600 underline-offset-4 hover:underline [overflow-wrap:anywhere]"
-                      >
-                        View {service.title}
-                      </Link>
+              {displayServices.map((service, idx) => {
+                const theme = serviceCardTheme(idx);
+                return (
+                  <li key={service.slug} className="min-w-0">
+                    <div
+                      className={`flex h-full flex-col rounded-card border p-6 shadow-soft transition hover:shadow-card ${theme.card}`}
+                    >
+                      <p className={`font-heading text-xs font-semibold tracking-[0.16em] uppercase ${theme.eyebrow}`}>
+                        {service.eyebrow}
+                      </p>
+                      <h3 className={`mt-2 line-clamp-2 font-heading text-[clamp(1.15rem,2vw,1.4rem)] leading-snug [overflow-wrap:anywhere] ${theme.title}`}>
+                        {service.title}
+                      </h3>
+                      <p className={`mt-3 line-clamp-4 flex-1 [overflow-wrap:anywhere] ${theme.body}`}>
+                        {service.shortDescription}
+                      </p>
+                      <div className={`mt-5 border-t pt-3 ${theme.divider}`}>
+                        <Link
+                          href={`${BASE}/services#${service.slug}`}
+                          className={`inline-flex min-h-11 items-center font-semibold underline-offset-4 hover:underline [overflow-wrap:anywhere] ${theme.link}`}
+                        >
+                          View {service.title}
+                        </Link>
+                      </div>
                     </div>
-                  </div>
-                </li>
-              ))}
+                  </li>
+                );
+              })}
             </ul>
           ) : null}
         </Container>
@@ -252,7 +245,7 @@ export default async function Design6HomePage() {
           <ul className="mt-8 grid list-none gap-6 p-0 md:grid-cols-2 lg:grid-cols-3">
             {sessions.map((session) => (
               <li key={session.slug} className="min-w-0">
-                <div className="flex h-full flex-col rounded-card border border-emerald-200/80 bg-[#FFFDF9] p-6 shadow-soft">
+                <div className="flex h-full flex-col rounded-card border border-emerald-200/80 bg-[#FDFAF4] p-6 shadow-soft">
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-heading text-xs font-semibold tracking-[0.16em] text-emerald-700 uppercase">
                       {session.durationLabel ?? formatDuration(session.durationMinutes)}
@@ -263,29 +256,29 @@ export default async function Design6HomePage() {
                       </Badge>
                     ) : null}
                   </div>
-                  <h3 className="mt-3 font-heading text-[clamp(1.2rem,2vw,1.45rem)] leading-snug text-slate-900 [overflow-wrap:anywhere]">
+                  <h3 className="mt-3 font-heading text-[clamp(1.2rem,2vw,1.45rem)] leading-snug text-neutral-900 [overflow-wrap:anywhere]">
                     {session.name}
                   </h3>
-                  <p className="mt-3 line-clamp-3 text-slate-600 [overflow-wrap:anywhere]">
+                  <p className="mt-3 line-clamp-3 text-neutral-600 [overflow-wrap:anywhere]">
                     {session.description}
                   </p>
-                  <dl className="mt-5 flex-1 space-y-3 border-t border-slate-100 pt-4 text-sm">
+                  <dl className="mt-5 flex-1 space-y-3 border-t border-neutral-100 pt-4 text-sm">
                     <div className="min-w-0">
-                      <dt className="font-semibold text-slate-800">Duration</dt>
-                      <dd className="text-slate-600">
+                      <dt className="font-semibold text-neutral-800">Duration</dt>
+                      <dd className="text-neutral-600">
                         {session.durationLabel ?? formatDuration(session.durationMinutes)}
                       </dd>
                     </div>
                   </dl>
-                  <div className="mt-6 border-t border-slate-100 pt-5">
+                  <div className="mt-6 border-t border-neutral-100 pt-5">
                     {session.priceLabel ? (
-                      <p className="text-xl font-bold text-indigo-600 [overflow-wrap:anywhere]">
+                      <p className="text-xl font-bold text-pink-700 [overflow-wrap:anywhere]">
                         {session.priceLabel}
                       </p>
                     ) : null}
                     <Link
                       href={`${BASE}/book?session=${encodeURIComponent(session.slug)}`}
-                      className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-button bg-indigo-500 px-4 font-semibold text-white shadow-xs hover:bg-indigo-600 transition"
+                      className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-button bg-neutral-900 px-4 font-semibold text-white shadow-xs hover:bg-black transition"
                     >
                       Book this session
                     </Link>
@@ -303,7 +296,7 @@ export default async function Design6HomePage() {
         </Container>
       </section>
 
-      {/* 5. BOOKING CTA — Light Pastel Indigo + Soft Yellowish-White */}
+      {/* 5. BOOKING CTA — Black */}
       <Design6BookingCta
         title={content.homeSections.bookingTitle}
         text={content.homeSections.bookingText}
@@ -333,11 +326,11 @@ export default async function Design6HomePage() {
                 <li key={item.id} className="min-w-0">
                   <figure className="flex h-full flex-col rounded-card border border-pink-200/70 bg-white/90 p-6 shadow-soft">
                     <blockquote className="grow">
-                      <p className="line-clamp-6 leading-relaxed text-slate-700 [overflow-wrap:anywhere]">
+                      <p className="line-clamp-6 leading-relaxed text-neutral-700 [overflow-wrap:anywhere]">
                         {item.quote}
                       </p>
                     </blockquote>
-                    <figcaption className="mt-4 border-t border-pink-100 pt-3 font-semibold text-indigo-600 [overflow-wrap:anywhere]">
+                    <figcaption className="mt-4 border-t border-pink-100 pt-3 font-semibold text-pink-700 [overflow-wrap:anywhere]">
                       — {item.display_name || "Anonymous"}
                     </figcaption>
                   </figure>
@@ -354,10 +347,10 @@ export default async function Design6HomePage() {
         </section>
       ) : null}
 
-      {/* 7. EVENTS PREVIEW — Soft Yellowish-Cream */}
+      {/* 7. EVENTS PREVIEW — Warm Beige */}
       <section
         aria-labelledby="home-events-title"
-        className="bg-gradient-to-b from-[#FFFDF2] to-[#FAF3DC] py-section border-y border-amber-200/60"
+        className="bg-gradient-to-b from-[#FBF7EF] to-[#F1E6D2] py-section border-y border-[#E3D5BC]/60"
       >
         <Container>
           <SectionHeading
@@ -366,7 +359,7 @@ export default async function Design6HomePage() {
             title={content.homeSections.eventsTitle || site.home.eventsTitle}
           />
           {upcoming.length === 0 ? (
-            <p className="mt-6 text-slate-600">
+            <p className="mt-6 text-neutral-600">
               {content.homeSections.eventsEmpty ?? site.home.eventsEmpty}
             </p>
           ) : (
@@ -379,15 +372,15 @@ export default async function Design6HomePage() {
                 );
                 return (
                   <li key={event.id} className="min-w-0">
-                    <div className="h-full rounded-card border border-amber-200 bg-white/90 p-6 shadow-soft">
-                      <Badge className="bg-amber-50 text-amber-800 border-amber-200">
+                    <div className="h-full rounded-card border border-[#E3D5BC] bg-white/90 p-6 shadow-soft">
+                      <Badge className="bg-[#F7F0E3] text-[#6B5536] border-[#E3D5BC]">
                         {event.kind === "workshop" ? "Workshop" : "Event"}
                       </Badge>
-                      <h3 className="mt-3 line-clamp-2 font-heading text-[clamp(1.15rem,2vw,1.4rem)] text-slate-900 [overflow-wrap:anywhere]">
+                      <h3 className="mt-3 line-clamp-2 font-heading text-[clamp(1.15rem,2vw,1.4rem)] text-neutral-900 [overflow-wrap:anywhere]">
                         {event.title}
                       </h3>
                       {when.startIso ? (
-                        <p className="mt-3 text-slate-600 [overflow-wrap:anywhere]">
+                        <p className="mt-3 text-neutral-600 [overflow-wrap:anywhere]">
                           <time dateTime={when.startIso}>{when.startLabel}</time>
                           {when.endIso && when.endLabel ? (
                             <>
@@ -397,7 +390,7 @@ export default async function Design6HomePage() {
                           ) : null}
                         </p>
                       ) : (
-                        <p className="mt-3 text-slate-600">{when.text}</p>
+                        <p className="mt-3 text-neutral-600">{when.text}</p>
                       )}
                     </div>
                   </li>
@@ -407,17 +400,17 @@ export default async function Design6HomePage() {
           )}
           <Link
             href={`${BASE}/events`}
-            className="mt-8 inline-flex min-h-11 items-center font-semibold text-indigo-600 underline-offset-4 hover:underline"
+            className="mt-8 inline-flex min-h-11 items-center font-semibold text-pink-700 underline-offset-4 hover:underline"
           >
             {content.homeSections.eventsLinkLabel || "View events and workshops"}
           </Link>
         </Container>
       </section>
 
-      {/* 8. GALLERY PREVIEW — Soft Lavender */}
+      {/* 8. GALLERY PREVIEW — Blush Pink */}
       <section
         aria-labelledby="home-gallery-title"
-        className="bg-gradient-to-b from-[#F5F2FF] to-[#ECE7FF] py-section"
+        className="bg-gradient-to-b from-[#FFF1F5] to-[#FCE4EC] py-section"
       >
         <Container>
           <SectionHeading
@@ -426,7 +419,7 @@ export default async function Design6HomePage() {
             title={content.homeSections.galleryTitle || site.home.galleryTitle}
           />
           {galleryPreview.length === 0 ? (
-            <p className="mt-6 text-slate-600">
+            <p className="mt-6 text-neutral-600">
               {content.homeSections.galleryEmpty ?? site.home.galleryEmpty}
             </p>
           ) : (
@@ -449,7 +442,7 @@ export default async function Design6HomePage() {
           )}
           <Link
             href={`${BASE}/gallery`}
-            className="mt-8 inline-flex min-h-11 items-center font-semibold text-indigo-700 underline-offset-4 hover:underline"
+            className="mt-8 inline-flex min-h-11 items-center font-semibold text-pink-700 underline-offset-4 hover:underline"
           >
             {content.homeSections.galleryLinkLabel || "View the gallery"}
           </Link>
@@ -459,7 +452,7 @@ export default async function Design6HomePage() {
       {/* 9. CONTACT SECTION — Warm Beige to Light Blue */}
       <section
         aria-labelledby="home-contact-title"
-        className="bg-gradient-to-b from-[#FBF7EE] to-[#EDF6FF] py-section border-t border-indigo-100"
+        className="bg-gradient-to-b from-[#F7F0E3] to-[#F3EADB] py-section border-t border-[#E3D5BC]"
       >
         <Container>
           <SectionHeading
@@ -474,9 +467,9 @@ export default async function Design6HomePage() {
                 <li>
                   <a
                     href={`mailto:${email}`}
-                    className="inline-flex min-h-11 items-center gap-2 text-slate-700 underline-offset-4 hover:text-indigo-600 hover:underline"
+                    className="inline-flex min-h-11 items-center gap-2 text-neutral-700 underline-offset-4 hover:text-pink-700 hover:underline"
                   >
-                    <Mail className="size-5 shrink-0 text-indigo-500" aria-hidden="true" />
+                    <Mail className="size-5 shrink-0 text-pink-600" aria-hidden="true" />
                     <span>{email}</span>
                   </a>
                 </li>
@@ -485,9 +478,9 @@ export default async function Design6HomePage() {
                 <li>
                   <a
                     href={`tel:${phone.replace(/\s+/g, "")}`}
-                    className="inline-flex min-h-11 items-center gap-2 text-slate-700 underline-offset-4 hover:text-indigo-600 hover:underline"
+                    className="inline-flex min-h-11 items-center gap-2 text-neutral-700 underline-offset-4 hover:text-pink-700 hover:underline"
                   >
-                    <Phone className="size-5 shrink-0 text-indigo-500" aria-hidden="true" />
+                    <Phone className="size-5 shrink-0 text-pink-600" aria-hidden="true" />
                     <span>{phone}</span>
                   </a>
                 </li>
@@ -498,14 +491,14 @@ export default async function Design6HomePage() {
                     href={waUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-11 items-center gap-2 text-slate-700 underline-offset-4 hover:text-indigo-600 hover:underline"
+                    className="inline-flex min-h-11 items-center gap-2 text-neutral-700 underline-offset-4 hover:text-pink-700 hover:underline"
                   >
                     <span>WhatsApp ({whatsapp})</span>
                   </a>
                 </li>
               ) : null}
               {location ? (
-                <li className="flex min-h-11 items-center gap-2 text-slate-700 [overflow-wrap:anywhere]">
+                <li className="flex min-h-11 items-center gap-2 text-neutral-700 [overflow-wrap:anywhere]">
                   <MapPin className="size-5 shrink-0 text-emerald-600" aria-hidden="true" />
                   <span>{location}</span>
                 </li>
@@ -519,7 +512,7 @@ export default async function Design6HomePage() {
                           href={item.href}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex min-h-11 items-center gap-2 text-indigo-600 underline-offset-4 hover:underline"
+                          className="inline-flex min-h-11 items-center gap-2 text-pink-700 underline-offset-4 hover:underline"
                         >
                           {item.label}
                           <span className="sr-only"> (opens in a new tab)</span>
@@ -534,13 +527,13 @@ export default async function Design6HomePage() {
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             <Link
               href={`${BASE}/contact`}
-              className="inline-flex min-h-11 items-center justify-center rounded-button bg-indigo-500 px-6 font-semibold text-white shadow-xs hover:bg-indigo-600 transition w-full sm:w-auto"
+              className="inline-flex min-h-11 items-center justify-center rounded-button bg-neutral-900 px-6 font-semibold text-white shadow-xs hover:bg-black transition w-full sm:w-auto"
             >
               Contact page
             </Link>
             <Link
               href={`${BASE}/book`}
-              className="inline-flex min-h-11 items-center justify-center rounded-button border border-indigo-200 bg-white px-6 font-semibold text-indigo-700 shadow-xs hover:bg-indigo-50 transition w-full sm:w-auto"
+              className="inline-flex min-h-11 items-center justify-center rounded-button border border-pink-200 bg-white px-6 font-semibold text-pink-700 shadow-xs hover:bg-pink-50 transition w-full sm:w-auto"
             >
               {content.brand.bookLabel}
             </Link>
