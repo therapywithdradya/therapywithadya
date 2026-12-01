@@ -33,7 +33,7 @@ export function Design6Header({
   return (
     <>
       {/* Slim Demo Review Banner */}
-      <div className="bg-gradient-to-r from-[#F5ECDD] via-[#FCE4EC] to-[#E3F4EE] px-4 py-2 text-xs text-neutral-700 border-b border-pink-200/70">
+      <div className="bg-gradient-to-r from-[#F5ECDD] via-[#F3E1E4] to-[#E7EEE4] px-4 py-2 text-xs text-neutral-700 border-b border-pink-200/70">
         <div className="mx-auto flex max-w-[75rem] flex-wrap items-center justify-between gap-2">
           <span className="flex items-center gap-2 font-medium">
             <span className="inline-block size-2 rounded-full bg-pink-500 animate-pulse" />
@@ -72,8 +72,8 @@ export function Design6Header({
                   aria-current={active ? "page" : undefined}
                   className={`rounded-lg px-3 py-2 text-sm font-medium transition ${
                     active
-                      ? "bg-[#FCE4EC] text-pink-700 font-semibold"
-                      : "text-neutral-600 hover:bg-[#FFF1F5] hover:text-pink-700"
+                      ? "bg-[#F3E1E4] text-pink-700 font-semibold"
+                      : "text-neutral-600 hover:bg-[#FAF0F1] hover:text-pink-700"
                   }`}
                 >
                   {item.label}
@@ -120,7 +120,7 @@ export function Design6Header({
                   href={BASE}
                   aria-current={isHome ? "page" : undefined}
                   className={`block rounded-xl px-4 py-2.5 text-sm font-medium ${
-                    isHome ? "bg-[#FCE4EC] text-pink-700 font-semibold" : "text-neutral-700"
+                    isHome ? "bg-[#F3E1E4] text-pink-700 font-semibold" : "text-neutral-700"
                   }`}
                 >
                   Home
@@ -134,7 +134,7 @@ export function Design6Header({
                       href={item.href}
                       aria-current={active ? "page" : undefined}
                       className={`block rounded-xl px-4 py-2.5 text-sm font-medium ${
-                        active ? "bg-[#FCE4EC] text-pink-700 font-semibold" : "text-neutral-700 hover:bg-pink-50/70"
+                        active ? "bg-[#F3E1E4] text-pink-700 font-semibold" : "text-neutral-700 hover:bg-pink-50/70"
                       }`}
                     >
                       {item.label}

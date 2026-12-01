@@ -1,83 +1,159 @@
-/**
- * Demo 6 palette: pink, black, green and beige.
- *
- * Cards are harmonised with one rule: every card shares the same warm-cream
- * surface, beige border and neutral text. Only a single accent colour changes
- * per card. It shows as a top bar plus matching eyebrow, quote rule, chips and
- * button, so the cards read as one family with a clear rhythm.
- *
- * Service cards rotate pink → black → blue → green.
- * Review cards rotate pink → green → black (3 per row, so each column keeps one colour).
- */
-const cardBase = "bg-[#FFFDF9] border-[#E8DCC6] border-t-4";
+import type { CSSProperties } from "react";
 
-export type ServiceCardTheme = {
+/**
+ * Demo 6 palette: dusty rose, ink, sage and warm sand on a beige page.
+ *
+ * Pink: Tailwind's stock pink is a cool, saturated magenta that fights the
+ * warm beige. Demo 6 re-points the whole `pink-*` scale (Tailwind v4 colour
+ * variables) to a muted dusty rose, scoped to `#design-6-root`, so every
+ * existing `text-pink-700`, `bg-pink-50`, etc. picks it up. The `emerald-*`
+ * scale is re-pointed the same way to a soft sage/forest green so both accents
+ * share the same low-saturation, warm character.
+ */
+export const design6ColorScales = {
+  "--color-pink-50": "#FCF5F5",
+  "--color-pink-100": "#F8E7E9",
+  "--color-pink-200": "#F0D0D5",
+  "--color-pink-300": "#E4B0B9",
+  "--color-pink-400": "#D4909D",
+  "--color-pink-500": "#C17282",
+  "--color-pink-600": "#A9596B",
+  "--color-pink-700": "#8E4658",
+  "--color-pink-800": "#733949",
+  "--color-pink-900": "#5A2E3A",
+
+  "--color-emerald-50": "#F1F5EF",
+  "--color-emerald-100": "#E2EBDE",
+  "--color-emerald-200": "#CBDAC4",
+  "--color-emerald-300": "#AFC6A6",
+  "--color-emerald-400": "#8FAD85",
+  "--color-emerald-500": "#71926A",
+  "--color-emerald-600": "#5A7A55",
+  "--color-emerald-700": "#476345",
+  "--color-emerald-800": "#3A5039",
+  "--color-emerald-900": "#2F412F",
+} as CSSProperties;
+
+/**
+ * Card tones. Each card-like surface takes one tone: a tinted background,
+ * matching border, and accent colours for its eyebrow, chips, links and
+ * buttons. Grids rotate through tones so neighbouring cards differ while the
+ * whole set stays inside the rose / sage / sand / ink family.
+ */
+export type CardTone = {
+  /** Surface: background + border (+ text colour for dark tones). */
   card: string;
   eyebrow: string;
   title: string;
   body: string;
+  /** Secondary labels such as <dt>. */
+  label: string;
   divider: string;
   link: string;
   accentBorder: string;
   chip: string;
+  /** Outline / secondary action. */
   button: string;
+  /** Solid primary action. */
+  primaryButton: string;
+  price: string;
+  badge: string;
+  star: string;
 };
 
-const shared = {
-  title: "text-neutral-900",
-  body: "text-neutral-600",
-  divider: "border-[#EFE4D0]",
-} as const;
+export type ToneName = "rose" | "sage" | "sand" | "ink";
 
-export const serviceCardThemes: readonly ServiceCardTheme[] = [
-  {
-    ...shared,
-    card: `${cardBase} border-t-pink-500`,
+export const cardTones: Record<ToneName, CardTone> = {
+  rose: {
+    card: "bg-[#F9ECEE] border-[#EBCFD5]",
     eyebrow: "text-pink-700",
-    link: "text-pink-700",
+    title: "text-neutral-900",
+    body: "text-neutral-700",
+    label: "text-neutral-800",
+    divider: "border-[#ECD3D8]",
+    link: "text-pink-800",
     accentBorder: "border-pink-400",
-    chip: "border-pink-200 bg-pink-50 text-neutral-800",
-    button: "border-pink-300 bg-white text-pink-700 hover:bg-pink-50",
+    chip: "border-[#E6C3CA] bg-[#FDF7F8] text-pink-900",
+    button: "border-pink-300 bg-[#FDF7F8] text-pink-800 hover:bg-white",
+    primaryButton: "bg-pink-700 text-white hover:bg-pink-800",
+    price: "text-pink-800",
+    badge: "border-[#E6C3CA] bg-[#FDF7F8] text-pink-800",
+    star: "fill-pink-500 text-pink-500",
   },
-  {
-    ...shared,
-    card: `${cardBase} border-t-neutral-900`,
-    eyebrow: "text-neutral-900",
-    link: "text-neutral-900",
-    accentBorder: "border-neutral-900",
-    chip: "border-neutral-300 bg-neutral-100 text-neutral-800",
-    button: "border-neutral-900 bg-neutral-900 text-white hover:bg-black",
-  },
-  {
-    ...shared,
-    card: `${cardBase} border-t-blue-600`,
-    eyebrow: "text-blue-700",
-    link: "text-blue-700",
-    accentBorder: "border-blue-500",
-    chip: "border-blue-200 bg-blue-50 text-neutral-800",
-    button: "border-blue-300 bg-white text-blue-700 hover:bg-blue-50",
-  },
-  {
-    ...shared,
-    card: `${cardBase} border-t-emerald-600`,
+  sage: {
+    card: "bg-[#EDF2EA] border-[#D2DFCC]",
     eyebrow: "text-emerald-700",
+    title: "text-neutral-900",
+    body: "text-neutral-700",
+    label: "text-neutral-800",
+    divider: "border-[#D6E2D0]",
     link: "text-emerald-800",
     accentBorder: "border-emerald-500",
-    chip: "border-emerald-200 bg-emerald-50 text-neutral-800",
-    button: "border-emerald-300 bg-white text-emerald-800 hover:bg-emerald-50",
+    chip: "border-[#C9D9C2] bg-[#F7FAF6] text-emerald-900",
+    button: "border-emerald-300 bg-[#F7FAF6] text-emerald-800 hover:bg-white",
+    primaryButton: "bg-emerald-700 text-white hover:bg-emerald-800",
+    price: "text-emerald-800",
+    badge: "border-[#C9D9C2] bg-[#F7FAF6] text-emerald-800",
+    star: "fill-emerald-500 text-emerald-500",
   },
-];
+  sand: {
+    card: "bg-[#F6ECD8] border-[#E5D3AE]",
+    eyebrow: "text-[#86601F]",
+    title: "text-neutral-900",
+    body: "text-neutral-700",
+    label: "text-neutral-800",
+    divider: "border-[#E7D7B5]",
+    link: "text-[#74521A]",
+    accentBorder: "border-[#C49A4E]",
+    chip: "border-[#E2CC9F] bg-[#FCF7EC] text-[#5E4416]",
+    button: "border-[#D9BD84] bg-[#FCF7EC] text-[#74521A] hover:bg-white",
+    primaryButton: "bg-[#86601F] text-white hover:bg-[#6E4E18]",
+    price: "text-[#74521A]",
+    badge: "border-[#E2CC9F] bg-[#FCF7EC] text-[#74521A]",
+    star: "fill-[#C49A4E] text-[#C49A4E]",
+  },
+  ink: {
+    card: "bg-[#211D1B] border-[#211D1B] text-[#F5EEE2]",
+    eyebrow: "text-pink-300",
+    title: "text-[#FAF6EE]",
+    body: "text-[#D9D0C3]",
+    label: "text-[#F5EEE2]",
+    divider: "border-white/15",
+    link: "text-pink-200",
+    accentBorder: "border-pink-300",
+    chip: "border-white/15 bg-white/5 text-[#F3EADB]",
+    button: "border-[#FAF6EE] bg-[#FAF6EE] text-neutral-900 hover:bg-white",
+    primaryButton: "bg-[#FAF6EE] text-neutral-900 hover:bg-white",
+    price: "text-pink-200",
+    badge: "border-white/20 bg-white/10 text-[#F3EADB]",
+    star: "fill-pink-300 text-pink-300",
+  },
+};
 
-export function serviceCardTheme(index: number): ServiceCardTheme {
-  return serviceCardThemes[index % serviceCardThemes.length] ?? serviceCardThemes[0]!;
+/** Pick a tone by index from an ordered rotation. */
+export function cardTone(index: number, order: readonly ToneName[]): CardTone {
+  const name = order[index % order.length] ?? order[0] ?? "rose";
+  return cardTones[name];
 }
 
-const reviewAccents = [
-  "border-t-pink-500",
-  "border-t-emerald-600",
-  "border-t-neutral-900",
-] as const;
+/** Rotations, chosen so a card never matches the section background behind it. */
+export const toneOrders = {
+  /** Services (beige sections): all four tones. */
+  services: ["rose", "sage", "sand", "ink"],
+  /** Reviews (rose section, 3-up grid): each column keeps one tone. */
+  reviews: ["sand", "sage", "ink"],
+  /** Sage sections (sessions, research). */
+  onSage: ["rose", "sand", "ink"],
+  /** Beige sections (events, about work, booking steps). */
+  onBeige: ["rose", "sage", "ink", "sand"],
+  /** Rose sections (approaches). */
+  onRose: ["sage", "sand", "ink"],
+} as const satisfies Record<string, readonly ToneName[]>;
 
-export function reviewCardClass(index: number): string {
-  return `${cardBase} ${reviewAccents[index % reviewAccents.length] ?? reviewAccents[0]}`;
+export function serviceCardTheme(index: number): CardTone {
+  return cardTone(index, toneOrders.services);
+}
+
+export function reviewCardTheme(index: number): CardTone {
+  return cardTone(index, toneOrders.reviews);
 }

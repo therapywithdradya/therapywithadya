@@ -189,7 +189,7 @@ export default async function Design6ContactPage() {
       {email ? (
         <section
           aria-labelledby="contact-changes-title"
-          className="bg-gradient-to-b from-[#FFF1F5] to-[#FCE4EC] py-section border-y border-[#E3D5BC]"
+          className="bg-gradient-to-b from-[#FAF0F1] to-[#F3E1E4] py-section border-y border-[#E3D5BC]"
         >
           <Container>
             <SectionHeading
@@ -223,7 +223,7 @@ export default async function Design6ContactPage() {
 
       <section
         aria-labelledby="contact-safety-title"
-        className="bg-gradient-to-b from-[#EFF8F2] to-[#FAF6EE] py-section"
+        className="bg-gradient-to-b from-[#F1F5EF] to-[#FAF6EE] py-section"
       >
         <Container>
           <SafetyNotice

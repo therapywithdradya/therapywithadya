@@ -5,20 +5,20 @@ import { SectionHeading } from "@/components/ui/section-heading";
 import { getTestimonials } from "@/lib/content";
 import { getSiteContent } from "@/lib/site-content.server";
 import type { TestimonialRow } from "@/types/database";
-import { reviewCardClass } from "../components/design6-theme";
+import { reviewCardTheme } from "../components/design6-theme";
 
 export const revalidate = 60;
 
 const BASE = "/tempPages/design-6";
 
-function StarRating({ rating }: { rating: number }) {
+function StarRating({ rating, filledClass }: { rating: number; filledClass: string }) {
   const clamped = Math.min(5, Math.max(1, Math.round(rating)));
   return (
     <span role="img" aria-label={`${clamped} out of 5`} className="flex gap-0.5">
       {Array.from({ length: 5 }, (_, i) => (
         <Star
           key={i}
-          className={`size-4 ${i < clamped ? "fill-pink-500 text-pink-500" : "text-neutral-200"}`}
+          className={`size-4 ${i < clamped ? filledClass : "text-neutral-300/70"}`}
           aria-hidden="true"
         />
       ))}
@@ -28,20 +28,21 @@ function StarRating({ rating }: { rating: number }) {
 
 function TestimonialCard({ item, idx }: { item: TestimonialRow; idx: number }) {
   const name = item.display_name.trim() || "Anonymous";
+  const tone = reviewCardTheme(idx);
   return (
     <li className="min-w-0">
       <figure
-        className={`flex h-full flex-col rounded-card border p-6 shadow-soft ${reviewCardClass(idx)}`}
+        className={`flex h-full flex-col rounded-card border p-6 shadow-soft ${tone.card}`}
       >
         {typeof item.rating === "number" && item.rating > 0 ? (
           <div className="mb-4">
-            <StarRating rating={item.rating} />
+            <StarRating rating={item.rating} filledClass={tone.star} />
           </div>
         ) : null}
         <blockquote className="grow">
-          <p className="text-neutral-700 leading-relaxed [overflow-wrap:anywhere]">{item.quote}</p>
+          <p className={`leading-relaxed [overflow-wrap:anywhere] ${tone.body}`}>{item.quote}</p>
         </blockquote>
-        <figcaption className="mt-5 border-t border-[#EFE4D0] pt-4 font-semibold text-pink-700 [overflow-wrap:anywhere]">
+        <figcaption className={`mt-5 border-t pt-4 font-semibold [overflow-wrap:anywhere] ${tone.divider} ${tone.link}`}>
           — {name}
         </figcaption>
       </figure>
@@ -61,7 +62,7 @@ export default async function Design6ReviewsPage() {
     <>
       <section
         aria-labelledby="reviews-page-title"
-        className="bg-gradient-to-b from-[#FBF7EF] via-[#FFF5F7] to-[#FCEAF0] py-section"
+        className="bg-gradient-to-b from-[#FBF7EF] via-[#FCF6F6] to-[#F6E8EA] py-section"
       >
         <Container>
           <p className="font-heading text-xs font-semibold tracking-[0.18em] text-pink-700 uppercase">
@@ -87,7 +88,7 @@ export default async function Design6ReviewsPage() {
       {approved.length === 0 ? (
         <section
           aria-labelledby="reviews-empty-title"
-          className="bg-gradient-to-b from-[#FFF1F5] to-[#FCE4EC] py-section"
+          className="bg-gradient-to-b from-[#FAF0F1] to-[#F3E1E4] py-section"
         >
           <Container>
             <h2
@@ -112,7 +113,7 @@ export default async function Design6ReviewsPage() {
       ) : (
         <section
           aria-labelledby="reviews-list-title"
-          className="bg-gradient-to-b from-[#F7F0E3] to-[#FDEEF3] py-section border-y border-[#E3D5BC]"
+          className="bg-gradient-to-b from-[#F7F0E3] to-[#F8ECEE] py-section border-y border-[#E3D5BC]"
         >
           <Container>
             <SectionHeading
@@ -131,7 +132,7 @@ export default async function Design6ReviewsPage() {
 
       <section
         aria-labelledby="reviews-cta-title"
-        className="bg-gradient-to-r from-[#F7F0E3] via-[#EFF8F2] to-[#FCE4EC] py-section"
+        className="bg-gradient-to-r from-[#F7F0E3] via-[#F1F5EF] to-[#F3E1E4] py-section"
       >
         <Container>
           <h2

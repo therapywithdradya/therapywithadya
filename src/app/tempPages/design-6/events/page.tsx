@@ -7,6 +7,7 @@ import { getEventsAndWorkshops } from "@/lib/content";
 import { clockMs, formatEventDateRange } from "@/lib/format";
 import { getSiteContent } from "@/lib/site-content.server";
 import type { EventWorkshopRow } from "@/types/database";
+import { cardTone, toneOrders, type CardTone } from "../components/design6-theme";
 
 export const revalidate = 60;
 
@@ -37,13 +38,13 @@ function splitEvents(
   return { upcoming, past: past.slice(0, 24) };
 }
 
-function EventDateDisplay({ event }: { event: EventWorkshopRow }) {
+function EventDateDisplay({ event, textClass }: { event: EventWorkshopRow; textClass: string }) {
   const when = formatEventDateRange(event.starts_at, event.ends_at, site.businessTimezone);
   if (!when.startIso) {
-    return <p className="mt-3 text-sm text-neutral-500 [overflow-wrap:anywhere]">{when.text}</p>;
+    return <p className={`mt-3 text-sm [overflow-wrap:anywhere] ${textClass}`}>{when.text}</p>;
   }
   return (
-    <p className="mt-3 text-sm text-neutral-500 [overflow-wrap:anywhere]">
+    <p className={`mt-3 text-sm [overflow-wrap:anywhere] ${textClass}`}>
       <time dateTime={when.startIso}>{when.startLabel}</time>
       {when.endIso && when.endLabel ? (
         <>
@@ -55,9 +56,9 @@ function EventDateDisplay({ event }: { event: EventWorkshopRow }) {
   );
 }
 
-function EventCard({ event }: { event: EventWorkshopRow }) {
+function EventCard({ event, tone }: { event: EventWorkshopRow; tone: CardTone }) {
   return (
-    <article className="flex h-full flex-col rounded-card border border-pink-200/80 bg-white/95 shadow-soft overflow-hidden">
+    <article className={`flex h-full flex-col rounded-card border shadow-soft overflow-hidden ${tone.card}`}>
       {event.image_path ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
@@ -71,17 +72,17 @@ function EventCard({ event }: { event: EventWorkshopRow }) {
         />
       ) : null}
       <div className="flex flex-1 flex-col p-6">
-        <Badge className="w-fit bg-pink-50 text-pink-700 border-pink-200">
+        <Badge className={`w-fit ${tone.badge}`}>
           {kindLabel(event.kind)}
         </Badge>
-        <h3 className="mt-3 font-heading text-[clamp(1.15rem,2vw,1.4rem)] text-neutral-900 [overflow-wrap:anywhere]">
+        <h3 className={`mt-3 font-heading text-[clamp(1.15rem,2vw,1.4rem)] [overflow-wrap:anywhere] ${tone.title}`}>
           {event.title}
         </h3>
-        <EventDateDisplay event={event} />
+        <EventDateDisplay event={event} textClass={tone.eyebrow} />
         {event.location ? (
-          <p className="mt-1 text-sm text-neutral-500 [overflow-wrap:anywhere]">{event.location}</p>
+          <p className={`mt-1 text-sm [overflow-wrap:anywhere] ${tone.body}`}>{event.location}</p>
         ) : null}
-        <p className="mt-3 grow text-body text-neutral-700 [overflow-wrap:anywhere]">
+        <p className={`mt-3 grow text-body [overflow-wrap:anywhere] ${tone.body}`}>
           {event.description}
         </p>
       </div>
@@ -100,7 +101,7 @@ export default async function Design6EventsPage() {
     <>
       <section
         aria-labelledby="events-page-title"
-        className="bg-gradient-to-b from-[#FBF7EF] to-[#FDEEF3] py-section"
+        className="bg-gradient-to-b from-[#FBF7EF] to-[#F8ECEE] py-section"
       >
         <Container>
           <p className="font-heading text-xs font-semibold tracking-[0.18em] text-pink-700 uppercase">
@@ -148,9 +149,9 @@ export default async function Design6EventsPage() {
                 <p className="mt-6 text-neutral-600">No upcoming events right now.</p>
               ) : (
                 <ul className="mt-8 grid list-none gap-6 p-0 md:grid-cols-2" role="list">
-                  {upcoming.map((event) => (
+                  {upcoming.map((event, idx) => (
                     <li key={event.id} className="min-w-0">
-                      <EventCard event={event} />
+                      <EventCard event={event} tone={cardTone(idx, toneOrders.onBeige)} />
                     </li>
                   ))}
                 </ul>
@@ -170,9 +171,9 @@ export default async function Design6EventsPage() {
                   title={copy.pastTitle}
                 />
                 <ul className="mt-8 grid list-none gap-6 p-0 md:grid-cols-2 lg:grid-cols-3" role="list">
-                  {past.map((event) => (
+                  {past.map((event, idx) => (
                     <li key={event.id} className="min-w-0">
-                      <EventCard event={event} />
+                      <EventCard event={event} tone={cardTone(idx, toneOrders.onBeige)} />
                     </li>
                   ))}
                 </ul>
@@ -184,7 +185,7 @@ export default async function Design6EventsPage() {
 
       <section
         aria-labelledby="events-cta-title"
-        className="bg-gradient-to-r from-[#FCE4EC] via-[#EFF8F2] to-[#FFF5F7] py-section border-t border-[#E3D5BC]"
+        className="bg-gradient-to-r from-[#F3E1E4] via-[#F1F5EF] to-[#FCF6F6] py-section border-t border-[#E3D5BC]"
       >
         <Container>
           <SectionHeading

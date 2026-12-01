@@ -7,6 +7,7 @@ import { SiteImage } from "@/components/ui/SiteImage";
 import { filled, site } from "@/content/site";
 import { getSiteContent } from "@/lib/site-content.server";
 import { Design6BookingCta } from "../components/design6-booking-cta";
+import { cardTone, toneOrders } from "../components/design6-theme";
 
 export const revalidate = 60;
 
@@ -32,7 +33,7 @@ export default async function Design6AboutPage() {
       {/* 1. Hero — Beige to Blush Pink */}
       <section
         aria-labelledby="about-page-title"
-        className="bg-gradient-to-b from-[#FBF7EF] via-[#FFF1F5] to-[#F7F0E3] py-section"
+        className="bg-gradient-to-b from-[#FBF7EF] via-[#FAF0F1] to-[#F7F0E3] py-section"
       >
         <Container className="grid min-w-0 items-center gap-10 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)]">
           <div className="min-w-0">
@@ -156,16 +157,19 @@ export default async function Design6AboutPage() {
               intro={about.workIntro}
             />
             <div className="mt-8 grid gap-6 md:grid-cols-2">
-              {professionalWork.map((item, i) => (
-                <Card key={i} className="flex h-full flex-col border-[#E3D5BC]/80 bg-white/90 p-6 sm:p-7">
-                  <p className="font-heading text-xs font-semibold tracking-[0.16em] text-pink-700 uppercase">
-                    {item.eyebrow}
-                  </p>
-                  <p className="mt-3 leading-relaxed text-neutral-600 [overflow-wrap:anywhere]">
-                    {item.description}
-                  </p>
-                </Card>
-              ))}
+              {professionalWork.map((item, i) => {
+                const tone = cardTone(i, toneOrders.onBeige);
+                return (
+                  <Card key={i} className={`flex h-full flex-col p-6 sm:p-7 ${tone.card}`}>
+                    <p className={`font-heading text-xs font-semibold tracking-[0.16em] uppercase ${tone.eyebrow}`}>
+                      {item.eyebrow}
+                    </p>
+                    <p className={`mt-3 leading-relaxed [overflow-wrap:anywhere] ${tone.body}`}>
+                      {item.description}
+                    </p>
+                  </Card>
+                );
+              })}
             </div>
           </Container>
         </section>
@@ -175,7 +179,7 @@ export default async function Design6AboutPage() {
       {researchPapers.length > 0 ? (
         <section
           aria-labelledby="about-research-title"
-          className="bg-gradient-to-b from-[#EFF8F2] to-[#E3F2E8] py-section border-y border-emerald-200/60"
+          className="bg-gradient-to-b from-[#F1F5EF] to-[#E5ECE1] py-section border-y border-emerald-200/60"
         >
           <Container>
             <SectionHeading
@@ -185,18 +189,21 @@ export default async function Design6AboutPage() {
               intro={about.researchIntro}
             />
             <ul className="mt-8 grid list-none gap-6 p-0 md:grid-cols-3">
-              {researchPapers.map((paper, i) => (
-                <li key={i} className="min-w-0">
-                  <Card className="flex h-full flex-col justify-between border-emerald-200/80 bg-white/90 p-6">
-                    <span className="font-heading text-xs font-semibold tracking-[0.16em] text-emerald-700 uppercase">
-                      Published Study 0{i + 1}
-                    </span>
-                    <p className="mt-3 font-heading text-base font-semibold leading-snug text-neutral-900 [overflow-wrap:anywhere]">
-                      {paper}
-                    </p>
-                  </Card>
-                </li>
-              ))}
+              {researchPapers.map((paper, i) => {
+                const tone = cardTone(i, toneOrders.onSage);
+                return (
+                  <li key={i} className="min-w-0">
+                    <Card className={`flex h-full flex-col justify-between p-6 ${tone.card}`}>
+                      <span className={`font-heading text-xs font-semibold tracking-[0.16em] uppercase ${tone.eyebrow}`}>
+                        Published Study 0{i + 1}
+                      </span>
+                      <p className={`mt-3 font-heading text-base font-semibold leading-snug [overflow-wrap:anywhere] ${tone.title}`}>
+                        {paper}
+                      </p>
+                    </Card>
+                  </li>
+                );
+              })}
             </ul>
           </Container>
         </section>
@@ -206,7 +213,7 @@ export default async function Design6AboutPage() {
       {concernsSupported.length > 0 || filled(about.certificationsSummary) ? (
         <section
           aria-labelledby="about-certifications-title"
-          className="bg-gradient-to-b from-[#FFF5F7] to-[#FCEAF0] py-section"
+          className="bg-gradient-to-b from-[#FCF6F6] to-[#F6E8EA] py-section"
         >
           <Container>
             <SectionHeading
@@ -254,7 +261,7 @@ export default async function Design6AboutPage() {
       {approaches.length > 0 ? (
         <section
           aria-labelledby="about-approaches-title"
-          className="bg-gradient-to-b from-[#FFF1F5] to-[#FCE4EC] py-section border-y border-[#E3D5BC]"
+          className="bg-gradient-to-b from-[#FAF0F1] to-[#F3E1E4] py-section border-y border-[#E3D5BC]"
         >
           <Container>
             <SectionHeading
@@ -265,14 +272,17 @@ export default async function Design6AboutPage() {
               className="mx-auto text-center"
             />
             <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {approaches.map((app, i) => (
-                <Card key={i} className="border-pink-200/80 bg-white/90 p-5">
-                  <h3 className="font-heading text-base font-semibold text-neutral-900 [overflow-wrap:anywhere]">
-                    {app.name}
-                  </h3>
-                  <p className="mt-2 text-sm text-neutral-600 [overflow-wrap:anywhere]">{app.desc}</p>
-                </Card>
-              ))}
+              {approaches.map((app, i) => {
+                const tone = cardTone(i, toneOrders.onRose);
+                return (
+                  <Card key={i} className={`p-5 ${tone.card}`}>
+                    <h3 className={`font-heading text-base font-semibold [overflow-wrap:anywhere] ${tone.title}`}>
+                      {app.name}
+                    </h3>
+                    <p className={`mt-2 text-sm [overflow-wrap:anywhere] ${tone.body}`}>{app.desc}</p>
+                  </Card>
+                );
+              })}
             </div>
           </Container>
         </section>

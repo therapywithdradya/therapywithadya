@@ -11,7 +11,7 @@ export default async function Design6BookPage() {
   const copy = content.sessionsPage;
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#FBF7EF] via-[#FFF1F5] to-[#EFF8F2] py-12 md:py-20">
+    <div className="min-h-screen bg-gradient-to-b from-[#FBF7EF] via-[#FAF0F1] to-[#F1F5EF] py-12 md:py-20">
       <Container>
         <SectionHeading
           eyebrow={copy.bookPageEyebrow}

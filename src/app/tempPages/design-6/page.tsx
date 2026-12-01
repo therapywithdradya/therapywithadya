@@ -15,7 +15,12 @@ import { clockMs, formatDuration, formatEventDateRange } from "@/lib/format";
 import { getSiteContent } from "@/lib/site-content.server";
 import type { EventWorkshopRow } from "@/types/database";
 import { Design6BookingCta } from "./components/design6-booking-cta";
-import { reviewCardClass, serviceCardTheme } from "./components/design6-theme";
+import {
+  cardTone,
+  reviewCardTheme,
+  serviceCardTheme,
+  toneOrders,
+} from "./components/design6-theme";
 
 export const revalidate = 60;
 
@@ -92,7 +97,7 @@ export default async function Design6HomePage() {
       {/* 1. HERO — Beige → Blush Pink */}
       <section
         aria-labelledby="home-hero-title"
-        className="relative overflow-hidden bg-gradient-to-b from-[#FBF7EF] via-[#FFF1F5] to-[#F3EADB] py-14 sm:py-20 lg:py-24"
+        className="relative overflow-hidden bg-gradient-to-b from-[#FBF7EF] via-[#FAF0F1] to-[#F3EADB] py-14 sm:py-20 lg:py-24"
       >
         <Container className="grid min-w-0 items-center gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12 xl:gap-16">
           <div className="min-w-0">
@@ -181,7 +186,7 @@ export default async function Design6HomePage() {
         </Container>
       </section>
 
-      {/* 3. SERVICES OVERVIEW — Beige (cards: pink, black, blue, green) */}
+      {/* 3. SERVICES OVERVIEW — Beige (cards: rose, sage, sand, ink) */}
       <section
         aria-labelledby="home-services-title"
         className="bg-gradient-to-b from-[#FDFAF4] to-[#F7F0E3] py-section"
@@ -233,7 +238,7 @@ export default async function Design6HomePage() {
       <section
         id="sessions"
         aria-labelledby="home-sessions-title"
-        className="bg-gradient-to-b from-[#EFF8F2] to-[#E3F2E8] py-section border-y border-emerald-200/60"
+        className="bg-gradient-to-b from-[#F1F5EF] to-[#E5ECE1] py-section border-y border-emerald-200/60"
       >
         <Container>
           <SectionHeading
@@ -243,49 +248,50 @@ export default async function Design6HomePage() {
             intro={content.homeSections.sessionsIntro ?? site.home.sessionsIntro}
           />
           <ul className="mt-8 grid list-none gap-6 p-0 md:grid-cols-2 lg:grid-cols-3">
-            {sessions.map((session) => (
-              <li key={session.slug} className="min-w-0">
-                <div className="flex h-full flex-col rounded-card border border-emerald-200/80 bg-[#FDFAF4] p-6 shadow-soft">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-heading text-xs font-semibold tracking-[0.16em] text-emerald-700 uppercase">
-                      {session.durationLabel ?? formatDuration(session.durationMinutes)}
-                    </span>
-                    {session.mode === "online" ? (
-                      <Badge className="shrink-0 bg-emerald-50 text-emerald-800 border-emerald-200">
-                        Online
-                      </Badge>
-                    ) : null}
-                  </div>
-                  <h3 className="mt-3 font-heading text-[clamp(1.2rem,2vw,1.45rem)] leading-snug text-neutral-900 [overflow-wrap:anywhere]">
-                    {session.name}
-                  </h3>
-                  <p className="mt-3 line-clamp-3 text-neutral-600 [overflow-wrap:anywhere]">
-                    {session.description}
-                  </p>
-                  <dl className="mt-5 flex-1 space-y-3 border-t border-neutral-100 pt-4 text-sm">
-                    <div className="min-w-0">
-                      <dt className="font-semibold text-neutral-800">Duration</dt>
-                      <dd className="text-neutral-600">
+            {sessions.map((session, idx) => {
+              const tone = cardTone(idx, toneOrders.onSage);
+              return (
+                <li key={session.slug} className="min-w-0">
+                  <div className={`flex h-full flex-col rounded-card border p-6 shadow-soft ${tone.card}`}>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className={`font-heading text-xs font-semibold tracking-[0.16em] uppercase ${tone.eyebrow}`}>
                         {session.durationLabel ?? formatDuration(session.durationMinutes)}
-                      </dd>
+                      </span>
+                      {session.mode === "online" ? (
+                        <Badge className={`shrink-0 ${tone.badge}`}>Online</Badge>
+                      ) : null}
                     </div>
-                  </dl>
-                  <div className="mt-6 border-t border-neutral-100 pt-5">
-                    {session.priceLabel ? (
-                      <p className="text-xl font-bold text-pink-700 [overflow-wrap:anywhere]">
-                        {session.priceLabel}
-                      </p>
-                    ) : null}
-                    <Link
-                      href={`${BASE}/book?session=${encodeURIComponent(session.slug)}`}
-                      className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-button bg-neutral-900 px-4 font-semibold text-white shadow-xs hover:bg-black transition"
-                    >
-                      Book this session
-                    </Link>
+                    <h3 className={`mt-3 font-heading text-[clamp(1.2rem,2vw,1.45rem)] leading-snug [overflow-wrap:anywhere] ${tone.title}`}>
+                      {session.name}
+                    </h3>
+                    <p className={`mt-3 line-clamp-3 [overflow-wrap:anywhere] ${tone.body}`}>
+                      {session.description}
+                    </p>
+                    <dl className={`mt-5 flex-1 space-y-3 border-t pt-4 text-sm ${tone.divider}`}>
+                      <div className="min-w-0">
+                        <dt className={`font-semibold ${tone.label}`}>Duration</dt>
+                        <dd className={tone.body}>
+                          {session.durationLabel ?? formatDuration(session.durationMinutes)}
+                        </dd>
+                      </div>
+                    </dl>
+                    <div className={`mt-6 border-t pt-5 ${tone.divider}`}>
+                      {session.priceLabel ? (
+                        <p className={`text-xl font-bold [overflow-wrap:anywhere] ${tone.price}`}>
+                          {session.priceLabel}
+                        </p>
+                      ) : null}
+                      <Link
+                        href={`${BASE}/book?session=${encodeURIComponent(session.slug)}`}
+                        className={`mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-button px-4 font-semibold shadow-xs transition ${tone.primaryButton}`}
+                      >
+                        Book this session
+                      </Link>
+                    </div>
                   </div>
-                </div>
-              </li>
-            ))}
+                </li>
+              );
+            })}
           </ul>
           <Link
             href={`${BASE}/sessions`}
@@ -307,7 +313,7 @@ export default async function Design6HomePage() {
       {approvedReviews.length > 0 ? (
         <section
           aria-labelledby="home-reviews-title"
-          className="bg-gradient-to-b from-[#FFF5F7] to-[#FCEAF0] py-section"
+          className="bg-gradient-to-b from-[#FCF6F6] to-[#F6E8EA] py-section"
         >
           <Container>
             <SectionHeading
@@ -322,20 +328,23 @@ export default async function Design6HomePage() {
               </p>
             ) : null}
             <ul className="mt-8 grid list-none gap-6 p-0 lg:grid-cols-3">
-              {approvedReviews.map((item, idx) => (
-                <li key={item.id} className="min-w-0">
-                  <figure className={`flex h-full flex-col rounded-card border p-6 shadow-soft ${reviewCardClass(idx)}`}>
-                    <blockquote className="grow">
-                      <p className="line-clamp-6 leading-relaxed text-neutral-700 [overflow-wrap:anywhere]">
-                        {item.quote}
-                      </p>
-                    </blockquote>
-                    <figcaption className="mt-4 border-t border-[#EFE4D0] pt-3 font-semibold text-pink-700 [overflow-wrap:anywhere]">
-                      — {item.display_name || "Anonymous"}
-                    </figcaption>
-                  </figure>
-                </li>
-              ))}
+              {approvedReviews.map((item, idx) => {
+                const tone = reviewCardTheme(idx);
+                return (
+                  <li key={item.id} className="min-w-0">
+                    <figure className={`flex h-full flex-col rounded-card border p-6 shadow-soft ${tone.card}`}>
+                      <blockquote className="grow">
+                        <p className={`line-clamp-6 leading-relaxed [overflow-wrap:anywhere] ${tone.body}`}>
+                          {item.quote}
+                        </p>
+                      </blockquote>
+                      <figcaption className={`mt-4 border-t pt-3 font-semibold [overflow-wrap:anywhere] ${tone.divider} ${tone.link}`}>
+                        — {item.display_name || "Anonymous"}
+                      </figcaption>
+                    </figure>
+                  </li>
+                );
+              })}
             </ul>
             <Link
               href={`${BASE}/reviews`}
@@ -364,7 +373,8 @@ export default async function Design6HomePage() {
             </p>
           ) : (
             <ul className="mt-8 grid list-none gap-6 p-0 md:grid-cols-2">
-              {upcoming.map((event) => {
+              {upcoming.map((event, idx) => {
+                const tone = cardTone(idx, toneOrders.onBeige);
                 const when = formatEventDateRange(
                   event.starts_at,
                   event.ends_at,
@@ -372,15 +382,15 @@ export default async function Design6HomePage() {
                 );
                 return (
                   <li key={event.id} className="min-w-0">
-                    <div className="h-full rounded-card border border-[#E3D5BC] bg-white/90 p-6 shadow-soft">
-                      <Badge className="bg-[#F7F0E3] text-[#6B5536] border-[#E3D5BC]">
+                    <div className={`h-full rounded-card border p-6 shadow-soft ${tone.card}`}>
+                      <Badge className={tone.badge}>
                         {event.kind === "workshop" ? "Workshop" : "Event"}
                       </Badge>
-                      <h3 className="mt-3 line-clamp-2 font-heading text-[clamp(1.15rem,2vw,1.4rem)] text-neutral-900 [overflow-wrap:anywhere]">
+                      <h3 className={`mt-3 line-clamp-2 font-heading text-[clamp(1.15rem,2vw,1.4rem)] [overflow-wrap:anywhere] ${tone.title}`}>
                         {event.title}
                       </h3>
                       {when.startIso ? (
-                        <p className="mt-3 text-neutral-600 [overflow-wrap:anywhere]">
+                        <p className={`mt-3 [overflow-wrap:anywhere] ${tone.body}`}>
                           <time dateTime={when.startIso}>{when.startLabel}</time>
                           {when.endIso && when.endLabel ? (
                             <>
@@ -390,7 +400,7 @@ export default async function Design6HomePage() {
                           ) : null}
                         </p>
                       ) : (
-                        <p className="mt-3 text-neutral-600">{when.text}</p>
+                        <p className={`mt-3 ${tone.body}`}>{when.text}</p>
                       )}
                     </div>
                   </li>
@@ -410,7 +420,7 @@ export default async function Design6HomePage() {
       {/* 8. GALLERY PREVIEW — Blush Pink */}
       <section
         aria-labelledby="home-gallery-title"
-        className="bg-gradient-to-b from-[#FFF1F5] to-[#FCE4EC] py-section"
+        className="bg-gradient-to-b from-[#FAF0F1] to-[#F3E1E4] py-section"
       >
         <Container>
           <SectionHeading

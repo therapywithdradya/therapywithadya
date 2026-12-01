@@ -11,9 +11,9 @@ export const revalidate = 60;
 const sectionPastels = [
   "bg-gradient-to-b from-[#FDFAF4] to-[#F7F0E3]",
   "bg-gradient-to-b from-[#F7F0E3] to-[#EFE4D0]",
-  "bg-gradient-to-b from-[#EFF8F2] to-[#E3F2E8]",
-  "bg-gradient-to-b from-[#FFF5F7] to-[#FCEAF0]",
-  "bg-gradient-to-b from-[#FFF1F5] to-[#FCE4EC]",
+  "bg-gradient-to-b from-[#F1F5EF] to-[#E5ECE1]",
+  "bg-gradient-to-b from-[#FCF6F6] to-[#F6E8EA]",
+  "bg-gradient-to-b from-[#FAF0F1] to-[#F3E1E4]",
 ];
 
 function formatCategoryTitle(category: string): string {
@@ -104,7 +104,7 @@ export default async function Design6GalleryPage() {
       <>
         <section
           aria-labelledby="gallery-page-title"
-          className="bg-gradient-to-b from-[#FBF7EF] to-[#FDEEF3] py-section"
+          className="bg-gradient-to-b from-[#FBF7EF] to-[#F8ECEE] py-section"
         >
           <Container>
             <p className="font-heading text-xs font-semibold tracking-[0.18em] text-pink-700 uppercase">
@@ -140,7 +140,7 @@ export default async function Design6GalleryPage() {
     <>
       <section
         aria-labelledby="gallery-page-title"
-        className="bg-gradient-to-b from-[#FBF7EF] to-[#FDEEF3] py-section"
+        className="bg-gradient-to-b from-[#FBF7EF] to-[#F8ECEE] py-section"
       >
         <Container>
           <p className="font-heading text-xs font-semibold tracking-[0.18em] text-pink-700 uppercase">
