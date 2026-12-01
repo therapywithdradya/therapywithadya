@@ -140,8 +140,11 @@ export function cardTone(index: number, order: readonly ToneName[]): CardTone {
 export const toneOrders = {
   /** Services (beige sections): all four tones. */
   services: ["rose", "sage", "sand", "ink"],
-  /** Reviews (rose section, 3-up grid): each column keeps one tone. */
-  reviews: ["sand", "sage", "ink"],
+  /**
+   * Reviews (1/2/3-column grid): a 4-tone cycle means any card differs from
+   * the next three, so no two neighbours match side by side or stacked.
+   */
+  reviews: ["sand", "sage", "ink", "rose"],
   /** Sage sections (sessions, research). */
   onSage: ["rose", "sand", "ink"],
   /** Beige sections (events, about work, booking steps). */
