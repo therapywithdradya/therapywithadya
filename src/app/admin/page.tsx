@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 
+import { Eye, EyeOff } from "lucide-react";
 import Link from "next/link";
 import { AboutEditorTab } from "@/components/admin/about-editor-tab";
 import { SessionOfferingsEditor } from "@/components/admin/editor-shared";
@@ -96,6 +97,7 @@ const textareaClass =
 export default function AdminDashboardPage() {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
   const [passwordInput, setPasswordInput] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [loginError, setLoginError] = useState("");
   const [activeTab, setActiveTab] = useState<
     | "profile"
@@ -771,15 +773,32 @@ export default function AdminDashboardPage() {
               <label htmlFor="admin-passcode" className="block text-sm font-medium text-ink">
                 Admin Passcode
               </label>
-              <input
-                id="admin-passcode"
-                type="password"
-                required
-                value={passwordInput}
-                onChange={(e) => setPasswordInput(e.target.value)}
-                placeholder="••••••••••••"
-                className="mt-1.5 w-full rounded-lg border border-border bg-background px-3.5 py-2.5 text-ink placeholder:text-muted/60 shadow-xs focus:border-pink-500 focus:outline-none focus:ring-2 focus:ring-pink-200"
-              />
+              <div className="relative mt-1.5">
+                <input
+                  id="admin-passcode"
+                  type={showPassword ? "text" : "password"}
+                  autoComplete="current-password"
+                  required
+                  value={passwordInput}
+                  onChange={(e) => setPasswordInput(e.target.value)}
+                  placeholder="••••••••••••"
+                  className="w-full rounded-lg border border-border bg-background py-2.5 pl-3.5 pr-12 text-ink placeholder:text-muted/60 shadow-xs focus:border-pink-500 focus:outline-none focus:ring-2 focus:ring-pink-200"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((v) => !v)}
+                  aria-label={showPassword ? "Hide passcode" : "Show passcode"}
+                  aria-pressed={showPassword}
+                  aria-controls="admin-passcode"
+                  className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-lg text-neutral-500 transition-colors hover:text-pink-700 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-pink-600"
+                >
+                  {showPassword ? (
+                    <EyeOff className="size-5" aria-hidden="true" />
+                  ) : (
+                    <Eye className="size-5" aria-hidden="true" />
+                  )}
+                </button>
+              </div>
             </div>
 
             {loginError && (
