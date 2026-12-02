@@ -202,7 +202,7 @@ export function ServicesSessionsTab({
                           services: prev.services.filter((_, i) => i !== idx),
                         }))
                       }
-                      className="rounded border border-red-900/40 bg-[#2a1215] px-2.5 py-1 text-xs text-red-400 hover:bg-red-950"
+                      className="rounded border border-red-200 bg-red-50 px-2.5 py-1 text-xs text-red-700 hover:bg-red-100"
                     >
                       Delete
                     </button>

@@ -3,42 +3,34 @@
 /*
   Colour and type live here so client branding can be swapped in one place.
   themeColor in src/app/layout.tsx must stay equal to --background.
-  Values follow the anchor & sage reference, with the sage text colour adjusted.
+  Palette: beige page, black primary actions, dusty rose accents, sage green
+  support colour. Card tones (rose, lilac, cream, mauve) live in
+  src/lib/card-tones.ts.
 
-  WCAG 2.2 AA contrast checked 2026-10-01 (4.5:1 body text, 3:1 UI):
-  - ink #EAE8E1 on background #0F1410 = 15.19:1
-  - ink #EAE8E1 on surface #16251C = 13.02:1
-  - muted #B3B3AD on background #0F1410 = 8.84:1
-  - muted #B3B3AD on surface #16251C = 7.58:1
-  - on-primary #0F1410 on primary #C9A86C = 8.25:1
-  - on-primary #0F1410 on primary-hover #B89555 = 6.62:1
-  - primary #C9A86C on background #0F1410 = 8.25:1
-  - primary #C9A86C on surface #16251C = 7.07:1
-  - accent #6C917B on background #0F1410 = 5.30:1
-  - accent #6C917B on surface #16251C = 4.54:1
-  - success #8FCEB0 on background #0F1410 = 10.31:1
-  - success #8FCEB0 on surface #16251C = 8.84:1
-  - on-primary #0F1410 on success #8FCEB0 = 10.31:1
-  - error #F0B4B4 on background #0F1410 = 10.54:1
-  - error #F0B4B4 on surface #16251C = 9.04:1
-  - on-primary #0F1410 on error #F0B4B4 = 10.54:1
-  - focus-ring #C9A86C against background #0F1410 = 8.25:1
-  Reference sage #4E7A60 on #0F1410 is 3.79:1, so it is not used for text.
+  WCAG 2.2 AA contrast (4.5:1 body text, 3:1 UI):
+  - ink #171717 on background #FAF6EE = 16.63:1
+  - ink #171717 on surface #F8ECEE = 15.56:1
+  - muted #525252 on background #FAF6EE = 7.25:1
+  - muted #525252 on surface #F8ECEE = 6.78:1
+  - on-primary #FFFFFF on primary #171717 = 17.93:1
+  - accent #476345 on background #FAF6EE = 6.21:1
+  - error #B91C1C on background #FAF6EE = 6.00:1
+  - focus-ring #A9596B against background #FAF6EE = 4.50:1
 */
 
 :root {
-  --background: #0f1410;
-  --surface: #16251c;
-  --ink: #eae8e1;
-  --muted: #b3b3ad;
-  --primary: #c9a86c;
-  --primary-hover: #b89555;
-  --on-primary: #0f1410;
-  --accent: #6c917b;
-  --border: #283830;
-  --focus-ring: #c9a86c;
-  --success: #8fceb0;
-  --error: #f0b4b4;
+  --background: #faf6ee;
+  --surface: #f8ecee;
+  --ink: #171717;
+  --muted: #525252;
+  --primary: #171717;
+  --primary-hover: #000000;
+  --on-primary: #ffffff;
+  --accent: #476345;
+  --border: #e3d5bc;
+  --focus-ring: #a9596b;
+  --success: #476345;
+  --error: #b91c1c;
   --text-body-size: 1rem;
   --text-lead-size: clamp(1.125rem, 1rem + 0.4vw, 1.25rem);
   --text-heading-size: clamp(1.75rem, 4vw, 2.75rem);
@@ -48,11 +40,40 @@
   --section-space: clamp(3rem, 2rem + 3vw, 5rem);
   --gutter: clamp(1rem, 0.4rem + 2.4vw, 3rem);
   --content-width: 75rem;
-  --elevation-soft: 0 2px 16px rgb(0 0 0 / 0.35);
-  --elevation-card: 0 4px 24px rgb(0 0 0 / 0.3);
-  --elevation-nav: 0 1px 8px rgb(0 0 0 / 0.4);
+  --elevation-soft: 0 2px 14px rgb(23 23 23 / 0.06);
+  --elevation-card: 0 8px 28px rgb(23 23 23 / 0.09);
+  --elevation-nav: 0 2px 12px rgb(23 23 23 / 0.07);
   --radius-control: 12px;
   --radius-panel: 16px;
+}
+
+/*
+  Tailwind stock pink is a cool magenta that fights the warm beige, so the
+  whole pink-* scale is re-pointed to a muted dusty rose, and emerald-* to a
+  soft sage, so every existing pink/emerald utility picks them up.
+*/
+@theme {
+  --color-pink-50: #fcf5f5;
+  --color-pink-100: #f8e7e9;
+  --color-pink-200: #f0d0d5;
+  --color-pink-300: #e4b0b9;
+  --color-pink-400: #d4909d;
+  --color-pink-500: #c17282;
+  --color-pink-600: #a9596b;
+  --color-pink-700: #8e4658;
+  --color-pink-800: #733949;
+  --color-pink-900: #5a2e3a;
+
+  --color-emerald-50: #f1f5ef;
+  --color-emerald-100: #e2ebde;
+  --color-emerald-200: #cbdac4;
+  --color-emerald-300: #afc6a6;
+  --color-emerald-400: #8fad85;
+  --color-emerald-500: #71926a;
+  --color-emerald-600: #5a7a55;
+  --color-emerald-700: #476345;
+  --color-emerald-800: #3a5039;
+  --color-emerald-900: #2f412f;
 }
 
 @theme inline {
@@ -134,8 +155,8 @@ h1 {
 }
 
 ::selection {
-  background: var(--primary);
-  color: var(--on-primary);
+  background: var(--color-pink-100);
+  color: var(--color-pink-900);
 }
 
 #main-content {

@@ -209,7 +209,7 @@ export function PoliciesPagesTab({
                     safetyResources: legalAndSafety.safetyResources.filter((_, i) => i !== idx),
                   })
                 }
-                className="shrink-0 rounded border border-red-900/40 bg-[#2a1215] px-2.5 py-2 text-xs text-red-400 hover:bg-red-950"
+                className="shrink-0 rounded border border-red-200 bg-red-50 px-2.5 py-2 text-xs text-red-700 hover:bg-red-100"
               >
                 Remove
               </button>

@@ -34,8 +34,8 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  colorScheme: "dark",
-  themeColor: "#0f1410",
+  colorScheme: "light",
+  themeColor: "#faf6ee",
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
@@ -54,9 +54,6 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         >
           Skip to main content
         </a>
-        <noscript>
-          <style>{`#site-navigation{display:flex !important;flex-wrap:wrap;}`}</style>
-        </noscript>
         <SiteHeader
           siteName={content.brand.siteName}
           bookHref={content.brand.bookHref}

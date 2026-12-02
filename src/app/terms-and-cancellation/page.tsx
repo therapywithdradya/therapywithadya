@@ -22,7 +22,7 @@ export default async function TermsPage() {
   return (
     <>
       {/* Intro section — single h1 */}
-      <Section aria-labelledby="terms-page-title">
+      <Section aria-labelledby="terms-page-title" className="bg-gradient-to-b from-[#FBF7EF] via-[#F7F0E3] to-[#F7F0E3]">
         <Container>
           <h1
             id="terms-page-title"

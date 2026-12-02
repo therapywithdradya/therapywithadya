@@ -1,21 +1,26 @@
-import { BookingCta } from "@/components/home/booking-cta";
-import { Button } from "@/components/ui/button";
+import Link from "next/link";
 import { Card } from "@/components/ui/card";
 import { Container } from "@/components/ui/container";
-import { Section } from "@/components/ui/section";
+import { getSiteContent } from "@/lib/site-content.server";
+import { BookingCta } from "@/components/home/booking-cta";
+import { serviceCardTheme } from "@/lib/card-tones";
 import { site } from "@/content/site";
 import { marketingMetadata } from "@/lib/page-metadata";
-import { getSiteContent } from "@/lib/site-content.server";
-
-const pageCopy = site.pages.services;
 
 export const revalidate = 60;
 
 export const metadata = marketingMetadata({
-  title: pageCopy.title,
-  description: pageCopy.description,
+  title: site.pages.services.title,
+  description: site.pages.services.description,
   path: "/services",
 });
+
+
+function mapServiceHref(href?: string): string {
+  if (!href) return `/contact`;
+  if (href.startsWith("/")) return href;
+  return href;
+}
 
 export default async function ServicesPage() {
   const content = await getSiteContent();
@@ -24,72 +29,79 @@ export default async function ServicesPage() {
 
   return (
     <>
-      <Section aria-labelledby="services-page-title" background="surface">
+      <section
+        aria-labelledby="services-page-title"
+        className="bg-gradient-to-b from-[#FBF7EF] via-[#F7F0E3] to-[#F7F0E3] py-section"
+      >
         <Container>
           <div className="mx-auto max-w-3xl text-center">
             <h1
               id="services-page-title"
-              className="font-heading text-display text-ink [overflow-wrap:anywhere]"
+              className="font-heading text-display text-neutral-900 [overflow-wrap:anywhere]"
             >
               {copy.title || "Services"}
             </h1>
             <h2
               id="services-offerings-title"
-              className="mt-3 font-heading text-heading text-primary"
+              className="mt-3 font-heading text-heading text-pink-700"
             >
               {copy.offeringsTitle || "What I Offer"}
             </h2>
-            <p className="mt-4 text-lead text-muted [overflow-wrap:anywhere]">
+            <p className="mt-4 text-lead text-neutral-600 [overflow-wrap:anywhere]">
               {copy.offeringsIntro || copy.intro}
             </p>
           </div>
 
           {services.length > 0 ? (
             <div className="mt-12 grid gap-6 lg:grid-cols-2">
-              {services.map((service) => (
+              {services.map((service, idx) => {
+                const theme = serviceCardTheme(idx);
+                return (
                 <section
                   key={service.slug}
                   id={service.slug}
                   aria-labelledby={`service-${service.slug}`}
                   className="scroll-mt-28 flex"
                 >
-                  <Card className="flex h-full w-full flex-col bg-background/70 p-6 sm:p-8">
-                    <p className="font-heading text-xs font-semibold tracking-[0.16em] text-primary uppercase">
+                  <Card
+                    className={`flex h-full w-full flex-col p-6 sm:p-8 ${theme.card}`}
+                  >
+                    <p className={`font-heading text-xs font-semibold tracking-[0.16em] uppercase ${theme.eyebrow}`}>
                       {service.eyebrow}
                     </p>
                     <h2
                       id={`service-${service.slug}`}
-                      className="mt-2 font-heading text-[clamp(1.3rem,2.4vw,1.7rem)] leading-snug text-ink [overflow-wrap:anywhere]"
+                      className={`mt-2 font-heading text-[clamp(1.3rem,2.4vw,1.7rem)] leading-snug [overflow-wrap:anywhere] ${theme.title}`}
                     >
                       {service.title}
                     </h2>
                     {service.hook ? (
-                      <p className="mt-3 border-l-2 border-primary pl-3.5 text-sm font-medium italic text-ink/90 [overflow-wrap:anywhere]">
+                      <p className={`mt-3 border-l-2 pl-3.5 text-sm font-medium italic [overflow-wrap:anywhere] ${theme.accentBorder} ${theme.title}`}>
                         {service.hook}
                       </p>
                     ) : null}
-                    <div className="mt-4 space-y-2 text-sm leading-relaxed text-muted [overflow-wrap:anywhere]">
+                    <div className={`mt-4 space-y-2 text-sm leading-relaxed [overflow-wrap:anywhere] ${theme.body}`}>
                       {service.longDescription.split(/\n\n+/).map((para, i) => (
                         <p key={i}>{para.trim()}</p>
                       ))}
                     </div>
 
                     {service.highlights && service.highlights.length > 0 ? (
-                      <div className="mt-5 flex-1 space-y-4 border-t border-border/60 pt-5">
+                      <div className={`mt-5 flex-1 space-y-4 border-t pt-5 ${theme.divider}`}>
                         {service.topicsHeading ? (
-                          <h3 className="font-heading text-xs font-bold tracking-wider text-ink uppercase">
+                          <h3 className={`font-heading text-xs font-bold tracking-wider uppercase ${theme.title}`}>
                             {service.topicsHeading}
                           </h3>
                         ) : null}
                         <div>
-                          <h4 className="text-xs font-semibold tracking-wider text-primary uppercase">
+                          <h4 className={`text-xs font-semibold tracking-wider uppercase ${theme.eyebrow}`}>
                             {service.highlightsTitle ?? "Focus areas"}
                           </h4>
                           <ul className="mt-2.5 flex list-none flex-wrap gap-2 p-0">
                             {service.highlights.map((item) => (
                               <li
                                 key={item}
-                                className="rounded-full border border-border bg-surface px-3 py-1 text-xs font-medium text-ink"
+                                className={`rounded-full border px-3 py-1 text-xs font-medium ${theme.chip}`}
                               >
                                 {item}
                               </li>
@@ -99,14 +111,14 @@ export default async function ServicesPage() {
 
                         {service.secondaryHighlights && service.secondaryHighlights.length > 0 ? (
                           <div>
-                            <h4 className="text-xs font-semibold tracking-wider text-primary uppercase">
+                            <h4 className={`text-xs font-semibold tracking-wider uppercase ${theme.eyebrow}`}>
                               {service.secondaryHighlightsTitle}
                             </h4>
                             <ul className="mt-2.5 flex list-none flex-wrap gap-2 p-0">
                               {service.secondaryHighlights.map((item) => (
                                 <li
                                   key={item}
-                                  className="rounded-full border border-border bg-surface px-3 py-1 text-xs font-medium text-ink"
+                                  className={`rounded-full border px-3 py-1 text-xs font-medium ${theme.chip}`}
                                 >
                                   {item}
                                 </li>
@@ -117,37 +129,40 @@ export default async function ServicesPage() {
                       </div>
                     ) : null}
 
-                    <div className="mt-6 border-t border-border/60 pt-5">
+                    <div className={`mt-6 border-t pt-5 ${theme.divider}`}>
                       {service.metaNote ? (
-                        <p className="text-sm font-medium text-ink [overflow-wrap:anywhere]">
+                        <p className={`text-sm font-medium [overflow-wrap:anywhere] ${theme.title}`}>
                           {service.metaNote}
                         </p>
                       ) : null}
                       {service.href ? (
                         <div className={service.metaNote ? "mt-4" : ""}>
-                          <Button href={service.href} variant="secondary" className="w-full sm:w-auto">
+                          <Link
+                            href={mapServiceHref(service.href)}
+                            className={`inline-flex min-h-11 items-center justify-center rounded-button border px-5 text-sm font-semibold shadow-xs transition w-full sm:w-auto ${theme.button}`}
+                          >
                             {service.linkLabel ?? `View ${service.title}`}
-                          </Button>
+                          </Link>
                         </div>
                       ) : null}
                     </div>
                   </Card>
                 </section>
-              ))}
+                );
+              })}
             </div>
           ) : (
-            <p className="mt-6 max-w-[70ch] text-muted [overflow-wrap:anywhere]">
+            <p className="mt-6 max-w-[70ch] text-neutral-600 [overflow-wrap:anywhere]">
               Service outlines will be listed here when they are published.
             </p>
           )}
         </Container>
-      </Section>
+      </section>
 
       <BookingCta
         headingId="services-booking-title"
         title={content.homeSections.bookingTitle}
         text={content.homeSections.bookingText}
-        bookHref={content.brand.bookHref}
         bookLabel={content.brand.bookLabel}
       />
     </>

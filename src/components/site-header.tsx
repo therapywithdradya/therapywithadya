@@ -3,237 +3,131 @@
 import { Menu, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Container } from "@/components/ui/container";
-import { site, wordmark } from "@/content/site";
-import { isCurrentPath } from "@/lib/nav";
-import { cn } from "@/lib/utils";
+import { useState } from "react";
 
-const desktopQuery = "(min-width: 48rem)";
+const navItems = [
+  { href: `/about`, label: "About" },
+  { href: `/services`, label: "Services" },
+  { href: `/sessions`, label: "Sessions" },
+  { href: `/events`, label: "Events" },
+  { href: `/gallery`, label: "Gallery" },
+  { href: `/reviews`, label: "Reviews" },
+  { href: `/contact`, label: "Contact" },
+];
 
 export function SiteHeader({
-  siteName,
-  bookHref,
-  bookLabel,
+  siteName = "Therapy with Dr. Adya",
+  bookHref = "/book",
+  bookLabel = "Book a session",
 }: {
   siteName?: string;
   bookHref?: string;
   bookLabel?: string;
-} = {}) {
+}) {
   const pathname = usePathname();
-  const menuId = "site-navigation";
-  const headerRef = useRef<HTMLElement>(null);
-  const menuButtonRef = useRef<HTMLButtonElement>(null);
-  const menuRef = useRef<HTMLElement>(null);
-  const returnFocusRef = useRef(false);
-  const previousPathRef = useRef(pathname);
-  const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  const resolvedBookHref = bookHref || site.bookHref;
-  const resolvedBookLabel = bookLabel || site.bookLabel;
-  const resolvedSiteName = siteName?.trim() || wordmark();
-  const bookCurrent = isCurrentPath(pathname, resolvedBookHref);
-  const homeCurrent = pathname === "/";
+  const [openPath, setOpenPath] = useState<string | null>(null);
+  const open = openPath === pathname;
 
-  useEffect(() => {
-    const onScroll = () => {
-      setScrolled(window.scrollY > 4);
-    };
-
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-    };
-  }, []);
-
-  useEffect(() => {
-    if (previousPathRef.current === pathname) {
-      return;
-    }
-
-    previousPathRef.current = pathname;
-    returnFocusRef.current = true;
-    setOpen(false);
-  }, [pathname]);
-
-  useEffect(() => {
-    const media = window.matchMedia(desktopQuery);
-    const onChange = () => {
-      if (media.matches) {
-        returnFocusRef.current = false;
-        setOpen(false);
-      }
-    };
-
-    media.addEventListener("change", onChange);
-    return () => {
-      media.removeEventListener("change", onChange);
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!open) {
-      return;
-    }
-
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        returnFocusRef.current = true;
-        setOpen(false);
-      }
-    };
-
-    const onPointerDown = (event: PointerEvent) => {
-      const target = event.target;
-      if (!(target instanceof Node)) {
-        return;
-      }
-      if (headerRef.current?.contains(target)) {
-        return;
-      }
-      returnFocusRef.current = true;
-      setOpen(false);
-    };
-
-    document.addEventListener("keydown", onKeyDown);
-    document.addEventListener("pointerdown", onPointerDown);
-    return () => {
-      document.removeEventListener("keydown", onKeyDown);
-      document.removeEventListener("pointerdown", onPointerDown);
-    };
-  }, [open]);
-
-  useEffect(() => {
-    if (!open) {
-      return;
-    }
-
-    const frame = window.requestAnimationFrame(() => {
-      const firstLink = menuRef.current?.querySelector("a");
-      if (firstLink instanceof HTMLElement) {
-        firstLink.focus();
-      }
-    });
-
-    return () => {
-      window.cancelAnimationFrame(frame);
-    };
-  }, [open]);
-
-  useEffect(() => {
-    if (open || !returnFocusRef.current) {
-      return;
-    }
-
-    returnFocusRef.current = false;
-    const button = menuButtonRef.current;
-    if (!button || button.offsetParent === null) {
-      return;
-    }
-    button.focus();
-  }, [open]);
-
-  useEffect(() => {
-    if (!open) {
-      return;
-    }
-
-    const { body, documentElement } = document;
-    const previousBody = body.style.overflow;
-    const previousRoot = documentElement.style.overflow;
-    body.style.overflow = "hidden";
-    documentElement.style.overflow = "hidden";
-
-    return () => {
-      body.style.overflow = previousBody;
-      documentElement.style.overflow = previousRoot;
-    };
-  }, [open]);
-
-  // Hide default header when viewing temporary demo preview pages
-  if (pathname?.startsWith("/tempPages") || pathname?.startsWith("/temp-pages")) {
-    return null;
-  }
+  const isHome = pathname === "/";
 
   return (
-    <header
-      ref={headerRef}
-      className={cn(
-        "sticky top-0 z-40 border-b transition-colors duration-300",
-        scrolled
-          ? "border-border bg-[color-mix(in_srgb,var(--background)_95%,transparent)] shadow-nav backdrop-blur-md"
-          : "border-transparent bg-[color-mix(in_srgb,var(--background)_80%,transparent)] backdrop-blur-sm md:bg-transparent md:backdrop-blur-none",
-      )}
-    >
-      <Container className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3">
-        <Link
-          href="/"
-          aria-current={homeCurrent ? "page" : undefined}
-          className="order-1 min-w-0 flex-1 rounded-sm font-heading text-xl font-semibold tracking-tight text-ink [overflow-wrap:anywhere] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-        >
-          {resolvedSiteName}
-        </Link>
-        <div className="order-2 flex items-center gap-2 md:order-3">
-          <Button
-            href={resolvedBookHref}
-            size="sm"
-            aria-current={bookCurrent ? "page" : undefined}
+    <>
+      {/* Main Site Header (Beige / Black / Pink) */}
+      <header className="sticky top-0 z-40 border-b border-[#E3D5BC]/80 bg-[#FAF6EE]/92 backdrop-blur-md shadow-[0_2px_14px_rgba(17,17,17,0.06)]">
+        <div className="mx-auto flex max-w-[75rem] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8 h-16 sm:h-[4.5rem]">
+          <Link
+            href="/"
+            aria-current={isHome ? "page" : undefined}
+            className="font-heading text-base sm:text-lg font-bold tracking-tight text-neutral-800 hover:text-pink-700 transition shrink-0"
           >
-            {resolvedBookLabel}
-          </Button>
-          <button
-            ref={menuButtonRef}
-            type="button"
-            className="inline-flex size-11 items-center justify-center rounded-lg text-ink md:hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-            aria-expanded={open}
-            aria-controls={menuId}
-            aria-label={open ? "Close menu" : "Open menu"}
-            onClick={() => {
-              setOpen((current) => {
-                const next = !current;
-                returnFocusRef.current = !next;
-                return next;
-              });
-            }}
-          >
-            {open ? (
-              <X className="size-5" aria-hidden="true" />
-            ) : (
-              <Menu className="size-5" aria-hidden="true" />
-            )}
-          </button>
+            {siteName}
+          </Link>
+
+          {/* Desktop Navigation */}
+          <nav aria-label="Primary" className="hidden md:flex items-center gap-1 lg:gap-2">
+            {navItems.map((item) => {
+              const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                  className={`rounded-lg px-3 py-2 text-sm font-medium transition ${
+                    active
+                      ? "bg-[#F3E1E4] text-pink-700 font-semibold"
+                      : "text-neutral-600 hover:bg-[#FAF0F1] hover:text-pink-700"
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+            <Link
+              href={bookHref}
+              className="ml-2 inline-flex items-center justify-center rounded-xl bg-neutral-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-black transition"
+            >
+              {bookLabel}
+            </Link>
+          </nav>
+
+          {/* Mobile Controls */}
+          <div className="flex items-center gap-2 md:hidden">
+            <Link
+              href={bookHref}
+              className="inline-flex items-center justify-center rounded-xl bg-neutral-900 px-3.5 py-2 text-xs font-semibold text-white shadow-sm hover:bg-black transition"
+            >
+              {bookLabel}
+            </Link>
+            <button
+              type="button"
+              onClick={() => setOpenPath(open ? null : pathname)}
+              aria-expanded={open}
+              aria-label={open ? "Close menu" : "Open menu"}
+              className="inline-flex size-10 items-center justify-center rounded-xl border border-[#E3D5BC] bg-white text-neutral-700 hover:bg-pink-50"
+            >
+              {open ? <X className="size-5" /> : <Menu className="size-5" />}
+            </button>
+          </div>
         </div>
-        <nav
-          ref={menuRef}
-          id={menuId}
-          aria-label="Primary"
-          className={cn(
-            "order-3 w-full flex-col gap-1 md:order-2 md:flex md:w-auto md:flex-row md:flex-wrap md:items-center md:gap-x-4 md:gap-y-2",
-            open ? "flex" : "max-md:hidden",
-          )}
-        >
-          {site.nav.map((item) => {
-            const current = isCurrentPath(pathname, item.href);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                aria-current={current ? "page" : undefined}
-                className={cn(
-                  "rounded-sm px-1 py-2 font-heading text-[0.9375rem] font-medium tracking-wide [overflow-wrap:anywhere] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
-                  current
-                    ? "font-semibold text-primary underline decoration-primary decoration-2 underline-offset-8"
-                    : "text-muted hover:text-ink",
-                )}
-              >
-                {item.label}
-              </Link>
-            );
-          })}
-        </nav>
-      </Container>
-    </header>
+
+        {/* Mobile Drawer */}
+        {open ? (
+          <nav
+            aria-label="Mobile Primary"
+            className="border-t border-[#E3D5BC] bg-[#FAF6EE] px-4 py-4 md:hidden"
+          >
+            <ul className="space-y-1">
+              <li>
+                <Link
+                  href="/"
+                  aria-current={isHome ? "page" : undefined}
+                  className={`block rounded-xl px-4 py-2.5 text-sm font-medium ${
+                    isHome ? "bg-[#F3E1E4] text-pink-700 font-semibold" : "text-neutral-700"
+                  }`}
+                >
+                  Home
+                </Link>
+              </li>
+              {navItems.map((item) => {
+                const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+                return (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      aria-current={active ? "page" : undefined}
+                      className={`block rounded-xl px-4 py-2.5 text-sm font-medium ${
+                        active ? "bg-[#F3E1E4] text-pink-700 font-semibold" : "text-neutral-700 hover:bg-pink-50/70"
+                      }`}
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+        ) : null}
+      </header>
+    </>
   );
 }

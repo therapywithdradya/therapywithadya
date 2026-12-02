@@ -36,7 +36,7 @@ export default async function PrivacyPage() {
       ) : null}
 
       {/* Hero / title section */}
-      <Section aria-labelledby="privacy-page-title">
+      <Section aria-labelledby="privacy-page-title" className="bg-gradient-to-b from-[#FBF7EF] via-[#F7F0E3] to-[#F7F0E3]">
         <Container>
           <h1
             id="privacy-page-title"
