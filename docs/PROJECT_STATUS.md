@@ -53,7 +53,7 @@ This project is a bespoke, privacy-first web application for Dr. Adya’s clinic
 
 ### Phase 3: Visual Design System & Application Shell (`b376d4e`, `806e650`)
 - Defined design tokens in [`src/app/globals.css`](file:///d:/Major%20Project/adyas-project/src/app/globals.css) using Tailwind CSS v4:
-  - Deep forest surface (`#16251C`), dark slate base (`#0F1410`), ivory text (`#F7F4EE`), sage accents (`#6C917B`), muted gold interactive accents (`#C9A86C`).
+  - Originally a dark forest-and-gold palette. Since 2026-12-02 the site uses the Demo 6 palette: beige base (`#FAF6EE`), blush surface (`#F8ECEE`), black text and primary buttons (`#171717`), dusty rose accents, sage support colour, and rose, lilac, cream and mauve card tones. See `docs/STYLE_GUIDE.md`.
   - Google Fonts typography: **Plus Jakarta Sans** (headings) & **Inter** (body) with fluid typography and WCAG AA contrast.
 - Responsive, accessible [`SiteHeader`](file:///d:/Major%20Project/adyas-project/src/components/site-header.tsx) (sticky blur, keyboard escape, 44px touch targets) and [`SiteFooter`](file:///d:/Major%20Project/adyas-project/src/components/site-footer.tsx).
 - Standard UI atoms: [`Button`](file:///d:/Major%20Project/adyas-project/src/components/ui/button.tsx), [`Card`](file:///d:/Major%20Project/adyas-project/src/components/ui/card.tsx), [`Badge`](file:///d:/Major%20Project/adyas-project/src/components/ui/badge.tsx), [`SiteImage`](file:///d:/Major%20Project/adyas-project/src/components/ui/SiteImage.tsx), and [`SafetyNotice`](file:///d:/Major%20Project/adyas-project/src/components/common/safety-notice.tsx).
@@ -407,7 +407,7 @@ Step 8: Post-Deployment Smoke Test
 
 #### Step 6: Post-Deployment Smoke Test
 Perform a live verification check:
-- [ ] Visit `https://therapywithadya.com` — verify HTTPS, fonts, and dark theme load instantly.
+- [ ] Visit `https://therapywithadya.com` — verify HTTPS, fonts, and the beige theme load instantly.
 - [ ] Check all marketing pages (`/about`, `/services`, `/sessions`, `/events`, `/gallery`, `/reviews`, `/contact`, `/privacy`, `/terms-and-cancellation`).
 - [ ] Visit `/book` — verify availability loads without delay or 503 errors.
 - [ ] Book a test session using real payment (or ₹1 test coupon if configured in Razorpay).

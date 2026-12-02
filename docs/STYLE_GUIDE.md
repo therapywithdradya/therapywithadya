@@ -1,93 +1,123 @@
 # Style guide
 
-Visual reference: `D:\Major Project\anchor & sage` (read-only). Token names in that project do not match the colours. The roles below use the hex values as they are actually applied.
+The site uses the design that was reviewed as Demo 6 ("Bloom & Hope"): a warm beige page, black primary actions, dusty rose accents, soft sage support colour, and tinted cards in rose, lilac, cream and mauve. It replaced the earlier dark-and-gold style from the anchor & sage reference on 2026-12-02.
 
-## Colour palette
+Where things live:
 
-| Hex | Role in the reference | Text pairing |
+- Theme tokens and the re-pointed `pink-*` and `emerald-*` scales: `src/app/globals.css`.
+- Card tones and their rotation: `src/lib/card-tones.ts`.
+- Header, footer and booking band: `src/components/site-header.tsx`, `src/components/site-footer.tsx`, `src/components/home/booking-cta.tsx`.
+
+## Theme tokens
+
+| Token | Hex | Use |
 | --- | --- | --- |
-| `#0F1410` | Page background | Text `#EAE8E1` (15.19:1) |
-| `#16251C` | Alternate section and footer background | Text `#EAE8E1` (13.02:1) |
-| `#EAE8E1` | Primary text | On `#0F1410` and `#16251C` |
-| `#C9A86C` | Gold accent, primary button fill, active nav, eyebrows, focus ring | Dark text `#0F1410` on the gold fill (8.25:1). Gold text on `#0F1410` is 8.25:1 |
-| `#4E7A60` | Sage highlight | 3.79:1 on `#0F1410`. Fails body text. Not used for text here |
-| `#283830` | Borders and dividers | Not used as text |
+| `--background` | `#FAF6EE` | Page background (beige). `themeColor` in `src/app/layout.tsx` must match it |
+| `--surface` | `#F8ECEE` | Blush panels, `Section background="surface"`, admin panels |
+| `--ink` | `#171717` | Primary text |
+| `--muted` | `#525252` | Secondary text |
+| `--primary` | `#171717` | Primary button fill |
+| `--primary-hover` | `#000000` | Primary button hover |
+| `--on-primary` | `#FFFFFF` | Text on primary |
+| `--accent` / `--success` | `#476345` | Sage green |
+| `--border` | `#E3D5BC` | Borders and dividers (sand) |
+| `--focus-ring` | `#A9596B` | Focus outline (rose) |
+| `--error` | `#B91C1C` | Error text |
 
-Muted body copy in the reference is the text colour at about 70–80% opacity. A solid `#B3B3AD` is used here instead so contrast stays 8.84:1 on the page background and 7.58:1 on the surface.
+Contrast (WCAG 2.2 AA):
 
-Selection in the reference is sage with ivory text (4.01:1, short of body text). This project selects with gold `#C9A86C` and `#0F1410` text.
+- Ink on background: 16.63:1. Ink on surface: 15.56:1.
+- Muted on background: 7.25:1. Muted on surface: 6.78:1.
+- White on primary: 17.93:1.
+- Sage on background: 6.21:1. Error on background: 6.00:1.
+- Focus ring on background: 4.50:1.
+
+## Accent scales
+
+Tailwind's stock pink is a cool magenta that clashes with the beige, so `globals.css` re-points the whole scale in `@theme`. Any `pink-*` utility is dusty rose, and any `emerald-*` utility is sage.
+
+- Pink: `50 #FCF5F5`, `100 #F8E7E9`, `200 #F0D0D5`, `300 #E4B0B9`, `400 #D4909D`, `500 #C17282`, `600 #A9596B`, `700 #8E4658`, `800 #733949`, `900 #5A2E3A`.
+- Emerald (sage): `50 #F1F5EF`, `100 #E2EBDE`, `200 #CBDAC4`, `300 #AFC6A6`, `400 #8FAD85`, `500 #71926A`, `600 #5A7A55`, `700 #476345`, `800 #3A5039`, `900 #2F412F`.
+- Use `pink-700` or darker for rose text on light backgrounds. Use `pink-300` for rose text on the black footer and booking band.
+- Text selection is `pink-100` with `pink-900` text.
+
+## Section backgrounds
+
+Sections alternate soft vertical gradients rather than flat colours:
+
+- Beige hero: `from-[#FBF7EF] via-[#F7F0E3] to-[#F7F0E3]`. Used at the top of inner pages, privacy, terms, not-found and error.
+- Beige to blush: `from-[#FBF7EF] via-[#FAF0F1] to-[#F1F5EF]`. Used on book, booking confirmation and admin.
+- Sage tints (`#F1F5EF` to `#E5ECE1`) and blush tints (`#FAF0F1` to `#F3E1E4`) for alternate sections.
+- Black band (`bg-neutral-950`, white heading, `neutral-300` body) for the booking call to action and the footer.
+
+## Card tones
+
+Every card-like surface takes one tone from `cardTones` in `src/lib/card-tones.ts`. A tone gives the background and border plus matching eyebrow, title, body, divider, link, chip, badge, button, price and star classes.
+
+| Tone | Background | Border | Accent |
+| --- | --- | --- | --- |
+| rose | `#F9ECEE` | `#EBCFD5` | `pink-700` |
+| lilac | `#F2ECF5` | `#DED1E6` | `#6B4A7A` |
+| cream | `#FFFDF9` | `#EADCC6` | `pink-700`, black primary button |
+| mauve | `#F2DDE3` | `#E3C1CB` | `pink-800` |
+
+- Grids rotate through four tones (rose, lilac, cream, mauve), so neighbouring cards never match in 1, 2 or 3-column layouts.
+- Grids on blush sections start on lilac (`toneOrders.onRose`, `toneOrders.reviews`) so the first card stands out.
+- Use `cardTone(index, order)`, `serviceCardTheme(index)` or `reviewCardTheme(index)` rather than hard-coding card colours.
 
 ## Type
 
-- Headings: Plus Jakarta Sans, weight 600, `letter-spacing: -0.02em`, line-height 1.15. `h1` is weight 700.
+- Headings: Plus Jakarta Sans, weight 600, `letter-spacing: -0.02em`, line-height 1.15. `h1` is weight 700. The home hero heading is weight 500.
 - Body: Inter, 16px, line-height 1.7.
-- Scale: `h1` `clamp(2rem, 5vw, 3.75rem)`, `h2` `clamp(1.75rem, 4vw, 2.75rem)`, `h3` `clamp(1.35rem, 3vw, 2rem)`, `h4` `clamp(1.15rem, 2vw, 1.4rem)`, body `1rem`.
-- Eyebrows: heading font, 12–14px, weight 600, uppercase, tracking `0.18em`, gold.
-- Both faces are on Google Fonts and are loaded with `next/font`.
+- Scale tokens: `text-display` `clamp(2rem, 5vw, 3.75rem)`, `text-heading` `clamp(1.75rem, 4vw, 2.75rem)`, `text-lead` `clamp(1.125rem, 1rem + 0.4vw, 1.25rem)`, `text-body` `1rem`.
+- Eyebrows: heading font, 12–14px, weight 600, uppercase, tracking `0.16em`–`0.18em`, rose (`pink-700`) or the card tone's eyebrow colour.
+- Both faces are loaded with `next/font`.
 
 ## Spacing and layout
 
-- Container: max-width 1200px, centered. Gutters 1rem, then 1.5rem from 480px, 2.5rem from 768px, 3rem from 1024px.
-- Section padding: 3rem, 4rem from 640px, 5rem from 768px.
-- Alternate sections use the forest background with a faint top and bottom border.
-- Radius: buttons 12px, cards 16px, portrait frame about 20px outside and 16px inside, pills fully round.
-- Shadows: soft `0 2px 16px rgb(0 0 0 / 0.35)`, card `0 4px 24px rgb(0 0 0 / 0.30)`, nav `0 1px 8px rgb(0 0 0 / 0.40)`.
-- Borders are 1px, low-contrast green-grey, or a 2px gold border on a featured card.
+- Container: max-width 1200px (`max-w-[75rem]`), centered, gutter `clamp(1rem, 0.4rem + 2.4vw, 3rem)`.
+- Section padding: `py-section`, which is `clamp(3rem, 2rem + 3vw, 5rem)`.
+- Radius: buttons 12px (`rounded-button`), cards 16px (`rounded-card`), hero image 24px with a 4px white border, pills fully round.
+- Shadows are soft and warm: soft `0 2px 14px rgb(23 23 23 / 0.06)`, card `0 8px 28px rgb(23 23 23 / 0.09)`, nav `0 2px 12px rgb(23 23 23 / 0.07)`.
 
 ## Buttons
 
-- Primary: gold fill, dark text, 12px radius, horizontal padding about 1.25–1.5rem, vertical padding about 0.625–0.875rem, weight 600, soft shadow, slightly deeper gold on hover, card shadow on hover.
-- Secondary: transparent, 1px border, same radius, hover shifts the border and label toward gold.
-- Focus: 2px gold outline, 2px offset.
-
-## Cards
-
-- Dark surface, 16px radius, 1px border, soft shadow. Featured card uses a 2px gold border and the stronger shadow.
-- Pills are fully rounded, small heading type, a faint border, and a soft shadow.
+- Primary: black fill (`bg-neutral-900`, hover `bg-black`), white text, 12px radius, at least 48px tall, weight 600, soft shadow.
+- Secondary: rose outline (`border-pink-200`, beige or white fill, `text-pink-700`), hover to white with `border-pink-300`.
+- On the black band: `bg-pink-300` with `text-neutral-950`, hover `bg-pink-200`.
+- Inside a tinted card, use the tone's `button` and `primaryButton` classes.
+- Focus: 2px rose outline with a 2px offset.
 
 ## Header
 
-- Fixed to the top. Transparent on larger screens until the page scrolls more than 20px, then a blurred near-solid background, a bottom border, and the nav shadow.
-- Small screens start slightly translucent.
-- Desktop: logo at the left, text links with a wide gap, gold primary action at the right. The current item is gold with a 2px gold underline.
-- Mobile: a short gold action plus a menu icon. The menu is a right-hand panel over a dark blurred backdrop.
+- Sticky, 64px tall (72px from `sm`), translucent beige (`bg-[#FAF6EE]/92`) with backdrop blur, a sand bottom border and the nav shadow.
+- Desktop: site name at the left, then text links. The current link sits in a blush pill (`bg-[#F3E1E4] text-pink-700`), and hover shows a lighter blush. A black "Book a session" button sits at the right.
+- Mobile: the black book button plus a menu button. The menu opens as a beige drawer below the header and closes on navigation.
+- Anything sticky below the header (such as the admin tab bar) offsets by `top-16 sm:top-[4.5rem]`.
 
 ## Footer
 
-- Forest background, top border, generous vertical padding.
-- Three groups: brand and short line, navigation under a gold uppercase label, connect (round icon links, then email and phone).
-- A hairline divider, then a copyright row.
+- Black (`bg-neutral-950`) with sand-coloured links (`#EFE4D0`, hover `pink-200`).
+- Four groups: brand with tagline and practitioner name, quick links, contact, and round social links. Group labels are small uppercase `pink-300`.
+- A hairline divider, then copyright and the privacy and terms links.
 
-## Hero and home section order
+## Admin
 
-1. Hero: two columns on large screens. Eyebrow, large heading with one gold italic phrase, short paragraph, primary and secondary actions, portrait in a rounded shadowed frame.
-2. About: centered eyebrow and heading, a short italic line, narrow body copy, a gold left border callout, then a stat card and pills.
-3. Services: centered heading, then a row of pricing cards.
-4. Contact: form and direct contact on the forest background.
+- `/admin` uses the beige-to-blush gradient and the same tokens as the public site.
+- Login card: rose card tone with a rose "Practitioner Portal" pill.
+- Tabs: the active tab is black with white text, and inactive tabs are white with a sand border and a rose hover.
+- Status messages use light tints: success `emerald-50`/`emerald-200`/`emerald-800` (sage), warning `amber-50`/`amber-200`/`amber-800`, and error or destructive `red-50`/`red-200`/`red-700`, with `hover:bg-red-100` on destructive buttons.
 
-## Icons and motion
+## Other details
 
-- Icons are small line icons (Lucide) or simple stroked brand marks, about 18px, inside 40px circles in the footer.
-- Motion is short: fade and a 12–20px rise, about 0.3–0.6s, ease-out. The mobile panel slides in from the right. Hover on the portrait is a slow scale. Reduced motion is not handled in the reference.
+- The Razorpay checkout colour is `#8E4658` (`pink-700`).
+- The gallery lightbox keeps a dark overlay with light text, because it sits over photographs.
+- Icons are Lucide line icons.
+- Motion is limited to short colour and shadow transitions, and the existing reduced-motion rules stay.
 
-## Tone of the reference copy
+## Rules
 
-Short, direct, and confident. Sentences speak to the reader. Headings are plain rather than clinical. Gold italics mark one phrase in a heading. This site does not reuse that wording.
-
-## What to apply here
-
-- Dark charcoal page, forest sections, ivory text, gold actions and eyebrows.
-- Plus Jakarta Sans for headings and Inter for body, at the reference scale.
-- 1200px container, the section padding rhythm, 12px buttons, 16px cards, and the three soft shadows.
-- Sticky header that is translucent until scroll, then solid with blur and the nav shadow. It stays sticky, rather than fixed, so a wrapped header cannot cover the title.
-- Footer labels in small gold uppercase type, with round icon links when a social URL exists.
-- Current navigation in gold with an underline. Focus rings stay gold and visible.
-- Page-enter motion is not added. Existing reduced-motion rules stay.
-
-## What NOT to carry over
-
-- Any words, offers, prices, statistics, testimonials, or biography from that project.
-- Its photographs, logo, favicon, and brand name.
-- Its contact details, social accounts, and form endpoint.
-- Framer Motion, the single-page scroll navigation, and the pricing-card product.
-- The sage colour as small text, because it fails WCAG AA on the dark backgrounds.
+- Use the tokens, the pink and emerald scales, and the card tones. Do not add Tailwind's stock magenta pinks or bright greens.
+- Do not use `pink-300` to `pink-500` as text on light backgrounds, because it fails contrast.
+- Do not put two cards with the same tone next to each other.
+- Do not reuse any wording, photographs or branding from the anchor & sage reference.
