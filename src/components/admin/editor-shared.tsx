@@ -157,7 +157,7 @@ export function StringListEditor({
                 type="button"
                 onClick={() => handleRemove(idx)}
                 title="Remove"
-                className="rounded border border-red-900/40 bg-[#2a1215] px-2.5 py-1 text-xs font-medium text-red-400 hover:bg-red-950"
+                className="rounded border border-red-200 bg-red-50 px-2.5 py-1 text-xs font-medium text-red-700 hover:bg-red-100"
               >
                 Remove
               </button>
@@ -276,7 +276,7 @@ export function SessionOfferingsEditor({
                     type="button"
                     disabled={sessions.length <= 1}
                     onClick={() => onChange(sessions.filter((_, i) => i !== idx))}
-                    className="rounded border border-red-900/40 bg-[#2a1215] px-2.5 py-1 text-xs text-red-400 hover:bg-red-950 disabled:opacity-30"
+                    className="rounded border border-red-200 bg-red-50 px-2.5 py-1 text-xs text-red-700 hover:bg-red-100 disabled:opacity-30"
                   >
                     Delete
                   </button>

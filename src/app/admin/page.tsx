@@ -743,7 +743,7 @@ export default function AdminDashboardPage() {
   // 1. Loading state check
   if (isAuthenticated === null) {
     return (
-      <div className="flex min-h-[60vh] items-center justify-center bg-background">
+      <div className="flex min-h-[60vh] items-center justify-center bg-gradient-to-b from-[#FBF7EF] via-[#FAF0F1] to-[#F1F5EF]">
         <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
       </div>
     );
@@ -752,10 +752,10 @@ export default function AdminDashboardPage() {
   // 2. Not Authenticated: Render Login Box
   if (!isAuthenticated) {
     return (
-      <div className="flex min-h-[75vh] items-center justify-center bg-background px-4 py-12">
-        <div className="w-full max-w-md rounded-2xl border border-border bg-surface p-8 shadow-card">
+      <div className="flex min-h-[75vh] items-center justify-center bg-gradient-to-b from-[#FBF7EF] via-[#FAF0F1] to-[#F1F5EF] px-4 py-12">
+        <div className="w-full max-w-md rounded-2xl border border-[#EBCFD5] bg-[#F9ECEE] p-8 shadow-card">
           <div className="text-center">
-            <span className="inline-block rounded-full border border-border bg-background px-3 py-1 text-xs font-semibold uppercase tracking-wider text-primary">
+            <span className="inline-block rounded-full border border-pink-200 bg-pink-50 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-pink-700">
               Practitioner Portal
             </span>
             <h1 className="mt-3 font-heading text-2xl font-bold text-ink">
@@ -778,12 +778,12 @@ export default function AdminDashboardPage() {
                 value={passwordInput}
                 onChange={(e) => setPasswordInput(e.target.value)}
                 placeholder="••••••••••••"
-                className="mt-1.5 w-full rounded-lg border border-border bg-background px-3.5 py-2.5 text-ink placeholder:text-muted/60 shadow-xs focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/40"
+                className="mt-1.5 w-full rounded-lg border border-border bg-background px-3.5 py-2.5 text-ink placeholder:text-muted/60 shadow-xs focus:border-pink-500 focus:outline-none focus:ring-2 focus:ring-pink-200"
               />
             </div>
 
             {loginError && (
-              <p className="rounded-md border border-red-800 bg-red-950/60 p-2 text-sm text-red-300">
+              <p className="rounded-md border border-red-200 bg-red-50 p-2 text-sm text-red-700">
                 {loginError}
               </p>
             )}
@@ -817,7 +817,7 @@ export default function AdminDashboardPage() {
   });
 
   return (
-    <div className="min-h-screen bg-background pb-20 pt-8">
+    <div className="min-h-screen bg-gradient-to-b from-[#FBF7EF] via-[#FAF0F1] to-[#F1F5EF] pb-20 pt-8">
       <Container>
         {/* Top Header */}
         <div className="flex flex-col gap-4 border-b border-border pb-6 sm:flex-row sm:items-center sm:justify-between">
@@ -826,7 +826,7 @@ export default function AdminDashboardPage() {
               <h1 className="font-heading text-2xl font-bold text-ink sm:text-3xl">
                 Dr. Adya Practice Console
               </h1>
-              <span className="rounded-full border border-emerald-800/60 bg-emerald-950/80 px-2.5 py-0.5 text-xs font-semibold text-emerald-300">
+              <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
                 Connected
               </span>
             </div>
@@ -839,13 +839,13 @@ export default function AdminDashboardPage() {
             <Link
               href="/"
               target="_blank"
-              className="rounded-lg border border-border bg-surface px-3.5 py-2 text-xs font-medium text-ink shadow-xs hover:border-primary/50 hover:text-primary transition-colors"
+              className="rounded-lg border border-border bg-surface px-3.5 py-2 text-xs font-medium text-ink shadow-xs hover:border-pink-300 hover:bg-pink-50 hover:text-pink-800 transition-colors"
             >
               View Live Website ↗
             </Link>
             <button
               onClick={handleLogout}
-              className="rounded-lg border border-red-900/50 bg-red-950/40 px-3.5 py-2 text-xs font-medium text-red-300 hover:bg-red-900/60 transition-colors"
+              className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-2 text-xs font-medium text-red-700 hover:bg-red-100 transition-colors"
             >
               Log Out
             </button>
@@ -857,8 +857,8 @@ export default function AdminDashboardPage() {
           <div
             className={`mt-4 rounded-xl p-4 text-sm font-medium transition-all shadow-card ${
               feedback.type === "success"
-                ? "border border-emerald-800 bg-[#0f2417] text-emerald-300"
-                : "border border-red-800 bg-[#2a1215] text-red-300"
+                ? "border border-emerald-200 bg-emerald-50 text-emerald-800"
+                : "border border-red-200 bg-red-50 text-red-700"
             }`}
           >
             {feedback.text}
@@ -866,7 +866,7 @@ export default function AdminDashboardPage() {
         )}
 
         {/* Navigation Tabs */}
-        <div className="sticky top-[64px] z-20 -mx-4 mt-6 border-b border-border bg-background/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
+        <div className="sticky top-16 z-20 -mx-4 mt-6 border-b border-border bg-[#FAF6EE]/92 px-4 py-3 backdrop-blur-md sm:top-[4.5rem] sm:-mx-6 sm:px-6">
           <div className="flex items-center gap-2 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden sm:flex-wrap">
             {(
               [
@@ -891,7 +891,7 @@ export default function AdminDashboardPage() {
                 className={`flex shrink-0 items-center gap-2 rounded-lg px-3.5 py-2 text-xs sm:text-sm transition-all whitespace-nowrap ${
                   activeTab === tab.key
                     ? "bg-primary text-on-primary font-semibold shadow-soft"
-                    : "border border-border bg-surface text-muted hover:border-primary/40 hover:text-ink"
+                    : "border border-border bg-white/70 text-neutral-700 hover:border-pink-300 hover:bg-pink-50 hover:text-pink-800"
                 }`}
               >
                 <span>{tab.label}</span>
@@ -900,7 +900,7 @@ export default function AdminDashboardPage() {
                     className={`rounded-full px-2 py-0.5 text-xs ${
                       activeTab === tab.key
                         ? "bg-on-primary/15 text-on-primary font-bold"
-                        : "border border-border bg-background text-muted"
+                        : "border border-pink-200 bg-pink-50 text-pink-800"
                     }`}
                   >
                     {tab.count}
@@ -1354,7 +1354,7 @@ export default function AdminDashboardPage() {
                       <div className="flex items-center gap-2">
                         <button
                           onClick={() => handleDeleteEvent(item.id)}
-                          className="rounded-lg border border-red-900/50 bg-red-950/40 px-3 py-1.5 text-xs font-medium text-red-300 hover:bg-red-900/60 transition-colors"
+                          className="rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-100 transition-colors"
                         >
                           Delete
                         </button>
@@ -1395,7 +1395,7 @@ export default function AdminDashboardPage() {
                       </div>
                       <button
                         onClick={() => handleDeleteEvent(item.id)}
-                        className="self-start sm:self-center rounded-lg border border-red-900/50 bg-red-950/40 px-2.5 py-1 text-xs font-medium text-red-300 hover:bg-red-900/60 transition-colors"
+                        className="self-start sm:self-center rounded-lg border border-red-200 bg-red-50 px-2.5 py-1 text-xs font-medium text-red-700 hover:bg-red-100 transition-colors"
                       >
                         Remove
                       </button>
@@ -1419,7 +1419,7 @@ export default function AdminDashboardPage() {
                       Option 1
                     </span>
                     {isCategoryOrderChanged && (
-                      <span className="animate-pulse rounded-full border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-[11px] font-semibold text-amber-300">
+                      <span className="animate-pulse rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-800">
                         Unsaved Sequence
                       </span>
                     )}
@@ -1450,7 +1450,7 @@ export default function AdminDashboardPage() {
 
               {/* Order Alert Banner if Changed */}
               {isCategoryOrderChanged && (
-                <div className="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-amber-500/40 bg-amber-950/30 p-3.5 text-xs text-amber-200">
+                <div className="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 p-3.5 text-xs text-amber-900">
                   <div className="flex items-center gap-2">
                     <span className="text-base">⚠️</span>
                     <span>
@@ -1461,7 +1461,7 @@ export default function AdminDashboardPage() {
                     type="button"
                     onClick={handleSaveCategoryOrder}
                     disabled={isSaving}
-                    className="self-end sm:self-center whitespace-nowrap rounded-md bg-amber-500 px-3 py-1 font-semibold text-black hover:bg-amber-400 transition-colors"
+                    className="self-end sm:self-center whitespace-nowrap rounded-md bg-amber-600 px-3 py-1 font-semibold text-white hover:bg-amber-700 transition-colors"
                   >
                     Save Format
                   </button>
@@ -1591,7 +1591,7 @@ export default function AdminDashboardPage() {
                           type="button"
                           onClick={() => handleDeleteCategory(cat)}
                           title="Delete this category and its photos"
-                          className="flex h-8 items-center gap-1 rounded-lg border border-red-900/40 bg-red-950/30 px-2.5 text-xs font-medium text-red-300 hover:bg-red-900/50 transition-colors"
+                          className="flex h-8 items-center gap-1 rounded-lg border border-red-200 bg-red-50 px-2.5 text-xs font-medium text-red-700 hover:bg-red-100 transition-colors"
                         >
                           🗑️ Delete
                         </button>
@@ -1796,7 +1796,7 @@ export default function AdminDashboardPage() {
                         setIsSaving(false);
                       }
                     }}
-                    className="rounded-lg border border-red-900/50 bg-red-950/40 px-3 py-1.5 text-xs font-medium text-red-300 hover:bg-red-900/60 transition-colors disabled:opacity-50"
+                    className="rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-100 transition-colors disabled:opacity-50"
                   >
                     Remove Dummy Placeholders
                   </button>
@@ -1830,7 +1830,7 @@ export default function AdminDashboardPage() {
                         )}
                         <button
                           onClick={() => handleDeleteGallery(item.id)}
-                          className="mt-2 w-full rounded border border-red-900/50 bg-red-950/40 py-1 text-center text-xs font-medium text-red-300 hover:bg-red-900/60 transition-colors"
+                          className="mt-2 w-full rounded border border-red-200 bg-red-50 py-1 text-center text-xs font-medium text-red-700 hover:bg-red-100 transition-colors"
                         >
                           Delete
                         </button>
@@ -1934,7 +1934,7 @@ export default function AdminDashboardPage() {
                             {"★".repeat(item.rating || 5)}
                           </span>
                           {!item.is_approved && (
-                            <span className="rounded border border-amber-800/60 bg-amber-950/80 px-2 py-0.5 text-[10px] font-semibold text-amber-300">
+                            <span className="rounded border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-800">
                               Hidden
                             </span>
                           )}
@@ -1951,7 +1951,7 @@ export default function AdminDashboardPage() {
                         </button>
                         <button
                           onClick={() => handleDeleteReview(item.id)}
-                          className="rounded-lg border border-red-900/50 bg-red-950/40 px-3 py-1.5 text-xs font-medium text-red-300 hover:bg-red-900/60 transition-colors"
+                          className="rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-100 transition-colors"
                         >
                           Delete
                         </button>
@@ -2010,10 +2010,10 @@ export default function AdminDashboardPage() {
                         <span
                           className={`shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
                             b.booking_status === "confirmed"
-                              ? "border border-emerald-800 bg-emerald-950 text-emerald-300"
+                              ? "border border-emerald-200 bg-emerald-50 text-emerald-800"
                               : b.booking_status === "pending"
-                              ? "border border-amber-800 bg-amber-950 text-amber-300"
-                              : "border border-red-800 bg-red-950 text-red-300"
+                              ? "border border-amber-200 bg-amber-50 text-amber-800"
+                              : "border border-red-200 bg-red-50 text-red-700"
                           }`}
                         >
                           {b.booking_status}
@@ -2103,10 +2103,10 @@ export default function AdminDashboardPage() {
                             <span
                               className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase ${
                                 b.booking_status === "confirmed"
-                                  ? "border border-emerald-800 bg-emerald-950 text-emerald-300"
+                                  ? "border border-emerald-200 bg-emerald-50 text-emerald-800"
                                   : b.booking_status === "pending"
-                                  ? "border border-amber-800 bg-amber-950 text-amber-300"
-                                  : "border border-red-800 bg-red-950 text-red-300"
+                                  ? "border border-amber-200 bg-amber-50 text-amber-800"
+                                  : "border border-red-200 bg-red-50 text-red-700"
                               }`}
                             >
                               {b.booking_status}

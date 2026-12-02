@@ -1,18 +1,16 @@
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Container } from "@/components/ui/container";
-import { Section } from "@/components/ui/section";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { site } from "@/content/site";
 import { getEventsAndWorkshops } from "@/lib/content";
 import { clockMs, formatEventDateRange } from "@/lib/format";
-import { marketingMetadata } from "@/lib/page-metadata";
 import { getSiteContent } from "@/lib/site-content.server";
 import type { EventWorkshopRow } from "@/types/database";
+import { cardTone, toneOrders, type CardTone } from "@/lib/card-tones";
+import { marketingMetadata } from "@/lib/page-metadata";
 
-// ISR with 60s revalidation plus on-demand purge from admin handlers.
 export const revalidate = 60;
-
 
 export const metadata = marketingMetadata({
   title: site.pages.events.title,
@@ -20,14 +18,11 @@ export const metadata = marketingMetadata({
   path: "/events",
 });
 
-const textLinkClass =
-  "inline-flex min-h-11 max-w-full items-center rounded-sm font-semibold text-primary underline-offset-4 [overflow-wrap:anywhere] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
 function kindLabel(kind: EventWorkshopRow["kind"]): string {
   return kind === "workshop" ? "Workshop" : "Event";
 }
 
-/** "Upcoming" means (ends_at ?? starts_at) is at or after nowMs — same definition as the home page. */
 function splitEvents(
   events: EventWorkshopRow[],
   nowMs: number,
@@ -44,30 +39,18 @@ function splitEvents(
     }
   }
 
-  // Upcoming: soonest first
   upcoming.sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
-  // Past: most recent first, capped at 24 items.
-  // Cap of 24 is logged in DECISIONS.md Phase 4c.
   past.sort((a, b) => Date.parse(b.starts_at) - Date.parse(a.starts_at));
-  const pastCapped = past.slice(0, 24);
-
-  return { upcoming, past: pastCapped };
+  return { upcoming, past: past.slice(0, 24) };
 }
 
-function EventDateDisplay({ event }: { event: EventWorkshopRow }) {
-  const when = formatEventDateRange(
-    event.starts_at,
-    event.ends_at,
-    site.businessTimezone,
-  );
-
+function EventDateDisplay({ event, textClass }: { event: EventWorkshopRow; textClass: string }) {
+  const when = formatEventDateRange(event.starts_at, event.ends_at, site.businessTimezone);
   if (!when.startIso) {
-    // Date unavailable — render plain text, no <time> element
-    return <p className="mt-3 text-sm text-muted [overflow-wrap:anywhere]">{when.text}</p>;
+    return <p className={`mt-3 text-sm [overflow-wrap:anywhere] ${textClass}`}>{when.text}</p>;
   }
-
   return (
-    <p className="mt-3 text-sm text-muted [overflow-wrap:anywhere]">
+    <p className={`mt-3 text-sm [overflow-wrap:anywhere] ${textClass}`}>
       <time dateTime={when.startIso}>{when.startLabel}</time>
       {when.endIso && when.endLabel ? (
         <>
@@ -79,12 +62,9 @@ function EventDateDisplay({ event }: { event: EventWorkshopRow }) {
   );
 }
 
-function EventCard({ event }: { event: EventWorkshopRow }) {
-  // The events table has no image alt column.
-  // Alt text form: Photo for "<title>" — see KNOWN_ISSUES.md for the image_alt column note.
-  // Items with no image_path render as text-only cards (no SiteImage neutral block).
+function EventCard({ event, tone }: { event: EventWorkshopRow; tone: CardTone }) {
   return (
-    <article className="flex h-full flex-col rounded-card border border-border bg-surface shadow-soft overflow-hidden">
+    <article className={`flex h-full flex-col rounded-card border shadow-soft overflow-hidden ${tone.card}`}>
       {event.image_path ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
@@ -98,15 +78,17 @@ function EventCard({ event }: { event: EventWorkshopRow }) {
         />
       ) : null}
       <div className="flex flex-1 flex-col p-6">
-        <Badge tone="accent">{kindLabel(event.kind)}</Badge>
-        <h3 className="mt-3 font-heading text-[clamp(1.15rem,2vw,1.4rem)] text-ink [overflow-wrap:anywhere]">
+        <Badge className={`w-fit ${tone.badge}`}>
+          {kindLabel(event.kind)}
+        </Badge>
+        <h3 className={`mt-3 font-heading text-[clamp(1.15rem,2vw,1.4rem)] [overflow-wrap:anywhere] ${tone.title}`}>
           {event.title}
         </h3>
-        <EventDateDisplay event={event} />
+        <EventDateDisplay event={event} textClass={tone.eyebrow} />
         {event.location ? (
-          <p className="mt-1 text-sm text-muted [overflow-wrap:anywhere]">{event.location}</p>
+          <p className={`mt-1 text-sm [overflow-wrap:anywhere] ${tone.body}`}>{event.location}</p>
         ) : null}
-        <p className="mt-3 grow text-body text-ink [overflow-wrap:anywhere]">
+        <p className={`mt-3 grow text-body [overflow-wrap:anywhere] ${tone.body}`}>
           {event.description}
         </p>
       </div>
@@ -115,10 +97,7 @@ function EventCard({ event }: { event: EventWorkshopRow }) {
 }
 
 export default async function EventsPage() {
-  const [events, content] = await Promise.all([
-    getEventsAndWorkshops(),
-    getSiteContent(),
-  ]);
+  const [events, content] = await Promise.all([getEventsAndWorkshops(), getSiteContent()]);
   const copy = content.pagesCopy.events;
   const nowMs = clockMs();
   const { upcoming, past } = splitEvents(events, nowMs);
@@ -126,40 +105,46 @@ export default async function EventsPage() {
 
   return (
     <>
-      {/* Hero / intro section — one h1 per page */}
-      <Section aria-labelledby="events-page-title">
+      <section
+        aria-labelledby="events-page-title"
+        className="bg-gradient-to-b from-[#FBF7EF] to-[#F8ECEE] py-section"
+      >
         <Container>
-          <p className="font-heading text-xs font-semibold tracking-[0.18em] text-primary uppercase">
+          <p className="font-heading text-xs font-semibold tracking-[0.18em] text-pink-700 uppercase">
             {copy.eyebrow}
           </p>
           <h1
             id="events-page-title"
-            className="mt-3 font-heading text-display text-ink [overflow-wrap:anywhere]"
+            className="mt-3 font-heading text-display text-neutral-900 [overflow-wrap:anywhere]"
           >
             {copy.title}
           </h1>
-          <p className="mt-4 max-w-[70ch] text-lead text-muted [overflow-wrap:anywhere]">
+          <p className="mt-4 max-w-[70ch] text-lead text-neutral-600 [overflow-wrap:anywhere]">
             {copy.intro}
           </p>
         </Container>
-      </Section>
+      </section>
 
       {!hasAny ? (
-        /* No events at all — one friendly message, no empty headings */
-        <Section aria-labelledby="events-none-title" background="surface">
+        <section
+          aria-labelledby="events-none-title"
+          className="bg-gradient-to-b from-[#F7F0E3] to-[#EFE4D0] py-section border-y border-[#E3D5BC]/60"
+        >
           <Container>
-            <h2 id="events-none-title" className="font-heading text-heading text-ink [overflow-wrap:anywhere]">
+            <h2 id="events-none-title" className="font-heading text-heading text-neutral-900 [overflow-wrap:anywhere]">
               {copy.title}
             </h2>
-            <p className="mt-6 text-muted">
+            <p className="mt-6 text-neutral-600">
               No events or workshops are scheduled right now. Check back soon or contact {content.brand.practitionerName} for custom bookings.
             </p>
           </Container>
-        </Section>
+        </section>
       ) : (
         <>
-          {/* Upcoming section */}
-          <Section aria-labelledby="events-upcoming-title" background="surface">
+          <section
+            aria-labelledby="events-upcoming-title"
+            className="bg-gradient-to-b from-[#F7F0E3] to-[#EFE4D0] py-section border-y border-[#E3D5BC]/60"
+          >
             <Container>
               <SectionHeading
                 id="events-upcoming-title"
@@ -167,22 +152,24 @@ export default async function EventsPage() {
                 title={copy.upcomingTitle}
               />
               {upcoming.length === 0 ? (
-                <p className="mt-6 text-muted">No upcoming events right now.</p>
+                <p className="mt-6 text-neutral-600">No upcoming events right now.</p>
               ) : (
                 <ul className="mt-8 grid list-none gap-6 p-0 md:grid-cols-2" role="list">
-                  {upcoming.map((event) => (
+                  {upcoming.map((event, idx) => (
                     <li key={event.id} className="min-w-0">
-                      <EventCard event={event} />
+                      <EventCard event={event} tone={cardTone(idx, toneOrders.onBeige)} />
                     </li>
                   ))}
                 </ul>
               )}
             </Container>
-          </Section>
+          </section>
 
-          {/* Past section — only rendered when there are past items */}
           {past.length > 0 ? (
-            <Section aria-labelledby="events-past-title">
+            <section
+              aria-labelledby="events-past-title"
+              className="bg-gradient-to-b from-[#F7F0E3] to-[#EFE4D0] py-section"
+            >
               <Container>
                 <SectionHeading
                   id="events-past-title"
@@ -190,47 +177,47 @@ export default async function EventsPage() {
                   title={copy.pastTitle}
                 />
                 <ul className="mt-8 grid list-none gap-6 p-0 md:grid-cols-2 lg:grid-cols-3" role="list">
-                  {past.map((event) => (
+                  {past.map((event, idx) => (
                     <li key={event.id} className="min-w-0">
-                      <EventCard event={event} />
+                      <EventCard event={event} tone={cardTone(idx, toneOrders.onBeige)} />
                     </li>
                   ))}
                 </ul>
               </Container>
-            </Section>
+            </section>
           ) : null}
         </>
       )}
 
-      {/* Closing CTA */}
-      <Section aria-labelledby="events-cta-title" background="surface">
+      <section
+        aria-labelledby="events-cta-title"
+        className="bg-gradient-to-r from-[#F3E1E4] via-[#F1F5EF] to-[#FCF6F6] py-section border-t border-[#E3D5BC]"
+      >
         <Container>
           <SectionHeading
             id="events-cta-title"
             eyebrow={copy.ctaEyebrow}
             title={copy.ctaTitle}
           />
-          <p className="mt-4 max-w-[60ch] text-muted [overflow-wrap:anywhere]">
+          <p className="mt-4 max-w-[60ch] text-neutral-600 [overflow-wrap:anywhere]">
             {copy.ctaText}
           </p>
           <div className="mt-8 flex flex-wrap gap-4">
             <Link
-              href="/contact"
-              className={textLinkClass}
-              id="events-cta-enquire"
+              href={`/contact`}
+              className="inline-flex min-h-11 items-center rounded-button bg-neutral-900 px-6 font-semibold text-white shadow-xs hover:bg-black transition"
             >
               Enquire about events and workshops
             </Link>
             <Link
-              href={content.brand.bookHref}
-              className={textLinkClass}
-              id="events-cta-book"
+              href={`/book`}
+              className="inline-flex min-h-11 items-center rounded-button border border-pink-200 bg-white px-6 font-semibold text-pink-700 shadow-xs hover:bg-pink-50 transition"
             >
               {content.brand.bookLabel}
             </Link>
           </div>
         </Container>
-      </Section>
+      </section>
     </>
   );
 }

@@ -3,33 +3,34 @@ import { Container } from "@/components/ui/container";
 import { site } from "@/content/site";
 
 export function BookingCta({
-  headingId = "home-booking-title",
+  headingId = "booking-cta-title",
   title,
   text,
-  bookHref,
   bookLabel,
 }: {
   headingId?: string;
   title?: string;
   text?: string;
-  bookHref?: string;
   bookLabel?: string;
 }) {
   return (
-    <section aria-labelledby={headingId} className="scroll-mt-48 bg-primary py-section text-on-primary">
+    <section
+      aria-labelledby={headingId}
+      className="scroll-mt-48 bg-neutral-950 py-section text-neutral-200 border-y border-neutral-800"
+    >
       <Container className="max-w-3xl text-center">
         <h2
           id={headingId}
-          className="font-heading text-heading text-on-primary [overflow-wrap:anywhere]"
+          className="font-heading text-heading text-white [overflow-wrap:anywhere]"
         >
           {title || site.home.bookingTitle}
         </h2>
-        <p className="mx-auto mt-4 max-w-xl text-lead [overflow-wrap:anywhere]">
+        <p className="mx-auto mt-4 max-w-xl text-lead text-neutral-300 [overflow-wrap:anywhere]">
           {text ?? site.home.bookingText}
         </p>
         <Link
-          href={bookHref || site.bookHref}
-          className="mt-8 inline-flex min-h-12 max-w-full items-center justify-center rounded-button bg-background px-5 font-semibold text-ink shadow-soft [overflow-wrap:anywhere] hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background"
+          href={`/book`}
+          className="mt-8 inline-flex min-h-12 max-w-full items-center justify-center rounded-button bg-pink-300 px-6 font-semibold text-neutral-950 shadow-soft [overflow-wrap:anywhere] hover:bg-pink-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-300 transition"
         >
           {bookLabel || site.bookLabel}
         </Link>

@@ -1,10 +1,21 @@
 import { ExternalLink } from "lucide-react";
-import { SiteLink } from "@/components/site-link";
-import { Container } from "@/components/ui/container";
+import Link from "next/link";
 import { filled, listedSocials, site, socialChannels, wordmark } from "@/content/site";
 import type { EditableSiteContent } from "@/lib/site-content-types";
 
-export function SiteFooter({ content }: { content?: EditableSiteContent } = {}) {
+const footerNav = [
+  { href: "/", label: "Home" },
+  { href: `/about`, label: "About" },
+  { href: `/services`, label: "Services" },
+  { href: `/sessions`, label: "Sessions" },
+  { href: `/events`, label: "Events" },
+  { href: `/gallery`, label: "Gallery" },
+  { href: `/reviews`, label: "Reviews" },
+  { href: `/contact`, label: "Contact" },
+  { href: `/book`, label: "Book a session" },
+];
+
+export function SiteFooter({ content }: { content?: EditableSiteContent }) {
   const year = new Date().getFullYear();
   const rawEmail = content ? content.contact.email : site.email;
   const rawPhone = content ? content.contact.phone : site.phone;
@@ -12,8 +23,6 @@ export function SiteFooter({ content }: { content?: EditableSiteContent } = {}) 
   const rawLocation = content ? content.contact.location : site.location;
   const rawTagline = content ? content.hero.tagline : site.tagline;
   const rawPractitioner = content ? content.brand.practitionerName : site.practitionerName;
-  const bookHref = content ? content.brand.bookHref : site.bookHref;
-  const bookLabel = content ? content.brand.bookLabel : site.bookLabel;
 
   const email = filled(rawEmail) ? rawEmail.trim() : undefined;
   const phone = filled(rawPhone) ? rawPhone.trim() : undefined;
@@ -28,49 +37,57 @@ export function SiteFooter({ content }: { content?: EditableSiteContent } = {}) 
       })
     : listedSocials();
 
-  const hasContact = Boolean(email || phone || whatsapp || location);
+  const waDigits = whatsapp ? whatsapp.replace(/\D/g, "") : "";
+  const waUrl = whatsapp?.startsWith("http")
+    ? whatsapp
+    : waDigits
+      ? `https://wa.me/${waDigits}`
+      : undefined;
+
+  const hasContact = Boolean(email || phone || waUrl || location);
 
   return (
-    <footer className="border-t border-border bg-surface text-ink">
-      <Container className="grid gap-10 py-section md:grid-cols-2 lg:grid-cols-4">
+    <footer className="border-t border-neutral-800 bg-neutral-950 text-[#EFE4D0]">
+      <div className="mx-auto grid max-w-[75rem] gap-10 px-4 sm:px-6 lg:px-8 py-14 md:grid-cols-2 lg:grid-cols-4">
         <div className="max-w-sm">
-          <p className="font-heading text-2xl font-semibold tracking-tight [overflow-wrap:anywhere]">
+          <p className="font-heading text-2xl font-semibold tracking-tight text-white [overflow-wrap:anywhere]">
             {brand}
           </p>
-          {filled(rawTagline) ? <p className="mt-4 max-w-sm text-muted">{rawTagline}</p> : null}
+          {filled(rawTagline) ? <p className="mt-4 max-w-sm text-sm leading-relaxed text-neutral-400">{rawTagline}</p> : null}
           {filled(rawPractitioner) && rawPractitioner !== brand ? (
-            <p className="mt-3 text-muted">{rawPractitioner}</p>
+            <p className="mt-3 text-sm font-medium text-pink-300">{rawPractitioner}</p>
           ) : null}
         </div>
+
         <nav aria-label="Quick links">
-          <h2 className="font-heading text-xs font-semibold tracking-[0.18em] text-primary uppercase">
+          <h2 className="font-heading text-xs font-bold tracking-[0.18em] text-pink-300 uppercase">
             Quick links
           </h2>
-          <ul className="mt-3 space-y-2">
-            <li>
-              <SiteLink href="/">Home</SiteLink>
-            </li>
-            {site.nav.map((item) => (
+          <ul className="mt-3 space-y-2 text-sm">
+            {footerNav.map((item) => (
               <li key={item.href}>
-                <SiteLink href={item.href}>{item.label}</SiteLink>
+                <Link
+                  href={item.href}
+                  className="text-[#EFE4D0] underline-offset-4 hover:text-pink-200 hover:underline"
+                >
+                  {item.label}
+                </Link>
               </li>
             ))}
-            <li>
-              <SiteLink href={bookHref}>{bookLabel}</SiteLink>
-            </li>
           </ul>
         </nav>
+
         {hasContact ? (
           <div>
-            <h2 className="font-heading text-xs font-semibold tracking-[0.18em] text-primary uppercase">
+            <h2 className="font-heading text-xs font-bold tracking-[0.18em] text-pink-300 uppercase">
               Contact
             </h2>
-            <ul className="mt-3 space-y-2">
+            <ul className="mt-3 space-y-2 text-sm">
               {email ? (
                 <li>
                   <a
                     href={`mailto:${email}`}
-                    className="rounded-sm [overflow-wrap:anywhere] text-ink underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                    className="text-[#EFE4D0] underline-offset-4 hover:text-pink-200 hover:underline [overflow-wrap:anywhere]"
                   >
                     {email}
                   </a>
@@ -80,31 +97,32 @@ export function SiteFooter({ content }: { content?: EditableSiteContent } = {}) 
                 <li>
                   <a
                     href={`tel:${phone.replace(/\s+/g, "")}`}
-                    className="rounded-sm text-ink underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                    className="text-[#EFE4D0] underline-offset-4 hover:text-pink-200 hover:underline"
                   >
                     {phone}
                   </a>
                 </li>
               ) : null}
-              {whatsapp ? (
+              {waUrl ? (
                 <li>
                   <a
-                    href={`https://wa.me/${whatsapp.replace(/\D/g, "")}`}
+                    href={waUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="rounded-sm text-ink underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                    className="text-[#EFE4D0] underline-offset-4 hover:text-pink-200 hover:underline"
                   >
                     WhatsApp
                   </a>
                 </li>
               ) : null}
-              {location ? <li className="text-ink [overflow-wrap:anywhere]">{location}</li> : null}
+              {location ? <li className="text-neutral-400 [overflow-wrap:anywhere]">{location}</li> : null}
             </ul>
           </div>
         ) : null}
+
         {socials.length > 0 ? (
           <div>
-            <h2 className="font-heading text-xs font-semibold tracking-[0.18em] text-primary uppercase">
+            <h2 className="font-heading text-xs font-bold tracking-[0.18em] text-pink-300 uppercase">
               Social
             </h2>
             <ul className="mt-3 flex flex-wrap gap-2">
@@ -115,7 +133,7 @@ export function SiteFooter({ content }: { content?: EditableSiteContent } = {}) 
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={`${item.label} (opens in a new tab)`}
-                    className="inline-flex size-11 items-center justify-center rounded-full border border-border text-muted shadow-soft hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                    className="inline-flex size-11 items-center justify-center rounded-full border border-white/20 bg-white/5 text-pink-300 hover:border-pink-300 hover:bg-white/10 transition"
                   >
                     <ExternalLink className="size-5 shrink-0" aria-hidden={true} />
                   </a>
@@ -124,17 +142,21 @@ export function SiteFooter({ content }: { content?: EditableSiteContent } = {}) 
             </ul>
           </div>
         ) : null}
-      </Container>
-      <Container className="flex flex-col gap-3 border-t border-border py-6 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-        <p className="text-sm text-muted [overflow-wrap:anywhere]">
-          © {year} {brand}
-        </p>
-        <nav aria-label="Legal" className="flex flex-wrap gap-x-4 gap-y-2">
-          <SiteLink href="/privacy">Privacy</SiteLink>
-          <SiteLink href="/terms-and-cancellation">Terms and cancellation</SiteLink>
-          <SiteLink href="/admin">Practitioner Login</SiteLink>
-        </nav>
-      </Container>
+      </div>
+
+      <div className="border-t border-white/10">
+        <div className="mx-auto flex max-w-[75rem] flex-col gap-3 px-4 sm:px-6 lg:px-8 py-6 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between text-sm text-neutral-400">
+          <p>© {year} {brand}</p>
+          <nav aria-label="Legal" className="flex flex-wrap gap-x-5 gap-y-2">
+            <Link href="/privacy" className="hover:text-pink-200 hover:underline">
+              Privacy
+            </Link>
+            <Link href="/terms-and-cancellation" className="hover:text-pink-200 hover:underline">
+              Terms and cancellation
+            </Link>
+          </nav>
+        </div>
+      </div>
     </footer>
   );
 }

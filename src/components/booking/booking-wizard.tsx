@@ -290,7 +290,7 @@ export function BookingWizard({
           contact: customerPhone.trim(),
         },
         theme: {
-          color: "#C9A86C", // Primary practice gold
+          color: "#8E4658", // Dusty rose accent (pink-700)
         },
         handler: async (response: {
           razorpay_order_id: string;

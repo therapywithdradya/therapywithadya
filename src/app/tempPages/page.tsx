@@ -125,7 +125,7 @@ export default function TempPagesIndex() {
         "Live Booking Wizard, Gallery Lightbox, and full Services & About content",
         "Service cards rotate pink, black, blue and green; black buttons with pink accents",
       ],
-      link: "/tempPages/design-6",
+      link: "/",
       badgeColor: "bg-gradient-to-r from-pink-100 to-[#F7F0E3] text-pink-800 border-pink-200",
       btnColor: "bg-neutral-900 hover:bg-black text-white",
     },
@@ -281,14 +281,14 @@ export default function TempPagesIndex() {
                   {demo.id === "design-6" && (
                     <div className="flex flex-wrap gap-1.5">
                       {[
-                        { label: "About", href: "/tempPages/design-6/about" },
-                        { label: "Services", href: "/tempPages/design-6/services" },
-                        { label: "Sessions", href: "/tempPages/design-6/sessions" },
-                        { label: "Events", href: "/tempPages/design-6/events" },
-                        { label: "Gallery", href: "/tempPages/design-6/gallery" },
-                        { label: "Reviews", href: "/tempPages/design-6/reviews" },
-                        { label: "Contact", href: "/tempPages/design-6/contact" },
-                        { label: "Book", href: "/tempPages/design-6/book" },
+                        { label: "About", href: "/about" },
+                        { label: "Services", href: "/services" },
+                        { label: "Sessions", href: "/sessions" },
+                        { label: "Events", href: "/events" },
+                        { label: "Gallery", href: "/gallery" },
+                        { label: "Reviews", href: "/reviews" },
+                        { label: "Contact", href: "/contact" },
+                        { label: "Book", href: "/book" },
                       ].map((sub) => (
                         <Link
                           key={sub.href}
@@ -385,7 +385,7 @@ export default function TempPagesIndex() {
                 <td className="py-4 px-4">Cream → Sky Blue → Beige → Sage → Pink → Lavender</td>
                 <td className="py-4 px-4">Color-coded service pills &amp; pastel concern cards</td>
                 <td className="py-4 px-4">
-                  <Link href="/tempPages/design-6" className="text-indigo-600 font-bold hover:underline">
+                  <Link href="/" className="text-indigo-600 font-bold hover:underline">
                     View →
                   </Link>
                 </td>

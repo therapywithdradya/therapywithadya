@@ -1,39 +1,9 @@
-import type { CSSProperties } from "react";
-
 /**
- * Demo 6 palette: dusty rose, lilac, cream and mauve cards on a beige page,
+ * Site palette: dusty rose, lilac, cream and mauve cards on a beige page,
  * with black for primary buttons and soft sage section backgrounds.
- *
- * Pink: Tailwind's stock pink is a cool, saturated magenta that fights the
- * warm beige. Demo 6 re-points the whole `pink-*` scale (Tailwind v4 colour
- * variables) to a muted dusty rose, scoped to `#design-6-root`, so every
- * existing `text-pink-700`, `bg-pink-50`, etc. picks it up. The `emerald-*`
- * scale is re-pointed the same way to a soft sage/forest green so both accents
- * share the same low-saturation, warm character.
+ * The re-pointed `pink-*` (dusty rose) and `emerald-*` (sage) scales live in
+ * src/app/globals.css.
  */
-export const design6ColorScales = {
-  "--color-pink-50": "#FCF5F5",
-  "--color-pink-100": "#F8E7E9",
-  "--color-pink-200": "#F0D0D5",
-  "--color-pink-300": "#E4B0B9",
-  "--color-pink-400": "#D4909D",
-  "--color-pink-500": "#C17282",
-  "--color-pink-600": "#A9596B",
-  "--color-pink-700": "#8E4658",
-  "--color-pink-800": "#733949",
-  "--color-pink-900": "#5A2E3A",
-
-  "--color-emerald-50": "#F1F5EF",
-  "--color-emerald-100": "#E2EBDE",
-  "--color-emerald-200": "#CBDAC4",
-  "--color-emerald-300": "#AFC6A6",
-  "--color-emerald-400": "#8FAD85",
-  "--color-emerald-500": "#71926A",
-  "--color-emerald-600": "#5A7A55",
-  "--color-emerald-700": "#476345",
-  "--color-emerald-800": "#3A5039",
-  "--color-emerald-900": "#2F412F",
-} as CSSProperties;
 
 /**
  * Card tones. Each card-like surface takes one tone: a tinted background,

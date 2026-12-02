@@ -1,10 +1,9 @@
-import type { Metadata } from "next";
-import { Container } from "@/components/ui/container";
-import { Section } from "@/components/ui/section";
-import { SectionHeading } from "@/components/ui/section-heading";
-import { SafetyNotice } from "@/components/common/safety-notice";
 import { BookingWizard } from "@/components/booking/booking-wizard";
+import { SafetyNotice } from "@/components/common/safety-notice";
+import { Container } from "@/components/ui/container";
+import { SectionHeading } from "@/components/ui/section-heading";
 import { getSiteContent } from "@/lib/site-content.server";
+import type { Metadata } from "next";
 
 export const revalidate = 60;
 
@@ -14,29 +13,24 @@ export const metadata: Metadata = {
     "Schedule an individual psychotherapy or integrative modality session with Dr. Adya Vats. Live slot availability with secure Razorpay checkout.",
 };
 
+
 export default async function BookPage() {
   const content = await getSiteContent();
   const copy = content.sessionsPage;
 
   return (
-    <main className="min-h-screen py-12 md:py-20">
+    <div className="min-h-screen bg-gradient-to-b from-[#FBF7EF] via-[#FAF0F1] to-[#F1F5EF] py-12 md:py-20">
       <Container>
-        {/* Header Section */}
-        <div className="mb-12 text-center">
-          <SectionHeading
-            eyebrow={copy.bookPageEyebrow}
-            title={copy.bookPageTitle}
-            intro={copy.bookPageIntro}
-          />
-        </div>
+        <SectionHeading
+          eyebrow={copy.bookPageEyebrow}
+          title={copy.bookPageTitle}
+          intro={copy.bookPageIntro}
+          className="mx-auto mb-10 text-center md:mb-12"
+        />
 
-        {/* Wizard */}
-        <Section className="py-0">
-          <BookingWizard initialSessions={content.sessions} />
-        </Section>
+        <BookingWizard initialSessions={content.sessions} />
 
-        {/* Crisis Safety Notice */}
-        <div className="mt-16">
+        <div className="mx-auto mt-16 max-w-4xl">
           <SafetyNotice
             heading={content.legalAndSafety.safetyHeading}
             text={content.legalAndSafety.safetyText}
@@ -44,6 +38,6 @@ export default async function BookPage() {
           />
         </div>
       </Container>
-    </main>
+    </div>
   );
 }

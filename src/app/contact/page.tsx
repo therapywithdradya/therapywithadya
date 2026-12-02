@@ -1,14 +1,12 @@
 import Link from "next/link";
 import { ExternalLink, Mail, MapPin, MessageSquare, Phone } from "lucide-react";
 import { SafetyNotice } from "@/components/common/safety-notice";
-import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Container } from "@/components/ui/container";
-import { Section } from "@/components/ui/section";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { filled, site } from "@/content/site";
-import { marketingMetadata } from "@/lib/page-metadata";
 import { getSiteContent } from "@/lib/site-content.server";
+import { marketingMetadata } from "@/lib/page-metadata";
 
 export const revalidate = 60;
 
@@ -18,6 +16,7 @@ export const metadata = marketingMetadata({
   path: "/contact",
 });
 
+
 function parsePhoneForHref(phoneStr: string): string | null {
   const trimmed = phoneStr.trim();
   if (trimmed.startsWith("+")) {
@@ -25,18 +24,13 @@ function parsePhoneForHref(phoneStr: string): string | null {
     return digits.length >= 7 && digits.length <= 15 ? `+${digits}` : null;
   }
   const digits = trimmed.replace(/\D/g, "");
-  if (digits.length === 10) {
-    return `+91${digits}`;
-  }
-  if (digits.length === 12 && digits.startsWith("91")) {
-    return `+${digits}`;
-  }
-  // Ambiguous format: do not guess country, omit tel: href
+  if (digits.length === 10) return `+91${digits}`;
+  if (digits.length === 12 && digits.startsWith("91")) return `+${digits}`;
   return null;
 }
 
 const contactLinkClass =
-  "inline-flex min-h-11 max-w-full items-center gap-3 rounded-sm text-ink underline-offset-4 [overflow-wrap:anywhere] hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+  "inline-flex min-h-11 max-w-full items-center gap-3 rounded-sm text-neutral-800 underline-offset-4 [overflow-wrap:anywhere] hover:text-pink-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-600";
 
 export default async function ContactPage() {
   const content = await getSiteContent();
@@ -61,28 +55,30 @@ export default async function ContactPage() {
 
   return (
     <>
-      {/* Intro section — single h1 */}
-      <Section aria-labelledby="contact-page-title">
+      <section
+        aria-labelledby="contact-page-title"
+        className="bg-gradient-to-b from-[#FBF7EF] via-[#F7F0E3] to-[#F7F0E3] py-section"
+      >
         <Container>
-          <p className="font-heading text-xs font-semibold tracking-[0.18em] text-primary uppercase">
+          <p className="font-heading text-xs font-semibold tracking-[0.18em] text-pink-700 uppercase">
             {copy.eyebrow}
           </p>
           <h1
             id="contact-page-title"
-            className="mt-3 font-heading text-display text-ink [overflow-wrap:anywhere]"
+            className="mt-3 font-heading text-display text-neutral-900 [overflow-wrap:anywhere]"
           >
             {copy.title}
           </h1>
-          <p className="mt-4 max-w-[70ch] text-lead text-muted [overflow-wrap:anywhere]">
+          <p className="mt-4 max-w-[70ch] text-lead text-neutral-600 [overflow-wrap:anywhere]">
             {copy.intro}
           </p>
 
           <div className="mt-10 grid gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)]">
-            <Card className="p-6 sm:p-8">
-              <p className="font-heading text-xs font-semibold tracking-[0.16em] text-primary uppercase">
+            <Card className="border-pink-200/80 bg-white/95 p-6 sm:p-8">
+              <p className="font-heading text-xs font-semibold tracking-[0.16em] text-pink-700 uppercase">
                 {copy.cardEyebrow}
               </p>
-              <h2 className="mt-2 font-heading text-heading text-ink">
+              <h2 className="mt-2 font-heading text-heading text-neutral-900">
                 {copy.cardTitle}
               </h2>
               <div className="mt-6">
@@ -90,12 +86,8 @@ export default async function ContactPage() {
                   <ul className="list-none space-y-4 p-0" role="list">
                     {email ? (
                       <li className="min-w-0">
-                        <a
-                          href={`mailto:${email}`}
-                          className={contactLinkClass}
-                          aria-label={`Email ${email}`}
-                        >
-                          <Mail className="size-5 shrink-0 text-primary" aria-hidden="true" />
+                        <a href={`mailto:${email}`} className={contactLinkClass}>
+                          <Mail className="size-5 shrink-0 text-pink-600" aria-hidden="true" />
                           <span className="font-medium [overflow-wrap:anywhere]">{email}</span>
                         </a>
                       </li>
@@ -104,17 +96,13 @@ export default async function ContactPage() {
                     {phone ? (
                       <li className="min-w-0">
                         {phoneHref ? (
-                          <a
-                            href={`tel:${phoneHref}`}
-                            className={contactLinkClass}
-                            aria-label={`Call ${phone}`}
-                          >
-                            <Phone className="size-5 shrink-0 text-primary" aria-hidden="true" />
+                          <a href={`tel:${phoneHref}`} className={contactLinkClass}>
+                            <Phone className="size-5 shrink-0 text-pink-600" aria-hidden="true" />
                             <span className="font-medium [overflow-wrap:anywhere]">{phone}</span>
                           </a>
                         ) : (
-                          <span className="inline-flex min-h-11 items-center gap-3 text-ink [overflow-wrap:anywhere]">
-                            <Phone className="size-5 shrink-0 text-primary" aria-hidden="true" />
+                          <span className="inline-flex min-h-11 items-center gap-3 text-neutral-800">
+                            <Phone className="size-5 shrink-0 text-pink-600" aria-hidden="true" />
                             <span className="font-medium">{phone}</span>
                           </span>
                         )}
@@ -128,9 +116,8 @@ export default async function ContactPage() {
                           target="_blank"
                           rel="noopener noreferrer"
                           className={contactLinkClass}
-                          aria-label={`Chat on WhatsApp with ${whatsapp} (opens in a new tab)`}
                         >
-                          <MessageSquare className="size-5 shrink-0 text-primary" aria-hidden="true" />
+                          <MessageSquare className="size-5 shrink-0 text-emerald-600" aria-hidden="true" />
                           <span className="font-medium [overflow-wrap:anywhere]">
                             WhatsApp ({whatsapp})
                           </span>
@@ -139,15 +126,15 @@ export default async function ContactPage() {
                     ) : null}
 
                     {location ? (
-                      <li className="flex min-h-11 items-center gap-3 text-ink [overflow-wrap:anywhere]">
-                        <MapPin className="size-5 shrink-0 text-primary" aria-hidden="true" />
+                      <li className="flex min-h-11 items-center gap-3 text-neutral-700 [overflow-wrap:anywhere]">
+                        <MapPin className="size-5 shrink-0 text-emerald-600" aria-hidden="true" />
                         <span>{location}</span>
                       </li>
                     ) : null}
 
                     {socials.length > 0 ? (
-                      <li className="border-t border-border/60 pt-4">
-                        <p className="font-heading text-xs font-semibold tracking-[0.18em] text-primary uppercase">
+                      <li className="border-t border-[#E3D5BC] pt-4">
+                        <p className="font-heading text-xs font-semibold tracking-[0.18em] text-pink-700 uppercase">
                           Social profiles
                         </p>
                         <ul className="mt-3 flex flex-wrap gap-4 list-none p-0" role="list">
@@ -159,9 +146,8 @@ export default async function ContactPage() {
                                 rel="noopener noreferrer"
                                 className={contactLinkClass}
                               >
-                                <ExternalLink className="size-4 shrink-0 text-primary" aria-hidden="true" />
+                                <ExternalLink className="size-4 shrink-0 text-pink-600" aria-hidden="true" />
                                 <span>{item.label}</span>
-                                <span className="sr-only"> (opens in a new tab)</span>
                               </a>
                             </li>
                           ))}
@@ -170,71 +156,81 @@ export default async function ContactPage() {
                     ) : null}
                   </ul>
                 ) : (
-                  <p className="text-muted">Contact details coming soon.</p>
+                  <p className="text-neutral-600">Contact details coming soon.</p>
                 )}
               </div>
             </Card>
 
-            <Card className="flex flex-col justify-between p-6 sm:p-8">
+            <Card className="flex flex-col justify-between border-[#E3D5BC]/80 bg-[#FDFAF4] p-6 sm:p-8">
               <div>
-                <p className="font-heading text-xs font-semibold tracking-[0.16em] text-primary uppercase">
+                <p className="font-heading text-xs font-semibold tracking-[0.16em] text-pink-700 uppercase">
                   {copy.appointmentsEyebrow}
                 </p>
-                <h2 className="mt-2 font-heading text-[clamp(1.25rem,2.4vw,1.6rem)] text-ink">
+                <h2 className="mt-2 font-heading text-[clamp(1.25rem,2.4vw,1.6rem)] text-neutral-900">
                   {copy.appointmentsTitle}
                 </h2>
-                <p className="mt-3 border-l-2 border-primary pl-4 text-sm leading-relaxed text-muted [overflow-wrap:anywhere]">
+                <p className="mt-3 border-l-2 border-pink-400 pl-4 text-sm leading-relaxed text-neutral-600 [overflow-wrap:anywhere]">
                   {copy.appointmentsText}
                 </p>
               </div>
               <div className="mt-8 flex flex-col gap-3">
-                <Button href={content.brand.bookHref} id="contact-book-btn" className="w-full">
+                <Link
+                  href={`/book`}
+                  className="inline-flex min-h-11 w-full items-center justify-center rounded-button bg-neutral-900 px-5 font-semibold text-white shadow-xs hover:bg-black transition"
+                >
                   {content.brand.bookLabel}
-                </Button>
-                <Button href="/sessions" variant="secondary" className="w-full">
+                </Link>
+                <Link
+                  href={`/sessions`}
+                  className="inline-flex min-h-11 w-full items-center justify-center rounded-button border border-pink-200 bg-white px-5 font-semibold text-pink-700 hover:bg-pink-50 transition"
+                >
                   View session options
-                </Button>
+                </Link>
               </div>
             </Card>
           </div>
         </Container>
-      </Section>
+      </section>
 
-      {/* Cancel or change a booking block — only if email exists */}
       {email ? (
-        <Section aria-labelledby="contact-changes-title" background="surface">
+        <section
+          aria-labelledby="contact-changes-title"
+          className="bg-gradient-to-b from-[#FAF0F1] to-[#F3E1E4] py-section border-y border-[#E3D5BC]"
+        >
           <Container>
             <SectionHeading
               id="contact-changes-title"
               eyebrow={copy.changesEyebrow}
               title={copy.changesTitle}
             />
-            <p className="mt-4 max-w-[70ch] text-muted [overflow-wrap:anywhere]">
+            <p className="mt-4 max-w-[70ch] text-neutral-700 [overflow-wrap:anywhere]">
               To cancel or request a change for a confirmed booking, please email{" "}
               <a
                 href={`mailto:${email}`}
-                className="font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                className="font-semibold text-pink-700 underline-offset-4 hover:underline"
               >
                 {email}
               </a>{" "}
               as early as possible with your full name and the scheduled session date and time.
             </p>
-            <p className="mt-4 max-w-[70ch] text-muted [overflow-wrap:anywhere]">
+            <p className="mt-4 max-w-[70ch] text-neutral-700 [overflow-wrap:anywhere]">
               Cancellation notices, rescheduling guidelines, and refund terms are detailed on our{" "}
               <Link
                 href="/terms-and-cancellation"
-                className="font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                className="font-semibold text-pink-700 underline-offset-4 hover:underline"
               >
                 Terms and cancellation
               </Link>{" "}
               page.
             </p>
           </Container>
-        </Section>
+        </section>
       ) : null}
 
-      {/* Safety notice section */}
-      <Section aria-labelledby="contact-safety-title">
+      <section
+        aria-labelledby="contact-safety-title"
+        className="bg-gradient-to-b from-[#F1F5EF] to-[#FAF6EE] py-section"
+      >
         <Container>
           <SafetyNotice
             id="contact-safety-title"
@@ -244,7 +240,7 @@ export default async function ContactPage() {
             resources={content.legalAndSafety.safetyResources}
           />
         </Container>
-      </Section>
+      </section>
     </>
   );
 }

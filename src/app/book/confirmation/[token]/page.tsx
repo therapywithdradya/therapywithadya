@@ -19,10 +19,10 @@ export default async function ConfirmationPage({
   const { token } = await params;
 
   return (
-    <main className="min-h-screen py-16 md:py-24">
+    <div className="min-h-screen bg-gradient-to-b from-[#FBF7EF] via-[#FAF0F1] to-[#F1F5EF] py-16 md:py-24">
       <Container>
         <ConfirmationView token={token} />
       </Container>
-    </main>
+    </div>
   );
 }

@@ -1,13 +1,12 @@
 import { GalleryLightbox } from "@/components/gallery/gallery-lightbox";
-import { SiteImage } from "@/components/ui/SiteImage";
 import { Container } from "@/components/ui/container";
-import { Section } from "@/components/ui/section";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { site } from "@/content/site";
+import { SiteImage } from "@/components/ui/SiteImage";
 import { getGalleryCategories, getGalleryItems, type PublicGalleryCategory } from "@/lib/content";
-import { marketingMetadata } from "@/lib/page-metadata";
 import { getSiteContent } from "@/lib/site-content.server";
 import type { GalleryItemRow } from "@/types/database";
+import { site } from "@/content/site";
+import { marketingMetadata } from "@/lib/page-metadata";
 
 export const revalidate = 60;
 
@@ -16,6 +15,15 @@ export const metadata = marketingMetadata({
   description: site.pages.gallery.description,
   path: "/gallery",
 });
+
+
+const sectionPastels = [
+  "bg-gradient-to-b from-[#FDFAF4] to-[#F7F0E3]",
+  "bg-gradient-to-b from-[#F7F0E3] to-[#EFE4D0]",
+  "bg-gradient-to-b from-[#F1F5EF] to-[#E5ECE1]",
+  "bg-gradient-to-b from-[#FCF6F6] to-[#F6E8EA]",
+  "bg-gradient-to-b from-[#FAF0F1] to-[#F3E1E4]",
+];
 
 function formatCategoryTitle(category: string): string {
   if (!category) return "Photos";
@@ -37,10 +45,6 @@ interface GalleryGroup {
   items: GalleryItemRow[];
 }
 
-/**
- * Group gallery items by category in the strict order specified by the customized categories list.
- * Items added to preexisting categories will not displace other categories or jump to top.
- */
 function groupByCategory(
   items: GalleryItemRow[],
   categories: PublicGalleryCategory[],
@@ -64,7 +68,6 @@ function groupByCategory(
   const result: GalleryGroup[] = [];
   const processedKeys = new Set<string>();
 
-  // 1. Follow the saved category order from database / custom sequence
   for (const cat of categories) {
     const key = cat.slug.toLowerCase();
     const itemsInCat = categoryMap.get(key) ?? [];
@@ -76,7 +79,6 @@ function groupByCategory(
     processedKeys.add(key);
   }
 
-  // 2. Any extra categories present in items not yet in categories list
   for (const [key, itemsInCat] of categoryMap.entries()) {
     if (!processedKeys.has(key) && itemsInCat.length > 0) {
       result.push({
@@ -87,7 +89,6 @@ function groupByCategory(
     }
   }
 
-  // 3. Uncategorised items go to "More photos" at the end
   if (uncategorised.length > 0) {
     result.push({
       category: "more",
@@ -110,33 +111,33 @@ export default async function GalleryPage() {
   if (items.length === 0 && categories.length === 0) {
     return (
       <>
-        <Section aria-labelledby="gallery-page-title">
+        <section
+          aria-labelledby="gallery-page-title"
+          className="bg-gradient-to-b from-[#FBF7EF] to-[#F8ECEE] py-section"
+        >
           <Container>
-            <p className="font-heading text-xs font-semibold tracking-[0.18em] text-primary uppercase">
+            <p className="font-heading text-xs font-semibold tracking-[0.18em] text-pink-700 uppercase">
               {copy.eyebrow}
             </p>
             <h1
               id="gallery-page-title"
-              className="mt-3 font-heading text-display text-ink [overflow-wrap:anywhere]"
+              className="mt-3 font-heading text-display text-neutral-900 [overflow-wrap:anywhere]"
             >
               {copy.title}
             </h1>
-            <p className="mt-4 max-w-[70ch] text-lead text-muted [overflow-wrap:anywhere]">
+            <p className="mt-4 max-w-[70ch] text-lead text-neutral-600 [overflow-wrap:anywhere]">
               {copy.intro}
             </p>
           </Container>
-        </Section>
-        <Section aria-labelledby="gallery-empty-title" background="surface">
+        </section>
+        <section aria-labelledby="gallery-empty-title" className="bg-[#F7F0E3] py-section">
           <Container>
-            <h2
-              id="gallery-empty-title"
-              className="font-heading text-heading text-ink [overflow-wrap:anywhere]"
-            >
+            <h2 id="gallery-empty-title" className="font-heading text-heading text-neutral-900">
               Photos
             </h2>
-            <p className="mt-6 text-muted">No gallery images right now.</p>
+            <p className="mt-6 text-neutral-600">No gallery images right now.</p>
           </Container>
-        </Section>
+        </section>
       </>
     );
   }
@@ -146,33 +147,35 @@ export default async function GalleryPage() {
 
   return (
     <>
-      {/* Hero / intro section — one h1 per page */}
-      <Section aria-labelledby="gallery-page-title">
+      <section
+        aria-labelledby="gallery-page-title"
+        className="bg-gradient-to-b from-[#FBF7EF] to-[#F8ECEE] py-section"
+      >
         <Container>
-          <p className="font-heading text-xs font-semibold tracking-[0.18em] text-primary uppercase">
+          <p className="font-heading text-xs font-semibold tracking-[0.18em] text-pink-700 uppercase">
             {copy.eyebrow}
           </p>
           <h1
             id="gallery-page-title"
-            className="mt-3 font-heading text-display text-ink [overflow-wrap:anywhere]"
+            className="mt-3 font-heading text-display text-neutral-900 [overflow-wrap:anywhere]"
           >
             {copy.title}
           </h1>
-          <p className="mt-4 max-w-[70ch] text-lead text-muted [overflow-wrap:anywhere]">
+          <p className="mt-4 max-w-[70ch] text-lead text-neutral-600 [overflow-wrap:anywhere]">
             {copy.intro}
           </p>
         </Container>
-      </Section>
+      </section>
 
       {groups.map((group, groupIndex) => {
         const sectionId = `gallery-group-${groupIndex}`;
         const isVisuallyHidden = !hasAnyCategory;
 
         return (
-          <Section
+          <section
             key={group.category || "uncategorised"}
             aria-labelledby={sectionId}
-            background={groupIndex % 2 === 1 ? "surface" : "default"}
+            className={`${sectionPastels[groupIndex % sectionPastels.length]} py-section border-t border-[#E3D5BC]/70`}
           >
             <Container>
               {isVisuallyHidden ? (
@@ -184,8 +187,8 @@ export default async function GalleryPage() {
               )}
 
               {group.items.length === 0 ? (
-                <div className="mt-6 rounded-card border border-dashed border-border/70 bg-surface/40 p-8 text-center">
-                  <p className="text-xs sm:text-sm text-muted">
+                <div className="mt-6 rounded-card border border-dashed border-pink-200 bg-white/70 p-8 text-center">
+                  <p className="text-xs sm:text-sm text-neutral-600">
                     Photos for &ldquo;{group.label}&rdquo; will be published soon.
                   </p>
                 </div>
@@ -199,7 +202,7 @@ export default async function GalleryPage() {
                       <a
                         href={item.image_path}
                         data-lightbox-id={item.id}
-                        className="block rounded-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                        className="block rounded-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-600"
                         aria-label={item.caption ? `${item.alt_text} — ${item.caption}` : item.alt_text}
                       >
                         <SiteImage
@@ -209,11 +212,11 @@ export default async function GalleryPage() {
                           height={800}
                           priority={false}
                           sizes="(min-width: 1024px) 22rem, (min-width: 640px) 44vw, 100vw"
-                          className="aspect-[3/2] w-full rounded-card object-cover shadow-soft"
+                          className="aspect-[3/2] w-full rounded-card border-2 border-white object-cover shadow-soft"
                         />
                       </a>
                       {item.caption ? (
-                        <p className="mt-2 text-sm text-muted [overflow-wrap:anywhere]">
+                        <p className="mt-2 text-sm text-neutral-600 [overflow-wrap:anywhere]">
                           {item.caption}
                         </p>
                       ) : null}
@@ -222,15 +225,10 @@ export default async function GalleryPage() {
                 </ul>
               )}
             </Container>
-          </Section>
+          </section>
         );
       })}
 
-      {/*
-       * Client component: upgrades thumbnail links to open the lightbox.
-       * Rendered once; it attaches a delegated click listener to the whole document.
-       * No JS = links navigate to the full-size file instead.
-       */}
       <GalleryLightbox items={items} />
     </>
   );
