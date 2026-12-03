@@ -1,5 +1,6 @@
 /**
- * Site palette: lilac, sage, butter, rose, lavender and white cards on a beige page,
+ * Site palette: lilac, parrot green, butter, rose, lavender and white cards on a
+ * beige page,
  * with black for primary page actions. The colours are the `--color-tone-*`
  * tokens plus the re-pointed `pink-*` (dusty rose) and `emerald-*` (sage)
  * scales, all in src/app/globals.css.
@@ -30,7 +31,7 @@ export type CardTone = {
   badge: string;
   star: string;
   /**
-   * Companion accents: soft sage green and butter beige threaded through a
+   * Companion accents: light parrot green and butter beige threaded through a
    * card, so every card carries a little of both whatever its background.
    */
   companion: {
@@ -45,11 +46,11 @@ export type CardTone = {
   };
 };
 
-/** Companion swatches. Labels pass AA on every card tone (4.89:1 or more). */
-const sageAccent = {
-  callout: "border-tone-sage-line border-l-emerald-500 bg-tone-sage",
-  chip: "border-tone-sage-line bg-tone-sage text-emerald-900",
-  label: "text-emerald-700",
+/** Companion swatches. Labels pass AA on every card tone (4.61:1 or more). */
+const parrotAccent = {
+  callout: "border-tone-parrot-line border-l-tone-parrot-accent bg-tone-parrot",
+  chip: "border-tone-parrot-line bg-tone-parrot text-tone-parrot-chip",
+  label: "text-tone-parrot-eyebrow",
 };
 const butterAccent = {
   callout: "border-tone-butter-line border-l-[#C9A54A] bg-tone-butter",
@@ -60,7 +61,7 @@ const whiteAccent = {
   chip: "border-tone-white-line bg-white text-neutral-800",
 };
 
-export type ToneName = "lilac" | "lavender" | "sage" | "butter" | "rose" | "white";
+export type ToneName = "lilac" | "lavender" | "parrot" | "butter" | "rose" | "white";
 
 export const cardTones: Record<ToneName, CardTone> = {
   lilac: {
@@ -81,9 +82,9 @@ export const cardTones: Record<ToneName, CardTone> = {
     badge: "border-tone-lilac-line bg-tone-lilac-soft text-tone-lilac-ink",
     star: "fill-[#8F6FA0] text-[#8F6FA0]",
     companion: {
-      callout: sageAccent.callout,
-      chip: sageAccent.chip,
-      chipLabel: sageAccent.label,
+      callout: parrotAccent.callout,
+      chip: parrotAccent.chip,
+      chipLabel: parrotAccent.label,
       chipAlt: butterAccent.chip,
       chipAltLabel: butterAccent.label,
     },
@@ -110,32 +111,33 @@ export const cardTones: Record<ToneName, CardTone> = {
       callout: butterAccent.callout,
       chip: butterAccent.chip,
       chipLabel: butterAccent.label,
-      chipAlt: sageAccent.chip,
-      chipAltLabel: sageAccent.label,
+      chipAlt: parrotAccent.chip,
+      chipAltLabel: parrotAccent.label,
     },
   },
-  sage: {
-    card: "bg-tone-sage border-tone-sage-line",
-    eyebrow: "text-emerald-700",
+  parrot: {
+    card: "bg-tone-parrot border-tone-parrot-line",
+    eyebrow: "text-tone-parrot-eyebrow",
     title: "text-neutral-900",
     body: "text-neutral-700",
     label: "text-neutral-800",
-    divider: "border-tone-sage-divider",
-    link: "text-emerald-800",
-    accentBorder: "border-emerald-400",
-    chip: "border-tone-sage-line bg-tone-sage-soft text-emerald-900",
+    divider: "border-tone-parrot-divider",
+    link: "text-tone-parrot-ink",
+    accentBorder: "border-tone-parrot-accent",
+    chip: "border-tone-parrot-line bg-tone-parrot-soft text-tone-parrot-chip",
     button:
-      "border-emerald-300 bg-tone-sage-soft text-emerald-800 hover:bg-white",
-    primaryButton: "bg-emerald-700 text-white hover:bg-emerald-800",
-    price: "text-emerald-800",
-    badge: "border-tone-sage-line bg-tone-sage-soft text-emerald-800",
-    star: "fill-emerald-600 text-emerald-600",
+      "border-tone-parrot-line bg-tone-parrot-soft text-tone-parrot-ink hover:bg-white",
+    primaryButton:
+      "bg-tone-parrot-strong text-white hover:bg-tone-parrot-strong-hover",
+    price: "text-tone-parrot-ink",
+    badge: "border-tone-parrot-line bg-tone-parrot-soft text-tone-parrot-ink",
+    star: "fill-tone-parrot-star text-tone-parrot-star",
     companion: {
       callout: butterAccent.callout,
       chip: butterAccent.chip,
       chipLabel: butterAccent.label,
       chipAlt: whiteAccent.chip,
-      chipAltLabel: "text-emerald-700",
+      chipAltLabel: "text-tone-parrot-eyebrow",
     },
   },
   butter: {
@@ -156,9 +158,9 @@ export const cardTones: Record<ToneName, CardTone> = {
     badge: "border-tone-butter-line bg-tone-butter-soft text-tone-butter-ink",
     star: "fill-tone-butter-star text-tone-butter-star",
     companion: {
-      callout: sageAccent.callout,
-      chip: sageAccent.chip,
-      chipLabel: sageAccent.label,
+      callout: parrotAccent.callout,
+      chip: parrotAccent.chip,
+      chipLabel: parrotAccent.label,
       chipAlt: whiteAccent.chip,
       chipAltLabel: "text-tone-butter-eyebrow",
     },
@@ -179,9 +181,9 @@ export const cardTones: Record<ToneName, CardTone> = {
     badge: "border-[#E6C3CA] bg-tone-rose-soft text-pink-800",
     star: "fill-pink-600 text-pink-600",
     companion: {
-      callout: sageAccent.callout,
-      chip: sageAccent.chip,
-      chipLabel: sageAccent.label,
+      callout: parrotAccent.callout,
+      chip: parrotAccent.chip,
+      chipLabel: parrotAccent.label,
       chipAlt: butterAccent.chip,
       chipAltLabel: butterAccent.label,
     },
@@ -202,9 +204,9 @@ export const cardTones: Record<ToneName, CardTone> = {
     badge: "border-tone-white-line bg-tone-white-soft text-neutral-700",
     star: "fill-pink-600 text-pink-600",
     companion: {
-      callout: sageAccent.callout,
-      chip: sageAccent.chip,
-      chipLabel: sageAccent.label,
+      callout: parrotAccent.callout,
+      chip: parrotAccent.chip,
+      chipLabel: parrotAccent.label,
       chipAlt: butterAccent.chip,
       chipAltLabel: butterAccent.label,
     },
@@ -227,26 +229,27 @@ export function cardTone(index: number, order: readonly ToneName[]): CardTone {
  * sits above card 7 (lilac): same family, different shade. No 2-column grid
  * on the site has that many cards today.
  *
- * Sections with a tinted background drop the tone that matches it (sage on
- * sage is 1.01:1). With one tone gone, a 5-step cycle would put the two
- * purples 2 or 3 apart, so they would stack in 2 or 3-column grids. These
- * rotations run 8 steps instead, with lilac in the first half and lavender in
- * the second, so the purples stay 4 apart.
+ * Sections with a tinted background drop the card tone closest to it (parrot
+ * green on the sage sections is 1.02:1, rose on blush is just as faint).
+ * With one tone gone, a 5-step cycle would put the two purples 2 or 3 apart,
+ * so they would stack in 2 or 3-column grids. These rotations run 8 steps
+ * instead, with lilac in the first half and lavender in the second, so the
+ * purples stay 4 apart.
  */
-const sequence = ["lilac", "sage", "butter", "rose", "lavender", "white"] as const;
+const sequence = ["lilac", "parrot", "butter", "rose", "lavender", "white"] as const;
 const onSageSequence = [
   "lilac", "butter", "rose", "white",
   "lavender", "butter", "rose", "white",
 ] as const;
 const onRoseSequence = [
-  "lilac", "sage", "butter", "white",
-  "lavender", "sage", "butter", "white",
+  "lilac", "parrot", "butter", "white",
+  "lavender", "parrot", "butter", "white",
 ] as const;
 
 export const toneOrders = {
   /** Beige, sand and white sections: the full sequence. */
   onBeige: sequence,
-  /** Sage sections: the sequence without sage. */
+  /** Sage page sections: the sequence without the green card. */
   onSage: onSageSequence,
   /** Blush or pink sections: the sequence without rose. */
   onRose: onRoseSequence,

@@ -1,6 +1,6 @@
 # Style guide
 
-The site uses the design that was reviewed as Demo 6 ("Bloom & Hope"): a warm beige page, black primary actions, dusty rose accents, soft sage support colour, and tinted cards in lilac, sage, butter, rose, lavender and white. It replaced the earlier dark-and-gold style from the anchor & sage reference on 2026-12-02.
+The site uses the design that was reviewed as Demo 6 ("Bloom & Hope"): a warm beige page, black primary actions, dusty rose accents, soft sage support colour, and tinted cards in lilac, parrot green, butter, rose, lavender and white. It replaced the earlier dark-and-gold style from the anchor & sage reference on 2026-12-02.
 
 Where things live:
 
@@ -52,40 +52,40 @@ Sections alternate soft vertical gradients rather than flat colours:
 
 ## Card tones
 
-Every card-like surface takes one tone from `cardTones` in `src/lib/card-tones.ts`. A tone gives the background and border plus matching eyebrow, title, body, divider, link, chip, badge, button, price and star classes, so a green card gets green accents and a green button. The colours are `--color-tone-*` tokens in `globals.css` (used as `bg-tone-sage`, `border-tone-sage-line` and so on).
+Every card-like surface takes one tone from `cardTones` in `src/lib/card-tones.ts`. A tone gives the background and border plus matching eyebrow, title, body, divider, link, chip, badge, button, price and star classes, so a green card gets green accents and a green button. The colours are `--color-tone-*` tokens in `globals.css` (used as `bg-tone-parrot`, `border-tone-parrot-line` and so on).
 
 | Tone | Background | Border | Eyebrow | Button | Buttons and links |
 | --- | --- | --- | --- | --- | --- |
 | lilac | `#EADFF0` | `#D5C3E0` | `#6B4A7A` | `#6B4A7A` | `#5E3F6D` |
 | lavender | `#DCDAF2` | `#C3BEE4` | `#4F4585` | `#574A8C` | `#433A73` |
-| sage | `#D9E7D3` | `#B7CCAC` | `#476345` (`emerald-700`) | `#476345` | `#3A5039` (`emerald-800`) |
+| parrot | `#D9EFC2` | `#B4DA8C` | `#3F6B1A` | `#467620` | `#335A14` |
 | butter | `#F8E7B8` | `#E3C987` | `#6E4F12` | `#80531A` | `#634710` |
 | rose | `#F4DEE2` | `#E2BEC6` | `#8E4658` (`pink-700`) | `#8E4658` | `#733949` (`pink-800`) |
 | white | `#FFFFFF` | `#EADCC6` | `#8E4658` (`pink-700`) | `#171717` (black) | `#733949` (`pink-800`) |
 
-Contrast on each card background (WCAG 2.2 AA): body text `#404040` 7.58:1 or more, eyebrows 5.18:1 or more, green and butter chip labels 4.89:1 or more, white button text 6.62:1 or more, decorative stars 3.23:1 or more.
+Contrast on each card background (WCAG 2.2 AA): body text `#404040` 7.58:1 or more, eyebrows 5.18:1 or more, parrot and butter chip labels 4.61:1 or more, white button text 5.42:1 or more, decorative stars 3.23:1 or more.
 
-Order (client request, December 2026): **lilac → sage → butter → rose → lavender → white**, then repeat (purple → green → yellow → pink → purple → white). The two purples are different shades, lilac then a cooler lavender, so every card in a cycle has its own colour.
+Order (client request, December 2026): **lilac → parrot → butter → rose → lavender → white**, then repeat (purple → green → yellow → pink → purple → white). The two purples are different shades, lilac then a cooler lavender, so every card in a cycle has its own colour.
 
 - `toneOrders.onBeige` and `toneOrders.services` use the full sequence. The sessions page uses it too, because its cards sit on the beige part of the gradient.
-- Sections with a tinted background drop the tone that matches it, otherwise that card disappears into the section (sage on sage is 1.01:1). With one tone gone, these rotations run 8 steps so the two purples stay 4 apart:
+- Sections with a tinted background drop the card tone closest to it, otherwise that card disappears into the section (parrot green on a sage section is 1.02:1). With one tone gone, these rotations run 8 steps so the two purples stay 4 apart:
   - `toneOrders.onSage`: lilac → butter → rose → white → lavender → butter → rose → white.
-  - `toneOrders.onRose` and `toneOrders.reviews`: lilac → sage → butter → white → lavender → sage → butter → white.
+  - `toneOrders.onRose` and `toneOrders.reviews`: lilac → parrot → butter → white → lavender → parrot → butter → white.
 - In 1-column and 3-column grids no card shares a colour family with the card beside, above or below it. The one exception: in a 2-column grid of seven or more cards on beige, card 5 (lavender) sits above card 7 (lilac). That's the same family in a different shade, and no 2-column grid on the site has that many cards today.
 - Use `cardTone(index, order)`, `serviceCardTheme(index)` or `reviewCardTheme(index)` rather than hard-coding card colours. New cards pick up the order automatically.
 
-Companion accents (`tone.companion`) thread sage green and butter beige through every card, whatever its background. The services page uses them for the hook callout and the topic chips:
+Companion accents (`tone.companion`) thread parrot green and butter beige through every card, whatever its background. The services page uses them for the hook callout and the topic chips:
 
 | Card | Hook callout and first chip group | Second chip group |
 | --- | --- | --- |
-| lilac | sage | butter |
-| sage | butter | white |
-| butter | sage | white |
-| rose | sage | butter |
-| lavender | butter | sage |
-| white | sage | butter |
+| lilac | parrot | butter |
+| parrot | butter | white |
+| butter | parrot | white |
+| rose | parrot | butter |
+| lavender | butter | parrot |
+| white | parrot | butter |
 
-Chip-group labels take the matching colour: `emerald-700` for sage, `#6E4F12` for butter. Both pass AA on every card (4.89:1 or more).
+Chip-group labels take the matching colour: `#3F6B1A` for parrot, `#6E4F12` for butter. Both pass AA on every card (4.61:1 or more).
 
 ## Type
 

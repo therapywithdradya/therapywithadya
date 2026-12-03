@@ -4,7 +4,8 @@
   Colour and type live here so client branding can be swapped in one place.
   themeColor in src/app/layout.tsx must stay equal to --background.
   Palette: beige page, black primary actions, dusty rose accents, sage green
-  support colour. Card tone colours (lilac, sage, butter, rose, white) are the
+  support colour. Card tone colours (lilac, lavender, parrot green, butter,
+  rose, white) are the
   --color-tone-* tokens below; their rotation lives in src/lib/card-tones.ts.
 
   WCAG 2.2 AA contrast (4.5:1 body text, 3:1 UI):
@@ -78,15 +79,14 @@
   /*
     Card tones. Each tone has: base (card fill), line (border), soft (chip and
     secondary-button fill), and for the new tones an ink (eyebrow, link and price
-    text) and strong (solid button fill). Rose takes its inks from pink-*, and
-    sage from emerald-*. Contrast on each base, checked with WCAG 2.2 AA:
-    - body #404040: lilac 8.05, lavender 7.58, sage 8.06, butter 8.45,
+    text) and strong (solid button fill). Rose takes its inks from pink-*. Contrast on each base, checked with WCAG 2.2 AA:
+    - body #404040: lilac 8.05, lavender 7.58, parrot 8.43, butter 8.45,
       rose 8.09, white 10.37
-    - eyebrow: lilac #6B4A7A 5.65, lavender #4F4585 6.09, sage #476345 5.20,
+    - eyebrow: lilac #6B4A7A 5.65, lavender #4F4585 6.09, parrot #3F6B1A 5.13,
       butter #6E4F12 6.13,
       rose #8E4658 5.18, white #8E4658 6.63
-    - companion labels on any card: green 4.89+, butter 5.50+
-    - white on button: lilac 7.28, lavender 7.60, sage 6.69, butter 6.62,
+    - companion labels on any card: parrot green 4.61+, butter 5.50+
+    - white on button: lilac 7.28, lavender 7.60, parrot 5.42, butter 6.62,
       rose 6.63, white 17.93
     The rotation lives in src/lib/card-tones.ts.
   */
@@ -110,10 +110,18 @@
   --color-tone-lavender-strong: #574a8c;
   --color-tone-lavender-strong-hover: #463b73;
 
-  --color-tone-sage: #d9e7d3;
-  --color-tone-sage-line: #b7ccac;
-  --color-tone-sage-soft: #f4f8f2;
-  --color-tone-sage-divider: #c6d8be;
+  /* Parrot: a light, fresh yellow-green (the client asked for parrot green). */
+  --color-tone-parrot: #d9efc2;
+  --color-tone-parrot-line: #b4da8c;
+  --color-tone-parrot-soft: #f1f9e8;
+  --color-tone-parrot-divider: #c4e3a2;
+  --color-tone-parrot-accent: #7db847;
+  --color-tone-parrot-ink: #335a14;
+  --color-tone-parrot-eyebrow: #3f6b1a;
+  --color-tone-parrot-chip: #274710;
+  --color-tone-parrot-star: #4f8222;
+  --color-tone-parrot-strong: #467620;
+  --color-tone-parrot-strong-hover: #3a6418;
 
   --color-tone-butter: #f8e7b8;
   --color-tone-butter-line: #e3c987;
