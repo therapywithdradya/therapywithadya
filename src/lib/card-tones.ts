@@ -45,7 +45,7 @@ export type CardTone = {
   };
 };
 
-/** Companion swatches. Labels pass AA on every card tone (5.62:1 or more). */
+/** Companion swatches. Labels pass AA on every card tone (4.89:1 or more). */
 const sageAccent = {
   callout: "border-tone-sage-line border-l-emerald-500 bg-tone-sage",
   chip: "border-tone-sage-line bg-tone-sage text-emerald-900",

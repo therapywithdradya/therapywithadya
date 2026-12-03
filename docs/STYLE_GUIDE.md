@@ -56,14 +56,14 @@ Every card-like surface takes one tone from `cardTones` in `src/lib/card-tones.t
 
 | Tone | Background | Border | Eyebrow | Button | Buttons and links |
 | --- | --- | --- | --- | --- | --- |
-| lilac | `#F2ECF5` | `#DED1E6` | `#6B4A7A` | `#6B4A7A` | `#5E3F6D` |
-| lavender | `#E7E6F7` | `#CFCBEA` | `#4F4585` | `#574A8C` | `#433A73` |
-| sage | `#E5EEE1` | `#C5D6BC` | `#476345` (`emerald-700`) | `#476345` | `#3A5039` (`emerald-800`) |
-| butter | `#FBF1D4` | `#EBD7A0` | `#6E4F12` | `#80531A` | `#634710` |
-| rose | `#F9ECEE` | `#EBCFD5` | `#8E4658` (`pink-700`) | `#8E4658` | `#733949` (`pink-800`) |
+| lilac | `#EADFF0` | `#D5C3E0` | `#6B4A7A` | `#6B4A7A` | `#5E3F6D` |
+| lavender | `#DCDAF2` | `#C3BEE4` | `#4F4585` | `#574A8C` | `#433A73` |
+| sage | `#D9E7D3` | `#B7CCAC` | `#476345` (`emerald-700`) | `#476345` | `#3A5039` (`emerald-800`) |
+| butter | `#F8E7B8` | `#E3C987` | `#6E4F12` | `#80531A` | `#634710` |
+| rose | `#F4DEE2` | `#E2BEC6` | `#8E4658` (`pink-700`) | `#8E4658` | `#733949` (`pink-800`) |
 | white | `#FFFFFF` | `#EADCC6` | `#8E4658` (`pink-700`) | `#171717` (black) | `#733949` (`pink-800`) |
 
-Contrast on each card background (WCAG 2.2 AA): body text `#404040` 8.71:1 or more, eyebrows 5.62:1 or more, white button text 6.62:1 or more, decorative stars 3.66:1 or more.
+Contrast on each card background (WCAG 2.2 AA): body text `#404040` 7.58:1 or more, eyebrows 5.18:1 or more, green and butter chip labels 4.89:1 or more, white button text 6.62:1 or more, decorative stars 3.23:1 or more.
 
 Order (client request, December 2026): **lilac → sage → butter → rose → lavender → white**, then repeat (purple → green → yellow → pink → purple → white). The two purples are different shades, lilac then a cooler lavender, so every card in a cycle has its own colour.
 
@@ -85,7 +85,7 @@ Companion accents (`tone.companion`) thread sage green and butter beige through 
 | lavender | butter | sage |
 | white | sage | butter |
 
-Chip-group labels take the matching colour: `emerald-700` for sage, `#6E4F12` for butter. Both pass AA on every card (5.62:1 or more).
+Chip-group labels take the matching colour: `emerald-700` for sage, `#6E4F12` for butter. Both pass AA on every card (4.89:1 or more).
 
 ## Type
 
