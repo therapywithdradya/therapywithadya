@@ -1,10 +1,10 @@
 # Style guide
 
-The site uses the design that was reviewed as Demo 6 ("Bloom & Hope"): a warm beige page, black primary actions, dusty rose accents, soft sage support colour, and tinted cards in rose, lilac, cream and mauve. It replaced the earlier dark-and-gold style from the anchor & sage reference on 2026-12-02.
+The site uses the design that was reviewed as Demo 6 ("Bloom & Hope"): a warm beige page, black primary actions, dusty rose accents, soft sage support colour, and tinted cards in lilac, sage, butter, rose and white. It replaced the earlier dark-and-gold style from the anchor & sage reference on 2026-12-02.
 
 Where things live:
 
-- Theme tokens and the re-pointed `pink-*` and `emerald-*` scales: `src/app/globals.css`.
+- Theme tokens, card tone tokens (`--color-tone-*`) and the re-pointed `pink-*` and `emerald-*` scales: `src/app/globals.css`.
 - Card tones and their rotation: `src/lib/card-tones.ts`.
 - Header, footer and booking band: `src/components/site-header.tsx`, `src/components/site-footer.tsx`, `src/components/home/booking-cta.tsx`.
 
@@ -52,18 +52,25 @@ Sections alternate soft vertical gradients rather than flat colours:
 
 ## Card tones
 
-Every card-like surface takes one tone from `cardTones` in `src/lib/card-tones.ts`. A tone gives the background and border plus matching eyebrow, title, body, divider, link, chip, badge, button, price and star classes.
+Every card-like surface takes one tone from `cardTones` in `src/lib/card-tones.ts`. A tone gives the background and border plus matching eyebrow, title, body, divider, link, chip, badge, button, price and star classes, so a green card gets green accents and a green button. The colours are `--color-tone-*` tokens in `globals.css` (used as `bg-tone-sage`, `border-tone-sage-line` and so on).
 
-| Tone | Background | Border | Accent |
-| --- | --- | --- | --- |
-| rose | `#F9ECEE` | `#EBCFD5` | `pink-700` |
-| lilac | `#F2ECF5` | `#DED1E6` | `#6B4A7A` |
-| cream | `#FFFDF9` | `#EADCC6` | `pink-700`, black primary button |
-| mauve | `#F2DDE3` | `#E3C1CB` | `pink-800` |
+| Tone | Background | Border | Eyebrow | Button | Buttons and links |
+| --- | --- | --- | --- | --- | --- |
+| lilac | `#F2ECF5` | `#DED1E6` | `#6B4A7A` | `#6B4A7A` | `#5E3F6D` |
+| sage | `#E5EEE1` | `#C5D6BC` | `#476345` (`emerald-700`) | `#476345` | `#3A5039` (`emerald-800`) |
+| butter | `#FBF1D4` | `#EBD7A0` | `#6E4F12` | `#80531A` | `#634710` |
+| rose | `#F9ECEE` | `#EBCFD5` | `#8E4658` (`pink-700`) | `#8E4658` | `#733949` (`pink-800`) |
+| white | `#FFFFFF` | `#EADCC6` | `#8E4658` (`pink-700`) | `#171717` (black) | `#733949` (`pink-800`) |
 
-- Grids rotate through four tones (rose, lilac, cream, mauve), so neighbouring cards never match in 1, 2 or 3-column layouts.
-- Grids on blush sections start on lilac (`toneOrders.onRose`, `toneOrders.reviews`) so the first card stands out.
-- Use `cardTone(index, order)`, `serviceCardTheme(index)` or `reviewCardTheme(index)` rather than hard-coding card colours.
+Contrast on each card background (WCAG 2.2 AA): body text `#404040` 8.71:1 or more, eyebrows 5.62:1 or more, white button text 6.62:1 or more, decorative stars 3.66:1 or more.
+
+Order (client request, December 2026): **lilac → sage → butter → rose → white**, then repeat.
+
+- `toneOrders.onBeige` and `toneOrders.services` use all five tones.
+- Sections with a tinted background skip the matching tone, otherwise that card disappears into the section (sage on sage is 1.01:1). `toneOrders.onSage` is lilac → butter → rose → white. `toneOrders.onRose` and `toneOrders.reviews` are lilac → sage → butter → white.
+- Every rotation has at least four distinct tones, so no card matches its neighbour beside, above or below it in 1, 2, 3 or 4-column grids.
+- The client's draft order repeated purple (purple → green → yellow → pink → purple → white). That puts the same purple directly above itself in a 2-column grid, so the second purple was dropped.
+- Use `cardTone(index, order)`, `serviceCardTheme(index)` or `reviewCardTheme(index)` rather than hard-coding card colours. New cards pick up the order automatically.
 
 ## Type
 
@@ -91,8 +98,8 @@ Every card-like surface takes one tone from `cardTones` in `src/lib/card-tones.t
 ## Header
 
 - Sticky, 64px tall (72px from `sm`), translucent beige (`bg-[#FAF6EE]/92`) with backdrop blur, a sand bottom border and the nav shadow.
-- Desktop: site name at the left, then text links. The current link sits in a blush pill (`bg-[#F3E1E4] text-pink-700`), and hover shows a lighter blush. A black "Book a session" button sits at the right.
-- Mobile: the black book button plus a menu button. The menu opens as a beige drawer below the header and closes on navigation.
+- Desktop (from `lg`, 1024px): site name at the left, then text links. The current link sits in a blush pill (`bg-[#F3E1E4] text-pink-700`), and hover shows a lighter blush. A black "Book a session" button sits at the right.
+- Phones and tablets (below `lg`): the black book button plus a menu button, both at least 40px tall. The menu opens as a beige drawer below the header and closes on navigation.
 - Anything sticky below the header (such as the admin tab bar) offsets by `top-16 sm:top-[4.5rem]`.
 
 ## Footer

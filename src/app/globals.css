@@ -4,8 +4,8 @@
   Colour and type live here so client branding can be swapped in one place.
   themeColor in src/app/layout.tsx must stay equal to --background.
   Palette: beige page, black primary actions, dusty rose accents, sage green
-  support colour. Card tones (rose, lilac, cream, mauve) live in
-  src/lib/card-tones.ts.
+  support colour. Card tone colours (lilac, sage, butter, rose, white) are the
+  --color-tone-* tokens below; their rotation lives in src/lib/card-tones.ts.
 
   WCAG 2.2 AA contrast (4.5:1 body text, 3:1 UI):
   - ink #171717 on background #FAF6EE = 16.63:1
@@ -74,6 +74,51 @@
   --color-emerald-700: #476345;
   --color-emerald-800: #3a5039;
   --color-emerald-900: #2f412f;
+
+  /*
+    Card tones. Each tone has: base (card fill), line (border), soft (chip and
+    secondary-button fill), and for the new tones an ink (eyebrow, link and price
+    text) and strong (solid button fill). Rose takes its inks from pink-*, and
+    sage from emerald-*. Contrast on each base, checked with WCAG 2.2 AA:
+    - body #404040: lilac 8.93, sage 8.71, butter 9.20, rose 9.02, white 10.37
+    - eyebrow: lilac #6B4A7A 6.27, sage #476345 5.62, butter #6E4F12 6.68,
+      rose #8E4658 5.77, white #8E4658 6.63
+    - white on button: lilac 7.28, sage 6.69, butter 6.62, rose 6.63, white 17.93
+    The rotation lives in src/lib/card-tones.ts.
+  */
+  --color-tone-lilac: #f2ecf5;
+  --color-tone-lilac-line: #ded1e6;
+  --color-tone-lilac-soft: #faf7fc;
+  --color-tone-lilac-divider: #e2d7e9;
+  --color-tone-lilac-ink: #5e3f6d;
+  --color-tone-lilac-strong: #6b4a7a;
+  --color-tone-lilac-strong-hover: #573b64;
+
+  --color-tone-sage: #e5eee1;
+  --color-tone-sage-line: #c5d6bc;
+  --color-tone-sage-soft: #f4f8f2;
+  --color-tone-sage-divider: #d3e1cc;
+
+  --color-tone-butter: #fbf1d4;
+  --color-tone-butter-line: #ebd7a0;
+  --color-tone-butter-soft: #fef9ea;
+  --color-tone-butter-divider: #f0e0b5;
+  --color-tone-butter-ink: #634710;
+  --color-tone-butter-eyebrow: #6e4f12;
+  --color-tone-butter-chip: #4f3a0e;
+  --color-tone-butter-star: #9a6c12;
+  --color-tone-butter-strong: #80531a;
+  --color-tone-butter-strong-hover: #6b4416;
+
+  --color-tone-rose: #f9ecee;
+  --color-tone-rose-line: #ebcfd5;
+  --color-tone-rose-soft: #fdf7f8;
+  --color-tone-rose-divider: #ecd3d8;
+
+  --color-tone-white: #ffffff;
+  --color-tone-white-line: #eadcc6;
+  --color-tone-white-soft: #faf6ee;
+  --color-tone-white-divider: #efe4d0;
 }
 
 @theme inline {

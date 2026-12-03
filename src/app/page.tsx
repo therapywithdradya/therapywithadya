@@ -220,7 +220,7 @@ export default async function HomePage() {
         </Container>
       </section>
 
-      {/* 3. SERVICES OVERVIEW — Beige (cards: rose, sage, sand, ink) */}
+      {/* 3. SERVICES OVERVIEW — Beige (cards rotate lilac, sage, butter, rose, white) */}
       <section
         aria-labelledby="home-services-title"
         className="bg-gradient-to-b from-[#FDFAF4] to-[#F7F0E3] py-section"
@@ -248,9 +248,12 @@ export default async function HomePage() {
                       <h3 className={`mt-2 line-clamp-2 font-heading text-[clamp(1.15rem,2vw,1.4rem)] leading-snug [overflow-wrap:anywhere] ${theme.title}`}>
                         {service.title}
                       </h3>
-                      <p className={`mt-3 line-clamp-4 flex-1 [overflow-wrap:anywhere] ${theme.body}`}>
-                        {service.shortDescription}
-                      </p>
+                      {/* flex-1 sits on the wrapper: on the clamped <p> it stretched the box and showed lines past the ellipsis. */}
+                      <div className="flex-1">
+                        <p className={`mt-3 line-clamp-4 [overflow-wrap:anywhere] ${theme.body}`}>
+                          {service.shortDescription}
+                        </p>
+                      </div>
                       <div className={`mt-5 border-t pt-3 ${theme.divider}`}>
                         <Link
                           href={`/services#${service.slug}`}

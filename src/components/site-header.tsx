@@ -44,7 +44,7 @@ export function SiteHeader({
           </Link>
 
           {/* Desktop Navigation */}
-          <nav aria-label="Primary" className="hidden md:flex items-center gap-1 lg:gap-2">
+          <nav aria-label="Primary" className="hidden lg:flex items-center gap-1 xl:gap-2">
             {navItems.map((item) => {
               const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
               return (
@@ -71,10 +71,10 @@ export function SiteHeader({
           </nav>
 
           {/* Mobile Controls */}
-          <div className="flex items-center gap-2 md:hidden">
+          <div className="flex items-center gap-2 lg:hidden">
             <Link
               href={bookHref}
-              className="inline-flex items-center justify-center rounded-xl bg-neutral-900 px-3.5 py-2 text-xs font-semibold text-white shadow-sm hover:bg-black transition"
+              className="inline-flex min-h-10 items-center justify-center rounded-xl bg-neutral-900 px-3.5 py-2 text-xs font-semibold sm:text-sm text-white shadow-sm hover:bg-black transition"
             >
               {bookLabel}
             </Link>
@@ -94,7 +94,7 @@ export function SiteHeader({
         {open ? (
           <nav
             aria-label="Mobile Primary"
-            className="border-t border-[#E3D5BC] bg-[#FAF6EE] px-4 py-4 md:hidden"
+            className="border-t border-[#E3D5BC] bg-[#FAF6EE] px-4 py-4 sm:px-6 lg:hidden"
           >
             <ul className="space-y-1">
               <li>
