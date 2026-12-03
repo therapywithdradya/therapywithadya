@@ -76,7 +76,7 @@ export default async function ServicesPage() {
                       {service.title}
                     </h2>
                     {service.hook ? (
-                      <p className={`mt-3 border-l-2 pl-3.5 text-sm font-medium italic [overflow-wrap:anywhere] ${theme.accentBorder} ${theme.title}`}>
+                      <p className={`mt-4 rounded-lg border border-l-4 px-4 py-3 text-sm font-medium italic [overflow-wrap:anywhere] ${theme.companion.callout} ${theme.title}`}>
                         {service.hook}
                       </p>
                     ) : null}
@@ -94,14 +94,14 @@ export default async function ServicesPage() {
                           </h3>
                         ) : null}
                         <div>
-                          <h4 className={`text-xs font-semibold tracking-wider uppercase ${theme.eyebrow}`}>
+                          <h4 className={`text-xs font-semibold tracking-wider uppercase ${theme.companion.chipLabel}`}>
                             {service.highlightsTitle ?? "Focus areas"}
                           </h4>
                           <ul className="mt-2.5 flex list-none flex-wrap gap-2 p-0">
                             {service.highlights.map((item) => (
                               <li
                                 key={item}
-                                className={`rounded-full border px-3 py-1 text-xs font-medium ${theme.chip}`}
+                                className={`rounded-full border px-3 py-1 text-xs font-medium ${theme.companion.chip}`}
                               >
                                 {item}
                               </li>
@@ -111,14 +111,14 @@ export default async function ServicesPage() {
 
                         {service.secondaryHighlights && service.secondaryHighlights.length > 0 ? (
                           <div>
-                            <h4 className={`text-xs font-semibold tracking-wider uppercase ${theme.eyebrow}`}>
+                            <h4 className={`text-xs font-semibold tracking-wider uppercase ${theme.companion.chipAltLabel}`}>
                               {service.secondaryHighlightsTitle}
                             </h4>
                             <ul className="mt-2.5 flex list-none flex-wrap gap-2 p-0">
                               {service.secondaryHighlights.map((item) => (
                                 <li
                                   key={item}
-                                  className={`rounded-full border px-3 py-1 text-xs font-medium ${theme.chip}`}
+                                  className={`rounded-full border px-3 py-1 text-xs font-medium ${theme.companion.chipAlt}`}
                                 >
                                   {item}
                                 </li>

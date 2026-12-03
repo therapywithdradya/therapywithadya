@@ -80,10 +80,13 @@
     secondary-button fill), and for the new tones an ink (eyebrow, link and price
     text) and strong (solid button fill). Rose takes its inks from pink-*, and
     sage from emerald-*. Contrast on each base, checked with WCAG 2.2 AA:
-    - body #404040: lilac 8.93, sage 8.71, butter 9.20, rose 9.02, white 10.37
-    - eyebrow: lilac #6B4A7A 6.27, sage #476345 5.62, butter #6E4F12 6.68,
+    - body #404040: lilac 8.93, lavender 8.42, sage 8.71, butter 9.20,
+      rose 9.02, white 10.37
+    - eyebrow: lilac #6B4A7A 6.27, lavender #4F4585 6.76, sage #476345 5.62,
+      butter #6E4F12 6.68,
       rose #8E4658 5.77, white #8E4658 6.63
-    - white on button: lilac 7.28, sage 6.69, butter 6.62, rose 6.63, white 17.93
+    - white on button: lilac 7.28, lavender 7.60, sage 6.69, butter 6.62,
+      rose 6.63, white 17.93
     The rotation lives in src/lib/card-tones.ts.
   */
   --color-tone-lilac: #f2ecf5;
@@ -93,6 +96,18 @@
   --color-tone-lilac-ink: #5e3f6d;
   --color-tone-lilac-strong: #6b4a7a;
   --color-tone-lilac-strong-hover: #573b64;
+
+  /* Lavender: a cooler, bluer purple than lilac, for the second purple card. */
+  --color-tone-lavender: #e7e6f7;
+  --color-tone-lavender-line: #cfcbea;
+  --color-tone-lavender-soft: #f6f5fc;
+  --color-tone-lavender-divider: #d9d6ef;
+  --color-tone-lavender-ink: #433a73;
+  --color-tone-lavender-eyebrow: #4f4585;
+  --color-tone-lavender-chip: #352d5e;
+  --color-tone-lavender-star: #7a6fb3;
+  --color-tone-lavender-strong: #574a8c;
+  --color-tone-lavender-strong-hover: #463b73;
 
   --color-tone-sage: #e5eee1;
   --color-tone-sage-line: #c5d6bc;

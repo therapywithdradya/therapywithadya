@@ -46,7 +46,7 @@ export default async function SessionsPage() {
 
           <ul className="mt-10 grid list-none gap-6 p-0 md:grid-cols-2 lg:grid-cols-3">
             {sessions.map((session, idx) => {
-              const tone = cardTone(idx, toneOrders.onSage);
+              const tone = cardTone(idx, toneOrders.onBeige);
               return (
                 <li key={session.slug} className="min-w-0">
                   <Card className={`flex h-full flex-col p-6 ${tone.card}`}>

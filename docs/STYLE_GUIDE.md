@@ -1,6 +1,6 @@
 # Style guide
 
-The site uses the design that was reviewed as Demo 6 ("Bloom & Hope"): a warm beige page, black primary actions, dusty rose accents, soft sage support colour, and tinted cards in lilac, sage, butter, rose and white. It replaced the earlier dark-and-gold style from the anchor & sage reference on 2026-12-02.
+The site uses the design that was reviewed as Demo 6 ("Bloom & Hope"): a warm beige page, black primary actions, dusty rose accents, soft sage support colour, and tinted cards in lilac, sage, butter, rose, lavender and white. It replaced the earlier dark-and-gold style from the anchor & sage reference on 2026-12-02.
 
 Where things live:
 
@@ -57,6 +57,7 @@ Every card-like surface takes one tone from `cardTones` in `src/lib/card-tones.t
 | Tone | Background | Border | Eyebrow | Button | Buttons and links |
 | --- | --- | --- | --- | --- | --- |
 | lilac | `#F2ECF5` | `#DED1E6` | `#6B4A7A` | `#6B4A7A` | `#5E3F6D` |
+| lavender | `#E7E6F7` | `#CFCBEA` | `#4F4585` | `#574A8C` | `#433A73` |
 | sage | `#E5EEE1` | `#C5D6BC` | `#476345` (`emerald-700`) | `#476345` | `#3A5039` (`emerald-800`) |
 | butter | `#FBF1D4` | `#EBD7A0` | `#6E4F12` | `#80531A` | `#634710` |
 | rose | `#F9ECEE` | `#EBCFD5` | `#8E4658` (`pink-700`) | `#8E4658` | `#733949` (`pink-800`) |
@@ -64,13 +65,27 @@ Every card-like surface takes one tone from `cardTones` in `src/lib/card-tones.t
 
 Contrast on each card background (WCAG 2.2 AA): body text `#404040` 8.71:1 or more, eyebrows 5.62:1 or more, white button text 6.62:1 or more, decorative stars 3.66:1 or more.
 
-Order (client request, December 2026): **lilac → sage → butter → rose → white**, then repeat.
+Order (client request, December 2026): **lilac → sage → butter → rose → lavender → white**, then repeat (purple → green → yellow → pink → purple → white). The two purples are different shades, lilac then a cooler lavender, so every card in a cycle has its own colour.
 
-- `toneOrders.onBeige` and `toneOrders.services` use all five tones.
-- Sections with a tinted background skip the matching tone, otherwise that card disappears into the section (sage on sage is 1.01:1). `toneOrders.onSage` is lilac → butter → rose → white. `toneOrders.onRose` and `toneOrders.reviews` are lilac → sage → butter → white.
-- Every rotation has at least four distinct tones, so no card matches its neighbour beside, above or below it in 1, 2, 3 or 4-column grids.
-- The client's draft order repeated purple (purple → green → yellow → pink → purple → white). That puts the same purple directly above itself in a 2-column grid, so the second purple was dropped.
+- `toneOrders.onBeige` and `toneOrders.services` use the full sequence. The sessions page uses it too, because its cards sit on the beige part of the gradient.
+- Sections with a tinted background drop the tone that matches it, otherwise that card disappears into the section (sage on sage is 1.01:1). With one tone gone, these rotations run 8 steps so the two purples stay 4 apart:
+  - `toneOrders.onSage`: lilac → butter → rose → white → lavender → butter → rose → white.
+  - `toneOrders.onRose` and `toneOrders.reviews`: lilac → sage → butter → white → lavender → sage → butter → white.
+- In 1-column and 3-column grids no card shares a colour family with the card beside, above or below it. The one exception: in a 2-column grid of seven or more cards on beige, card 5 (lavender) sits above card 7 (lilac). That's the same family in a different shade, and no 2-column grid on the site has that many cards today.
 - Use `cardTone(index, order)`, `serviceCardTheme(index)` or `reviewCardTheme(index)` rather than hard-coding card colours. New cards pick up the order automatically.
+
+Companion accents (`tone.companion`) thread sage green and butter beige through every card, whatever its background. The services page uses them for the hook callout and the topic chips:
+
+| Card | Hook callout and first chip group | Second chip group |
+| --- | --- | --- |
+| lilac | sage | butter |
+| sage | butter | white |
+| butter | sage | white |
+| rose | sage | butter |
+| lavender | butter | sage |
+| white | sage | butter |
+
+Chip-group labels take the matching colour: `emerald-700` for sage, `#6E4F12` for butter. Both pass AA on every card (5.62:1 or more).
 
 ## Type
 
