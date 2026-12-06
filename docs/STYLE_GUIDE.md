@@ -56,14 +56,14 @@ Every card-like surface takes one tone from `cardTones` in `src/lib/card-tones.t
 
 | Tone | Background | Border | Eyebrow | Button | Buttons and links |
 | --- | --- | --- | --- | --- | --- |
-| lilac | `#EADFF0` | `#D5C3E0` | `#6B4A7A` | `#6B4A7A` | `#5E3F6D` |
-| lavender | `#DCDAF2` | `#C3BEE4` | `#4F4585` | `#574A8C` | `#433A73` |
-| parrot | `#D9EFC2` | `#B4DA8C` | `#3F6B1A` | `#467620` | `#335A14` |
-| butter | `#F8E7B8` | `#E3C987` | `#6E4F12` | `#80531A` | `#634710` |
-| rose | `#F4DEE2` | `#E2BEC6` | `#8E4658` (`pink-700`) | `#8E4658` | `#733949` (`pink-800`) |
+| lilac | `#e3d5ec` | `#ccb6db` | `#6B4A7A` | `#6B4A7A` | `#5E3F6D` |
+| lavender | `#d4d0f0` | `#b8b3e2` | `#4F4585` | `#574A8C` | `#433A73` |
+| parrot | `#cdeab1` | `#a7d27a` | `#3F6B1A` | `#467620` | `#335A14` |
+| butter | `#f6e0a3` | `#dec172` | `#6E4F12` | `#80531A` | `#634710` |
+| rose | `#f0d2d8` | `#ddb0ba` | `#8E4658` (`pink-700`) | `#8E4658` | `#733949` (`pink-800`) |
 | white | `#FFFFFF` | `#EADCC6` | `#8E4658` (`pink-700`) | `#171717` (black) | `#733949` (`pink-800`) |
 
-Contrast on each card background (WCAG 2.2 AA): body text `#404040` 7.58:1 or more, eyebrows 5.18:1 or more, parrot and butter chip labels 4.61:1 or more, white button text 5.42:1 or more, decorative stars 3.23:1 or more.
+Contrast on each card background (WCAG 2.2 AA): body text `#404040` 6.95:1 or more, eyebrows 4.81:1 or more, parrot and butter chip labels 5.05:1 or more, white button text 5.42:1 or more, decorative stars 3.45:1 or more.
 
 Order (client request, December 2026): **lilac → parrot → butter → rose → lavender → white**, then repeat (purple → green → yellow → pink → purple → white). The two purples are different shades, lilac then a cooler lavender, so every card in a cycle has its own colour.
 
@@ -85,7 +85,7 @@ Companion accents (`tone.companion`) thread parrot green and butter beige throug
 | lavender | butter | parrot |
 | white | parrot | butter |
 
-Chip-group labels take the matching colour: `#3F6B1A` for parrot, `#6E4F12` for butter. Both pass AA on every card (4.61:1 or more).
+Chip-group labels take the matching colour: `#335A14` for parrot, `#6E4F12` for butter. Both pass AA on every card (5.05:1 or more).
 
 ## Type
 

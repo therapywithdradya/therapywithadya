@@ -1,5 +1,6 @@
 import { site } from "@/content/site";
 import type { EditableCrisisResource } from "@/lib/site-content-types";
+import { cardTones, type ToneName } from "@/lib/card-tones";
 
 export function SafetyNotice({
   headingLevel = "h2",
@@ -7,13 +8,17 @@ export function SafetyNotice({
   heading,
   text,
   resources,
+  tone = "butter",
 }: {
   headingLevel?: "h2" | "h3";
   id?: string;
   heading?: string;
   text?: string;
   resources?: EditableCrisisResource[];
+  /** Card tone; butter by default so the notice stands out on beige, blush and sage. */
+  tone?: ToneName;
 }) {
+  const t = cardTones[tone];
   const HeadingTag = headingLevel;
   const resolvedHeading = heading || site.safetyNotice.heading;
   const resolvedText = text || site.safetyNotice.text;
@@ -23,15 +28,15 @@ export function SafetyNotice({
   return (
     <aside
       aria-labelledby={id}
-      className="rounded-card border border-border bg-surface p-6 shadow-soft"
+      className={`rounded-card border p-6 shadow-soft ${t.card}`}
     >
       <HeadingTag
         id={id}
-        className="font-heading text-heading text-ink [overflow-wrap:anywhere]"
+        className={`font-heading text-heading [overflow-wrap:anywhere] ${t.title}`}
       >
         {resolvedHeading}
       </HeadingTag>
-      <p className="mt-3 text-muted [overflow-wrap:anywhere]">{resolvedText}</p>
+      <p className={`mt-3 [overflow-wrap:anywhere] ${t.body}`}>{resolvedText}</p>
       <ul className="mt-4 list-none space-y-2 p-0" role="list">
         {resolvedResources.map((resource) => (
           <li key={`${resource.tel}-${resource.label}`} className="min-w-0">

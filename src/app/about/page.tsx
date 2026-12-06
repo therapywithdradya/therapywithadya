@@ -7,7 +7,12 @@ import { SiteImage } from "@/components/ui/SiteImage";
 import { filled, site } from "@/content/site";
 import { getSiteContent } from "@/lib/site-content.server";
 import { BookingCta } from "@/components/home/booking-cta";
-import { cardTone, toneOrders } from "@/lib/card-tones";
+import { cardTone, cardTones, toneOrders } from "@/lib/card-tones";
+
+/** Single feature cards: each a different tone from its section and its neighbours. */
+const biographyTone = cardTones.lavender;
+const certificationsTone = cardTones.butter;
+const approachTone = cardTones.parrot;
 import { marketingMetadata } from "@/lib/page-metadata";
 
 export const revalidate = 60;
@@ -114,8 +119,8 @@ export default async function AboutPage() {
               title={about.biographyTitle}
               className="mx-auto text-center"
             />
-            <Card className="mx-auto mt-8 max-w-4xl border-[#E3D5BC]/80 bg-[#FDFAF4] p-6 sm:p-10">
-              <div className="space-y-4 leading-relaxed text-neutral-600">
+            <Card className={`mx-auto mt-8 max-w-4xl p-6 sm:p-10 ${biographyTone.card}`}>
+              <div className={`space-y-4 leading-relaxed ${biographyTone.body}`}>
                 {paragraphs.map((paragraph, index) => {
                   if (index === 0) {
                     return (
@@ -131,7 +136,7 @@ export default async function AboutPage() {
                     return (
                       <p
                         key={index}
-                        className="border-l-2 border-pink-400 pl-4 pt-1 italic text-neutral-800 [overflow-wrap:anywhere]"
+                        className={`border-l-2 pl-4 pt-1 italic text-neutral-800 [overflow-wrap:anywhere] ${biographyTone.accentBorder}`}
                       >
                         {paragraph}
                       </p>
@@ -227,23 +232,23 @@ export default async function AboutPage() {
               eyebrow={about.certificationsEyebrow}
               title={about.certificationsTitle}
             />
-            <Card className="mt-8 border-pink-200/80 bg-white/90 p-6 sm:p-8">
+            <Card className={`mt-8 p-6 sm:p-8 ${certificationsTone.card}`}>
               <p className="text-lead font-medium text-neutral-900 [overflow-wrap:anywhere]">
                 {about.certificationsSummary}
               </p>
-              <p className="mt-3 max-w-[75ch] text-neutral-600 [overflow-wrap:anywhere]">
+              <p className={`mt-3 max-w-[75ch] [overflow-wrap:anywhere] ${certificationsTone.body}`}>
                 {about.certificationsPhilosophy}
               </p>
               {concernsSupported.length > 0 ? (
-                <div className="mt-8 border-t border-pink-100 pt-6">
-                  <h3 className="font-heading text-xs font-semibold tracking-[0.16em] text-pink-700 uppercase">
+                <div className={`mt-8 border-t pt-6 ${certificationsTone.divider}`}>
+                  <h3 className={`font-heading text-xs font-semibold tracking-[0.16em] uppercase ${certificationsTone.eyebrow}`}>
                     {about.concernsHeading}
                   </h3>
                   <div className="mt-4 flex flex-wrap gap-2.5">
                     {concernsSupported.map((concern, i) => (
                       <span
                         key={i}
-                        className="rounded-full border border-pink-200 bg-[#FDFAF4] px-3.5 py-1.5 text-xs font-medium text-neutral-800 shadow-xs"
+                        className={`rounded-full border px-3.5 py-1.5 text-xs font-medium shadow-xs ${certificationsTone.chip}`}
                       >
                         {concern}
                       </span>
@@ -252,7 +257,7 @@ export default async function AboutPage() {
                 </div>
               ) : null}
               {filled(about.concernsOutro) ? (
-                <div className="mt-8 border-l-2 border-pink-400 pl-4 text-sm italic text-neutral-600 space-y-1.5 [overflow-wrap:anywhere]">
+                <div className={`mt-8 border-l-2 pl-4 text-sm italic space-y-1.5 [overflow-wrap:anywhere] ${certificationsTone.accentBorder} ${certificationsTone.body}`}>
                   {about.concernsOutro.split(/\n+/).map((line, i) => (
                     <p key={i}>{line.trim()}</p>
                   ))}
@@ -341,8 +346,8 @@ export default async function AboutPage() {
                     eyebrow={about.philosophyEyebrow}
                     title={about.philosophyTitle}
                   />
-                  <Card className="mt-6 border-[#E3D5BC]/80 bg-white/90 p-6 sm:p-8">
-                    <p className="border-l-2 border-pink-400 pl-5 leading-relaxed text-neutral-600 [overflow-wrap:anywhere]">
+                  <Card className={`mt-6 p-6 sm:p-8 ${approachTone.card}`}>
+                    <p className={`border-l-2 pl-5 leading-relaxed [overflow-wrap:anywhere] ${approachTone.accentBorder} ${approachTone.body}`}>
                       {approach}
                     </p>
                   </Card>

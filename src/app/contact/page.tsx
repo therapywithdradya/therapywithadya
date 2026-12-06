@@ -7,6 +7,10 @@ import { SectionHeading } from "@/components/ui/section-heading";
 import { filled, site } from "@/content/site";
 import { getSiteContent } from "@/lib/site-content.server";
 import { marketingMetadata } from "@/lib/page-metadata";
+import { cardTones } from "@/lib/card-tones";
+
+const detailsTone = cardTones.lilac;
+const appointmentsTone = cardTones.parrot;
 
 export const revalidate = 60;
 
@@ -30,7 +34,7 @@ function parsePhoneForHref(phoneStr: string): string | null {
 }
 
 const contactLinkClass =
-  "inline-flex min-h-11 max-w-full items-center gap-3 rounded-sm text-neutral-800 underline-offset-4 [overflow-wrap:anywhere] hover:text-pink-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-600";
+  "inline-flex min-h-11 max-w-full items-center gap-3 rounded-sm text-neutral-800 underline-offset-4 [overflow-wrap:anywhere] hover:text-pink-800 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-600";
 
 export default async function ContactPage() {
   const content = await getSiteContent();
@@ -74,8 +78,8 @@ export default async function ContactPage() {
           </p>
 
           <div className="mt-10 grid gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)]">
-            <Card className="border-pink-200/80 bg-white/95 p-6 sm:p-8">
-              <p className="font-heading text-xs font-semibold tracking-[0.16em] text-pink-700 uppercase">
+            <Card className={`p-6 sm:p-8 ${detailsTone.card}`}>
+              <p className={`font-heading text-xs font-semibold tracking-[0.16em] uppercase ${detailsTone.eyebrow}`}>
                 {copy.cardEyebrow}
               </p>
               <h2 className="mt-2 font-heading text-heading text-neutral-900">
@@ -133,8 +137,8 @@ export default async function ContactPage() {
                     ) : null}
 
                     {socials.length > 0 ? (
-                      <li className="border-t border-[#E3D5BC] pt-4">
-                        <p className="font-heading text-xs font-semibold tracking-[0.18em] text-pink-700 uppercase">
+                      <li className={`border-t pt-4 ${detailsTone.divider}`}>
+                        <p className={`font-heading text-xs font-semibold tracking-[0.18em] uppercase ${detailsTone.eyebrow}`}>
                           Social profiles
                         </p>
                         <ul className="mt-3 flex flex-wrap gap-4 list-none p-0" role="list">
@@ -156,20 +160,20 @@ export default async function ContactPage() {
                     ) : null}
                   </ul>
                 ) : (
-                  <p className="text-neutral-600">Contact details coming soon.</p>
+                  <p className={detailsTone.body}>Contact details coming soon.</p>
                 )}
               </div>
             </Card>
 
-            <Card className="flex flex-col justify-between border-[#E3D5BC]/80 bg-[#FDFAF4] p-6 sm:p-8">
+            <Card className={`flex flex-col justify-between p-6 sm:p-8 ${appointmentsTone.card}`}>
               <div>
-                <p className="font-heading text-xs font-semibold tracking-[0.16em] text-pink-700 uppercase">
+                <p className={`font-heading text-xs font-semibold tracking-[0.16em] uppercase ${appointmentsTone.eyebrow}`}>
                   {copy.appointmentsEyebrow}
                 </p>
                 <h2 className="mt-2 font-heading text-[clamp(1.25rem,2.4vw,1.6rem)] text-neutral-900">
                   {copy.appointmentsTitle}
                 </h2>
-                <p className="mt-3 border-l-2 border-pink-400 pl-4 text-sm leading-relaxed text-neutral-600 [overflow-wrap:anywhere]">
+                <p className={`mt-3 border-l-2 pl-4 text-sm leading-relaxed [overflow-wrap:anywhere] ${appointmentsTone.accentBorder} ${appointmentsTone.body}`}>
                   {copy.appointmentsText}
                 </p>
               </div>
@@ -182,7 +186,7 @@ export default async function ContactPage() {
                 </Link>
                 <Link
                   href={`/sessions`}
-                  className="inline-flex min-h-11 w-full items-center justify-center rounded-button border border-pink-200 bg-white px-5 font-semibold text-pink-700 hover:bg-pink-50 transition"
+                  className={`inline-flex min-h-11 w-full items-center justify-center rounded-button border px-5 font-semibold transition ${appointmentsTone.button}`}
                 >
                   View session options
                 </Link>

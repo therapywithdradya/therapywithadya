@@ -46,11 +46,11 @@ export type CardTone = {
   };
 };
 
-/** Companion swatches. Labels pass AA on every card tone (4.61:1 or more). */
+/** Companion swatches. Labels pass AA on every card tone (5.05:1 or more). */
 const parrotAccent = {
   callout: "border-tone-parrot-line border-l-tone-parrot-accent bg-tone-parrot",
   chip: "border-tone-parrot-line bg-tone-parrot text-tone-parrot-chip",
-  label: "text-tone-parrot-eyebrow",
+  label: "text-tone-parrot-ink",
 };
 const butterAccent = {
   callout: "border-tone-butter-line border-l-[#C9A54A] bg-tone-butter",
@@ -80,7 +80,7 @@ export const cardTones: Record<ToneName, CardTone> = {
       "bg-tone-lilac-strong text-white hover:bg-tone-lilac-strong-hover",
     price: "text-tone-lilac-ink",
     badge: "border-tone-lilac-line bg-tone-lilac-soft text-tone-lilac-ink",
-    star: "fill-[#8F6FA0] text-[#8F6FA0]",
+    star: "fill-[#78588A] text-[#78588A]",
     companion: {
       callout: parrotAccent.callout,
       chip: parrotAccent.chip,
@@ -167,7 +167,7 @@ export const cardTones: Record<ToneName, CardTone> = {
   },
   rose: {
     card: "bg-tone-rose border-tone-rose-line",
-    eyebrow: "text-pink-700",
+    eyebrow: "text-pink-800",
     title: "text-neutral-900",
     body: "text-neutral-700",
     label: "text-neutral-800",

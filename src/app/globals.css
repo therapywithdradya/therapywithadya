@@ -80,41 +80,40 @@
     Card tones. Each tone has: base (card fill), line (border), soft (chip and
     secondary-button fill), and for the new tones an ink (eyebrow, link and price
     text) and strong (solid button fill). Rose takes its inks from pink-*. Contrast on each base, checked with WCAG 2.2 AA:
-    - body #404040: lilac 8.05, lavender 7.58, parrot 8.43, butter 8.45,
-      rose 8.09, white 10.37
-    - eyebrow: lilac #6B4A7A 5.65, lavender #4F4585 6.09, parrot #3F6B1A 5.13,
-      butter #6E4F12 6.13,
-      rose #8E4658 5.18, white #8E4658 6.63
-    - companion labels on any card: parrot green 4.61+, butter 5.50+
+    - body #404040: lilac 7.40, lavender 6.95, parrot 7.90, butter 7.95,
+      rose 7.36, white 10.37
+    - eyebrow: lilac #6B4A7A 5.20, lavender #4F4585 5.58, parrot #3F6B1A 4.81,
+      butter #6E4F12 5.77, rose #733949 6.19, white #8E4658 6.63
+    - companion labels on any card: parrot green #335A14 5.39+, butter 5.05+
     - white on button: lilac 7.28, lavender 7.60, parrot 5.42, butter 6.62,
       rose 6.63, white 17.93
     The rotation lives in src/lib/card-tones.ts.
   */
-  --color-tone-lilac: #eadff0;
-  --color-tone-lilac-line: #d5c3e0;
+  --color-tone-lilac: #e3d5ec;
+  --color-tone-lilac-line: #ccb6db;
   --color-tone-lilac-soft: #faf7fc;
-  --color-tone-lilac-divider: #d9cae3;
+  --color-tone-lilac-divider: #d2bfdf;
   --color-tone-lilac-ink: #5e3f6d;
   --color-tone-lilac-strong: #6b4a7a;
   --color-tone-lilac-strong-hover: #573b64;
 
   /* Lavender: a cooler, bluer purple than lilac, for the second purple card. */
-  --color-tone-lavender: #dcdaf2;
-  --color-tone-lavender-line: #c3bee4;
+  --color-tone-lavender: #d4d0f0;
+  --color-tone-lavender-line: #b8b3e2;
   --color-tone-lavender-soft: #f6f5fc;
-  --color-tone-lavender-divider: #ccc8e8;
+  --color-tone-lavender-divider: #c2bde6;
   --color-tone-lavender-ink: #433a73;
   --color-tone-lavender-eyebrow: #4f4585;
   --color-tone-lavender-chip: #352d5e;
-  --color-tone-lavender-star: #7a6fb3;
+  --color-tone-lavender-star: #655a9e;
   --color-tone-lavender-strong: #574a8c;
   --color-tone-lavender-strong-hover: #463b73;
 
   /* Parrot: a light, fresh yellow-green (the client asked for parrot green). */
-  --color-tone-parrot: #d9efc2;
-  --color-tone-parrot-line: #b4da8c;
+  --color-tone-parrot: #cdeab1;
+  --color-tone-parrot-line: #a7d27a;
   --color-tone-parrot-soft: #f1f9e8;
-  --color-tone-parrot-divider: #c4e3a2;
+  --color-tone-parrot-divider: #b7dc90;
   --color-tone-parrot-accent: #7db847;
   --color-tone-parrot-ink: #335a14;
   --color-tone-parrot-eyebrow: #3f6b1a;
@@ -123,10 +122,10 @@
   --color-tone-parrot-strong: #467620;
   --color-tone-parrot-strong-hover: #3a6418;
 
-  --color-tone-butter: #f8e7b8;
-  --color-tone-butter-line: #e3c987;
+  --color-tone-butter: #f6e0a3;
+  --color-tone-butter-line: #dec172;
   --color-tone-butter-soft: #fef9ea;
-  --color-tone-butter-divider: #ead49c;
+  --color-tone-butter-divider: #e6cd88;
   --color-tone-butter-ink: #634710;
   --color-tone-butter-eyebrow: #6e4f12;
   --color-tone-butter-chip: #4f3a0e;
@@ -134,10 +133,10 @@
   --color-tone-butter-strong: #80531a;
   --color-tone-butter-strong-hover: #6b4416;
 
-  --color-tone-rose: #f4dee2;
-  --color-tone-rose-line: #e2bec6;
+  --color-tone-rose: #f0d2d8;
+  --color-tone-rose-line: #ddb0ba;
   --color-tone-rose-soft: #fdf7f8;
-  --color-tone-rose-divider: #e5c5cc;
+  --color-tone-rose-divider: #e2bbc3;
 
   --color-tone-white: #ffffff;
   --color-tone-white-line: #eadcc6;
