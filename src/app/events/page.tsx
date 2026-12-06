@@ -9,6 +9,7 @@ import { getSiteContent } from "@/lib/site-content.server";
 import type { EventWorkshopRow } from "@/types/database";
 import { cardTone, type CardTone } from "@/lib/card-tones";
 import { wash } from "@/lib/section-wash";
+import { rail } from "@/lib/mobile-rail";
 import { marketingMetadata } from "@/lib/page-metadata";
 
 export const revalidate = 60;
@@ -155,9 +156,9 @@ export default async function EventsPage() {
               {upcoming.length === 0 ? (
                 <p className="mt-6 text-neutral-600">No upcoming events right now.</p>
               ) : (
-                <ul className="mt-8 grid list-none gap-6 p-0 md:grid-cols-2" role="list">
+                <ul className={`mt-8 list-none ${rail.list} md:grid-cols-2`} role="list">
                   {upcoming.map((event, idx) => (
-                    <li key={event.id} className="min-w-0">
+                    <li key={event.id} className={`min-w-0 ${rail.item}`}>
                       <EventCard event={event} tone={cardTone(idx, { wash: "sky", override: event.card_tone })} />
                     </li>
                   ))}
@@ -177,9 +178,9 @@ export default async function EventsPage() {
                   eyebrow={copy.pastEyebrow}
                   title={copy.pastTitle}
                 />
-                <ul className="mt-8 grid list-none gap-6 p-0 md:grid-cols-2 lg:grid-cols-3" role="list">
+                <ul className={`mt-8 list-none ${rail.list} md:grid-cols-2 lg:grid-cols-3`} role="list">
                   {past.map((event, idx) => (
-                    <li key={event.id} className="min-w-0">
+                    <li key={event.id} className={`min-w-0 ${rail.item}`}>
                       <EventCard event={event} tone={cardTone(idx, { wash: "butter", offset: 9, override: event.card_tone })} />
                     </li>
                   ))}

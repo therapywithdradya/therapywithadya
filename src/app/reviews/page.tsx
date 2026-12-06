@@ -7,6 +7,7 @@ import { getSiteContent } from "@/lib/site-content.server";
 import type { TestimonialRow } from "@/types/database";
 import { cardTone } from "@/lib/card-tones";
 import { wash } from "@/lib/section-wash";
+import { rail } from "@/lib/mobile-rail";
 import { site } from "@/content/site";
 import { marketingMetadata } from "@/lib/page-metadata";
 
@@ -38,7 +39,7 @@ function TestimonialCard({ item, idx }: { item: TestimonialRow; idx: number }) {
   const name = item.display_name.trim() || "Anonymous";
   const tone = cardTone(idx, { wash: "sky", override: item.card_tone });
   return (
-    <li className="min-w-0">
+    <li className={`min-w-0 ${rail.item}`}>
       <figure
         style={tone.style} className={`flex h-full flex-col rounded-card border p-6 shadow-soft ${tone.card}`}
       >
@@ -129,7 +130,7 @@ export default async function ReviewsPage() {
               eyebrow={copy.listEyebrow}
               title={copy.listTitle}
             />
-            <ul className="mt-8 grid list-none gap-6 p-0 md:grid-cols-2 lg:grid-cols-3" role="list">
+            <ul className={`mt-8 list-none ${rail.list} md:grid-cols-2 lg:grid-cols-3`} role="list">
               {approved.map((item, idx) => (
                 <TestimonialCard key={item.id} item={item} idx={idx} />
               ))}

@@ -9,6 +9,7 @@ import { getSiteContent } from "@/lib/site-content.server";
 import { BookingCta } from "@/components/home/booking-cta";
 import { cardTone, cardTones } from "@/lib/card-tones";
 import { wash } from "@/lib/section-wash";
+import { rail } from "@/lib/mobile-rail";
 
 /** Single feature cards: each a different tone from its section and its neighbours. */
 const biographyTone = cardTones.lavender;
@@ -99,9 +100,9 @@ export default async function AboutPage() {
               alt={portraitAlt}
               width={site.home.portrait.width}
               height={site.home.portrait.height}
-              sizes="(min-width: 1024px) 22rem, 100vw"
+              sizes="(min-width: 1024px) 22rem, (min-width: 768px) 100vw, 15rem"
               priority
-              className="aspect-[4/5] w-full rounded-[1.25rem] border-4 border-white object-cover shadow-card"
+              className="mx-auto aspect-[4/5] w-full max-w-[15rem] rounded-[1.25rem] border-4 border-white object-cover shadow-card md:max-w-none"
             />
           </div>
         </Container>
@@ -168,11 +169,11 @@ export default async function AboutPage() {
               title={about.workTitle}
               intro={about.workIntro}
             />
-            <div className="mt-8 grid gap-6 md:grid-cols-2">
+            <div className={`mt-8 ${rail.list} md:grid-cols-2`}>
               {professionalWork.map((item, i) => {
                 const tone = cardTone(i, { wash: "sky", offset: 2, override: item.tone });
                 return (
-                  <Card key={i} style={tone.style} className={`flex h-full flex-col p-6 sm:p-7 ${tone.card}`}>
+                  <Card key={i} style={tone.style} className={`flex h-full flex-col p-5 sm:p-7 ${rail.item} ${tone.card}`}>
                     <p className={`font-heading text-xs font-semibold tracking-[0.16em] uppercase ${tone.eyebrow}`}>
                       {item.eyebrow}
                     </p>
@@ -200,11 +201,11 @@ export default async function AboutPage() {
               title={about.researchTitle}
               intro={about.researchIntro}
             />
-            <ul className="mt-8 grid list-none gap-6 p-0 md:grid-cols-3">
+            <ul className={`mt-8 list-none ${rail.list} md:grid-cols-3`}>
               {researchPapers.map((paper, i) => {
                 const tone = cardTone(i, { wash: "butter", offset: 7 });
                 return (
-                  <li key={i} className="min-w-0">
+                  <li key={i} className={`min-w-0 ${rail.item}`}>
                     <Card style={tone.style} className={`flex h-full flex-col justify-between p-6 ${tone.card}`}>
                       <span className={`font-heading text-xs font-semibold tracking-[0.16em] uppercase ${tone.eyebrow}`}>
                         Published Study 0{i + 1}
@@ -283,11 +284,11 @@ export default async function AboutPage() {
               intro={about.approachesIntro}
               className="mx-auto text-center"
             />
-            <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className={`mt-8 ${rail.list} md:grid-cols-2 lg:grid-cols-3`}>
               {approaches.map((app, i) => {
                 const tone = cardTone(i, { wash: "blush", offset: 11, override: app.tone });
                 return (
-                  <Card key={i} style={tone.style} className={`p-5 ${tone.card}`}>
+                  <Card key={i} style={tone.style} className={`p-5 ${rail.item} ${tone.card}`}>
                     <h3 className={`font-heading text-base font-semibold [overflow-wrap:anywhere] ${tone.title}`}>
                       {app.name}
                     </h3>
@@ -315,13 +316,13 @@ export default async function AboutPage() {
                     eyebrow={about.qualificationsEyebrow}
                     title={about.qualificationsTitle}
                   />
-                  <ul className="mt-6 grid list-none gap-3 p-0 sm:grid-cols-2">
+                  <ul className={`mt-6 list-none ${rail.list} md:grid-cols-2 md:gap-3`}>
                     {qualifications.map((item, i) => {
                       const tone = cardTone(i, { wash: "peach", offset: 15, override: item.tone });
                       return (
                         <li
                           key={`${item.title}-${item.issuer ?? ""}`}
-                          style={tone.style} className={`rounded-card border p-4 shadow-soft [overflow-wrap:anywhere] ${tone.card}`}
+                          style={tone.style} className={`rounded-card border p-4 shadow-soft [overflow-wrap:anywhere] ${rail.item} ${tone.card}`}
                         >
                           <p className="font-heading text-sm font-semibold text-neutral-900">{item.title}</p>
                           {filled(item.subtitle) ? (

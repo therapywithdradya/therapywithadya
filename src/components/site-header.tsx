@@ -74,7 +74,7 @@ export function SiteHeader({
           <div className="flex items-center gap-2 lg:hidden">
             <Link
               href={bookHref}
-              className="inline-flex min-h-10 items-center justify-center rounded-xl bg-white px-3.5 py-2 text-xs font-semibold sm:text-sm text-neutral-900 shadow-sm hover:bg-[#F6D9DE] transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              className="inline-flex min-h-10 items-center justify-center whitespace-nowrap rounded-xl bg-white px-3 py-2 text-xs font-semibold sm:px-3.5 sm:text-sm text-neutral-900 shadow-sm hover:bg-[#F6D9DE] transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
               {bookLabel}
             </Link>

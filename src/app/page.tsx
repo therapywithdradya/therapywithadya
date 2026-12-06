@@ -17,6 +17,7 @@ import type { EventWorkshopRow } from "@/types/database";
 import { BookingCta } from "@/components/home/booking-cta";
 import { cardTone } from "@/lib/card-tones";
 import { wash } from "@/lib/section-wash";
+import { rail } from "@/lib/mobile-rail";
 import type { Metadata } from "next";
 import { getMetadataBase } from "@/lib/env.public";
 
@@ -127,7 +128,7 @@ export default async function HomePage() {
       {/* 1. HERO — iris wash */}
       <section
         aria-labelledby="home-hero-title"
-        className={`relative overflow-hidden py-14 sm:py-20 lg:py-24 ${wash("iris")}`}
+        className={`relative overflow-hidden py-10 sm:py-20 lg:py-24 ${wash("iris")}`}
       >
         <Container className="grid min-w-0 items-center gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12 xl:gap-16">
           <div className="min-w-0">
@@ -136,23 +137,23 @@ export default async function HomePage() {
             </p>
             <h1
               id="home-hero-title"
-              className="mt-3.5 font-heading text-[clamp(1.85rem,3.4vw,2.85rem)] font-medium leading-[1.22] tracking-tight text-neutral-900 [overflow-wrap:anywhere]"
+              className="mt-3.5 font-heading text-[clamp(1.5rem,1rem+2.6vw,2.85rem)] font-medium leading-[1.22] tracking-tight text-neutral-900 [overflow-wrap:anywhere]"
             >
               {content.hero.tagline}
             </h1>
-            <p className="mt-4 max-w-xl text-base sm:text-lg leading-relaxed text-neutral-600 [overflow-wrap:anywhere]">
+            <p className="mt-4 max-w-xl text-[0.9375rem] sm:text-lg leading-relaxed text-neutral-600 [overflow-wrap:anywhere]">
               {resolvedSupport}
             </p>
-            <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <div className="mt-6 flex flex-col gap-2.5 sm:mt-7 sm:flex-row sm:flex-wrap sm:gap-3">
               <Link
                 href={`/book`}
-                className="inline-flex min-h-12 items-center justify-center rounded-button bg-neutral-900 px-6 font-semibold text-white shadow-soft hover:bg-black transition w-full sm:w-auto"
+                className="inline-flex min-h-11 sm:min-h-12 items-center justify-center rounded-button bg-neutral-900 px-6 font-semibold text-white shadow-soft hover:bg-black transition w-full sm:w-auto"
               >
                 {resolvedPrimaryLabel}
               </Link>
               <Link
                 href={`/sessions`}
-                className="inline-flex min-h-12 items-center justify-center rounded-button border border-pink-200 bg-[#FBF7EF] px-6 font-semibold text-pink-700 shadow-xs hover:bg-white hover:border-pink-300 transition w-full sm:w-auto"
+                className="inline-flex min-h-11 sm:min-h-12 items-center justify-center rounded-button border border-pink-200 bg-[#FBF7EF] px-6 font-semibold text-pink-700 shadow-xs hover:bg-white hover:border-pink-300 transition w-full sm:w-auto"
               >
                 {resolvedSecondaryLabel}
               </Link>
@@ -171,7 +172,7 @@ export default async function HomePage() {
                 height={heroImage.height}
                 sizes="(min-width: 1024px) 36rem, 100vw"
                 priority
-                className="relative aspect-[4/3] sm:aspect-[16/11] lg:aspect-[4/3] w-full rounded-[1.5rem] border-4 border-white/90 object-cover shadow-card"
+                className="relative aspect-[16/10] sm:aspect-[16/11] lg:aspect-[4/3] w-full rounded-[1.5rem] border-4 border-white/90 object-cover shadow-card"
               />
             </div>
           </div>
@@ -196,8 +197,8 @@ export default async function HomePage() {
               alt={aboutPortraitAlt}
               width={portrait.width}
               height={portrait.height}
-              sizes="(min-width: 768px) 16rem, 100vw"
-              className="aspect-[4/5] w-full rounded-[1.25rem] border-4 border-white object-cover shadow-card"
+              sizes="(min-width: 768px) 16rem, 13rem"
+              className="mx-auto aspect-[4/5] w-full max-w-[13rem] rounded-[1.25rem] border-4 border-white object-cover shadow-card md:max-w-none"
             />
             <div className="min-w-0 rounded-2xl border border-[#E3D5BC]/70 bg-[#FDFAF4]/90 p-6 sm:p-8 shadow-soft">
               <div className="border-l-2 border-pink-400 pl-5 space-y-3 text-neutral-600 [overflow-wrap:anywhere]">
@@ -230,13 +231,13 @@ export default async function HomePage() {
             className="mx-auto text-center"
           />
           {displayServices.length > 0 ? (
-            <ul className="mt-8 grid list-none gap-6 p-0 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className={`mt-8 list-none ${rail.list} md:grid-cols-2 lg:grid-cols-3`}>
               {displayServices.map((service, idx) => {
                 const theme = cardTone(idx, { wash: "sky", override: service.tone });
                 return (
-                  <li key={service.slug} className="min-w-0">
+                  <li key={service.slug} className={`min-w-0 ${rail.item}`}>
                     <div
-                      style={theme.style} className={`flex h-full flex-col rounded-card border p-6 shadow-soft transition hover:shadow-card ${theme.card}`}
+                      style={theme.style} className={`flex h-full flex-col rounded-card border p-5 shadow-soft sm:p-6 transition hover:shadow-card ${theme.card}`}
                     >
                       <p className={`font-heading text-xs font-semibold tracking-[0.16em] uppercase ${theme.eyebrow}`}>
                         {service.eyebrow}
@@ -280,12 +281,12 @@ export default async function HomePage() {
             title={content.homeSections.sessionsTitle || site.home.sessionsTitle}
             intro={content.homeSections.sessionsIntro ?? site.home.sessionsIntro}
           />
-          <ul className="mt-8 grid list-none gap-6 p-0 md:grid-cols-2 lg:grid-cols-3">
+          <ul className={`mt-8 list-none ${rail.list} md:grid-cols-2 lg:grid-cols-3`}>
             {sessions.map((session, idx) => {
               const tone = cardTone(idx, { wash: "butter", offset: 5, override: session.tone });
               return (
-                <li key={session.slug} className="min-w-0">
-                  <div style={tone.style} className={`flex h-full flex-col rounded-card border p-6 shadow-soft ${tone.card}`}>
+                <li key={session.slug} className={`min-w-0 ${rail.item}`}>
+                  <div style={tone.style} className={`flex h-full flex-col rounded-card border p-5 shadow-soft sm:p-6 ${tone.card}`}>
                     <div className="flex items-center justify-between gap-2">
                       <span className={`font-heading text-xs font-semibold tracking-[0.16em] uppercase ${tone.eyebrow}`}>
                         {session.durationLabel ?? formatDuration(session.durationMinutes)}
@@ -360,12 +361,12 @@ export default async function HomePage() {
                 Over {clientCount.toLocaleString("en-IN")}+ clients supported
               </p>
             ) : null}
-            <ul className="mt-8 grid list-none gap-6 p-0 lg:grid-cols-3">
+            <ul className={`mt-8 list-none ${rail.list} md:grid-cols-2 lg:grid-cols-3`}>
               {approvedReviews.map((item, idx) => {
                 const tone = cardTone(idx, { wash: "lilac", offset: 10, override: item.card_tone });
                 return (
-                  <li key={item.id} className="min-w-0">
-                    <figure style={tone.style} className={`flex h-full flex-col rounded-card border p-6 shadow-soft ${tone.card}`}>
+                  <li key={item.id} className={`min-w-0 ${rail.item}`}>
+                    <figure style={tone.style} className={`flex h-full flex-col rounded-card border p-5 shadow-soft sm:p-6 ${tone.card}`}>
                       <blockquote className="grow">
                         <p className={`line-clamp-6 leading-relaxed [overflow-wrap:anywhere] ${tone.body}`}>
                           {item.quote}
@@ -405,7 +406,7 @@ export default async function HomePage() {
               {content.homeSections.eventsEmpty ?? site.home.eventsEmpty}
             </p>
           ) : (
-            <ul className="mt-8 grid list-none gap-6 p-0 md:grid-cols-2">
+            <ul className={`mt-8 list-none ${rail.list} md:grid-cols-2`}>
               {upcoming.map((event, idx) => {
                 const tone = cardTone(idx, { wash: "peach", offset: 14, override: event.card_tone });
                 const when = formatEventDateRange(
@@ -414,8 +415,8 @@ export default async function HomePage() {
                   site.businessTimezone,
                 );
                 return (
-                  <li key={event.id} className="min-w-0">
-                    <div style={tone.style} className={`h-full rounded-card border p-6 shadow-soft ${tone.card}`}>
+                  <li key={event.id} className={`min-w-0 ${rail.item}`}>
+                    <div style={tone.style} className={`h-full rounded-card border p-5 shadow-soft sm:p-6 ${tone.card}`}>
                       <Badge className={tone.badge}>
                         {event.kind === "workshop" ? "Workshop" : "Event"}
                       </Badge>
