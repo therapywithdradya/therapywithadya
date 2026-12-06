@@ -11,6 +11,12 @@ import {
   mergeSiteContent,
   type EditableSiteContent,
 } from "@/lib/site-content-types";
+import { isToneName } from "@/lib/card-tones";
+
+/** Keep a card colour only if it names a real tone; otherwise use the rotation. */
+function withValidTone<T extends { tone?: unknown }>(item: T): T {
+  return { ...item, tone: isToneName(item.tone) ? item.tone : undefined };
+}
 
 const REVALIDATE_PATHS = [
   "/",
@@ -80,6 +86,12 @@ export async function PUT(request: Request): Promise<Response> {
         bufferMinutes: Math.max(0, Math.min(60, Math.round(Number(s.bufferMinutes) || 15))),
         pricePaise: Math.max(100, Math.round(Number(s.pricePaise) || 100000)),
       }));
+
+    merged.sessions = merged.sessions.map(withValidTone);
+    merged.services = merged.services.map(withValidTone);
+    merged.aboutPage.professionalWork = merged.aboutPage.professionalWork.map(withValidTone);
+    merged.aboutPage.approaches = merged.aboutPage.approaches.map(withValidTone);
+    merged.aboutPage.qualifications = merged.aboutPage.qualifications.map(withValidTone);
 
     if (merged.sessions.length === 0) {
       return NextResponse.json(

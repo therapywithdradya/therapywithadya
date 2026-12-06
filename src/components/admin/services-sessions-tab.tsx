@@ -1,5 +1,6 @@
 "use client";
 
+import { ToneSelect } from "@/components/admin/tone-select";
 import type { EditableServiceItem } from "@/lib/site-content-types";
 import {
   AdminSaveBar,
@@ -248,6 +249,11 @@ export function ServicesSessionsTab({
                     className={inputClass}
                   />
                 </div>
+
+                <ToneSelect
+                  value={service.tone}
+                  onChange={(tone) => updateService(idx, { tone })}
+                />
 
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div>

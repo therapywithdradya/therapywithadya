@@ -2,6 +2,7 @@ import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import { isAuthenticatedAdmin } from "@/lib/admin/auth";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
+import { isToneName } from "@/lib/card-tones";
 
 export async function DELETE(
   _request: Request,
@@ -45,6 +46,10 @@ export async function PATCH(
   try {
     const { id } = await context.params;
     const body = await request.json();
+    // Card colour: a known tone name, or null for the automatic rotation.
+    if (body && typeof body === "object" && "card_tone" in body) {
+      body.card_tone = isToneName(body.card_tone) ? body.card_tone : null;
+    }
     const supabase = getSupabaseAdmin();
 
     const { data, error } = await supabase

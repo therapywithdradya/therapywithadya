@@ -1,5 +1,6 @@
 "use client";
 
+import { ToneSelect } from "@/components/admin/tone-select";
 import type {
   EditableApproachItem,
   EditableQualificationItem,
@@ -198,6 +199,10 @@ export function AboutEditorTab({
                   onChange={(e) => updateWorkCard(idx, { description: e.target.value })}
                   className={textareaClass}
                   placeholder="Card description..."
+                />
+                <ToneSelect
+                  value={card.tone}
+                  onChange={(tone) => updateWorkCard(idx, { tone })}
                 />
               </div>
             ))}
@@ -417,6 +422,10 @@ export function AboutEditorTab({
                   className={textareaClass}
                   placeholder="Short description..."
                 />
+                <ToneSelect
+                  value={item.tone}
+                  onChange={(tone) => updateApproachCard(idx, { tone })}
+                />
               </div>
             ))}
           </div>
@@ -502,6 +511,10 @@ export function AboutEditorTab({
                   onChange={(e) => updateQualification(idx, { description: e.target.value })}
                   className={`${textareaClass} mt-0`}
                   placeholder="Certification description (optional)..."
+                />
+                <ToneSelect
+                  value={qual.tone}
+                  onChange={(tone) => updateQualification(idx, { tone })}
                 />
               </div>
             ))}

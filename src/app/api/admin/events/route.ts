@@ -2,6 +2,7 @@ import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import { isAuthenticatedAdmin } from "@/lib/admin/auth";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
+import { isToneName } from "@/lib/card-tones";
 
 export async function GET(): Promise<Response> {
   try {
@@ -60,6 +61,8 @@ export async function POST(request: Request): Promise<Response> {
         location: body.location || "Online (Google Meet)",
         image_path: body.image_path || null,
         is_published: body.is_published ?? true,
+        // Only sent when chosen, so inserts work before 0006_card_tone.sql runs.
+        ...(isToneName(body.card_tone) ? { card_tone: body.card_tone } : {}),
       })
       .select()
       .single();

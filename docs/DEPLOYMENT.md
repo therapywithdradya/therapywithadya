@@ -82,8 +82,10 @@ Go to Supabase dashboard → **SQL Editor**. Run each file as a **separate query
 | 2 | `supabase/migrations/0002_booking_functions.sql` | PL/pgSQL functions for booking and expiry |
 | 3 | `supabase/migrations/0003_rls_and_grants.sql` | RLS + grants — needs Supabase roles `anon`, `authenticated`, `service_role` |
 | 4 | `supabase/migrations/0004_practitioner_profile.sql` | Practitioner profile table & media storage policies for Admin Dashboard |
-| 5 | `supabase/seed.sql` | Dummy rows for development only |
-| 6 | `supabase/tests/verify.sql` | Runs as one script — read the NOTICE output |
+| 5 | `supabase/migrations/0005_gallery_categories.sql` | Gallery categories |
+| 6 | `supabase/migrations/0006_card_tone.sql` | `card_tone` column on reviews and events, for the admin card colour picker. Safe to re-run. Until it runs, choosing a colour for a review or event shows an error; everything else works. |
+| 7 | `supabase/seed.sql` | Dummy rows for development only |
+| 8 | `supabase/tests/verify.sql` | Runs as one script — read the NOTICE output |
 
 After seed, confirm row counts:
 

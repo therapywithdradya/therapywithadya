@@ -2,6 +2,7 @@ import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import { isAuthenticatedAdmin } from "@/lib/admin/auth";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
+import { isToneName } from "@/lib/card-tones";
 
 export async function GET(): Promise<Response> {
   try {
@@ -51,6 +52,8 @@ export async function POST(request: Request): Promise<Response> {
         rating: typeof body.rating === "number" ? body.rating : 5,
         is_approved: body.is_approved ?? true,
         sort_order: Number(body.sort_order) || 0,
+        // Only sent when chosen, so inserts work before 0006_card_tone.sql runs.
+        ...(isToneName(body.card_tone) ? { card_tone: body.card_tone } : {}),
       })
       .select()
       .single();

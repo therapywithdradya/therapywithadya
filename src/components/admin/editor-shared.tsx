@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { ToneSelect } from "@/components/admin/tone-select";
 import type {
   EditableSessionItem,
   EditableSiteContent,
@@ -398,6 +399,12 @@ export function SessionOfferingsEditor({
                     value={session.whoItFor}
                     onChange={(e) => updateSession(idx, { whoItFor: e.target.value })}
                     className={inputClass}
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <ToneSelect
+                    value={session.tone}
+                    onChange={(tone) => updateSession(idx, { tone })}
                   />
                 </div>
               </div>

@@ -9,6 +9,8 @@ import { SessionOfferingsEditor } from "@/components/admin/editor-shared";
 import { HeroHomeTab } from "@/components/admin/hero-home-tab";
 import { PoliciesPagesTab } from "@/components/admin/policies-pages-tab";
 import { ServicesSessionsTab } from "@/components/admin/services-sessions-tab";
+import { ToneDisclosure, ToneSelect } from "@/components/admin/tone-select";
+import type { ToneName } from "@/lib/card-tones";
 import { Container } from "@/components/ui/container";
 import {
   DEFAULT_SITE_CONTENT,
@@ -40,6 +42,7 @@ type EventItem = {
   location: string | null;
   image_path: string | null;
   is_published: boolean;
+  card_tone?: string | null;
 };
 
 type GalleryItem = {
@@ -65,6 +68,7 @@ type TestimonialItem = {
   rating: number | null;
   is_approved: boolean;
   sort_order: number;
+  card_tone?: string | null;
 };
 
 type BookingItem = {
@@ -147,6 +151,7 @@ export default function AdminDashboardPage() {
     location: "Online (Google Meet)",
     description: "",
     image_path: "",
+    card_tone: undefined as ToneName | undefined,
   });
 
   // Gallery State
@@ -177,6 +182,7 @@ export default function AdminDashboardPage() {
     display_name: "",
     quote: "",
     rating: 5,
+    card_tone: undefined as ToneName | undefined,
   });
 
   // Bookings State
@@ -424,6 +430,7 @@ export default function AdminDashboardPage() {
         location: "Online (Google Meet)",
         description: "",
         image_path: "",
+        card_tone: undefined,
       });
       showToast("success", "New event published successfully!");
     } catch (err) {
@@ -700,7 +707,7 @@ export default function AdminDashboardPage() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Failed to add review");
       setTestimonials((prev) => [data.testimonial, ...prev]);
-      setNewReview({ display_name: "", quote: "", rating: 5 });
+      setNewReview({ display_name: "", quote: "", rating: 5, card_tone: undefined });
       showToast("success", "Client review added successfully!");
     } catch (err) {
       showToast("error", err instanceof Error ? err.message : "Error adding review");
@@ -729,6 +736,37 @@ export default function AdminDashboardPage() {
   };
 
   // Delete Review
+  // Card colour for an existing review or event (null = automatic rotation)
+  const handleSetCardTone = async (
+    kind: "testimonials" | "events",
+    id: string,
+    tone: ToneName | undefined,
+  ) => {
+    try {
+      const res = await fetch(`/api/admin/${kind}/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ card_tone: tone ?? null }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const message = String(data.error || "");
+        throw new Error(
+          message.includes("card_tone")
+            ? "Card colours need a one-time database update (supabase/migrations/0006_card_tone.sql)."
+            : message || "Failed to save card colour.",
+        );
+      }
+      const apply = <T extends { id: string; card_tone?: string | null }>(list: T[]) =>
+        list.map((row) => (row.id === id ? { ...row, card_tone: tone ?? null } : row));
+      if (kind === "testimonials") setTestimonials(apply);
+      else setEvents(apply);
+      showToast("success", "Card colour saved.");
+    } catch (err) {
+      showToast("error", err instanceof Error ? err.message : "Failed to save card colour.");
+    }
+  };
+
   const handleDeleteReview = async (id: string) => {
     if (!confirm("Delete this review permanently?")) return;
     try {
@@ -1302,6 +1340,12 @@ export default function AdminDashboardPage() {
                       className={textareaClass}
                     />
                   </div>
+                  <div className="sm:col-span-2">
+                    <ToneSelect
+                      value={newEvent.card_tone}
+                      onChange={(card_tone) => setNewEvent((prev) => ({ ...prev, card_tone }))}
+                    />
+                  </div>
                 </div>
 
                 <div className="flex justify-end pt-2">
@@ -1367,6 +1411,10 @@ export default function AdminDashboardPage() {
                               minute: "2-digit",
                             })} • 📍 {item.location || "Online"}
                           </p>
+                          <ToneDisclosure
+                            value={item.card_tone}
+                            onChange={(tone) => handleSetCardTone("events", item.id, tone)}
+                          />
                         </div>
                       </div>
 
@@ -1411,6 +1459,10 @@ export default function AdminDashboardPage() {
                             year: "numeric",
                           })}
                         </p>
+                        <ToneDisclosure
+                          value={item.card_tone}
+                          onChange={(tone) => handleSetCardTone("events", item.id, tone)}
+                        />
                       </div>
                       <button
                         onClick={() => handleDeleteEvent(item.id)}
@@ -1913,6 +1965,12 @@ export default function AdminDashboardPage() {
                       className={textareaClass}
                     />
                   </div>
+                  <div className="sm:col-span-2">
+                    <ToneSelect
+                      value={newReview.card_tone}
+                      onChange={(card_tone) => setNewReview((prev) => ({ ...prev, card_tone }))}
+                    />
+                  </div>
                 </div>
 
                 <div className="flex justify-end pt-2">
@@ -1959,6 +2017,10 @@ export default function AdminDashboardPage() {
                           )}
                         </div>
                         <p className="mt-1.5 text-xs italic text-muted">&ldquo;{item.quote}&rdquo;</p>
+                        <ToneDisclosure
+                          value={item.card_tone}
+                          onChange={(tone) => handleSetCardTone("testimonials", item.id, tone)}
+                        />
                       </div>
 
                       <div className="flex items-center gap-2">
