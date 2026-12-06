@@ -15,6 +15,7 @@ import { clockMs, formatDuration, formatEventDateRange } from "@/lib/format";
 import { getSiteContent } from "@/lib/site-content.server";
 import type { EventWorkshopRow } from "@/types/database";
 import { BookingCta } from "@/components/home/booking-cta";
+import { HeroCairn } from "@/components/home/hero-cairn";
 import {
   cardTone,
   reviewCardTheme,
@@ -88,7 +89,6 @@ export default async function HomePage() {
   const galleryPreview = [...gallery].sort((a, b) => a.sort_order - b.sort_order).slice(0, 6);
 
   const heroImage = site.home.heroImage;
-  const resolvedBrand = content.brand.siteName?.trim() || wordmark();
   const resolvedSupport = content.hero.support ?? site.home.support;
   const resolvedPrimaryLabel = content.hero.primaryCtaLabel?.trim() || content.brand.bookLabel;
   const resolvedSecondaryLabel = content.hero.secondaryCtaLabel?.trim() || "View session options";
@@ -135,16 +135,13 @@ export default async function HomePage() {
       >
         <Container className="grid min-w-0 items-center gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12 xl:gap-16">
           <div className="min-w-0">
-            <p className="max-w-full font-heading text-xs sm:text-sm font-semibold tracking-[0.18em] text-pink-700 uppercase [overflow-wrap:anywhere]">
-              {resolvedBrand}
-            </p>
             <h1
               id="home-hero-title"
-              className="mt-3.5 font-heading text-[clamp(1.85rem,3.4vw,2.85rem)] font-medium leading-[1.22] tracking-tight text-neutral-900 [overflow-wrap:anywhere]"
+              className="text-balance font-heading text-[clamp(1.85rem,3.4vw,2.85rem)] font-medium leading-[1.22] tracking-tight text-neutral-900 [overflow-wrap:anywhere]"
             >
               {content.hero.tagline}
             </h1>
-            <p className="mt-4 max-w-xl text-base sm:text-lg leading-relaxed text-neutral-600 [overflow-wrap:anywhere]">
+            <p className="mt-5 max-w-xl text-pretty text-base sm:text-lg leading-relaxed text-neutral-600 [overflow-wrap:anywhere]">
               {resolvedSupport}
             </p>
             <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
@@ -162,10 +159,11 @@ export default async function HomePage() {
               </Link>
             </div>
           </div>
-          <div className="relative flex items-center justify-center lg:justify-end">
-            <div className="relative w-full">
+          <div className="relative min-w-0 pb-4 lg:pb-10">
+            <div className="relative ml-auto w-full max-w-xl lg:max-w-none">
+              {/* A solid lavender block, offset, gives the photo weight without a frame. */}
               <div
-                className="absolute -inset-2 rounded-[1.75rem] bg-gradient-to-tr from-pink-200/50 via-[#F3EADB]/60 to-pink-100/50 blur-lg pointer-events-none"
+                className="absolute inset-0 translate-x-3 translate-y-3 rounded-[1.75rem] bg-tone-lavender sm:translate-x-5 sm:translate-y-5"
                 aria-hidden="true"
               />
               <SiteImage
@@ -175,9 +173,13 @@ export default async function HomePage() {
                 height={heroImage.height}
                 sizes="(min-width: 1024px) 36rem, 100vw"
                 priority
-                className="relative aspect-[4/3] sm:aspect-[16/11] lg:aspect-[4/3] w-full rounded-[1.5rem] border-4 border-white/90 object-cover shadow-card"
+                className="relative aspect-[4/3] w-full rounded-[1.75rem] object-cover shadow-card lg:aspect-[5/6] xl:aspect-[1/1]"
               />
             </div>
+            <HeroCairn
+              concerns={content.aboutPage.concernsSupported}
+              className="relative -mt-14 ml-3 sm:-mt-20 sm:ml-6 lg:absolute lg:bottom-0 lg:-left-16 lg:mt-0 lg:ml-0"
+            />
           </div>
         </Container>
       </section>
