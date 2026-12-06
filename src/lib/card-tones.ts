@@ -88,10 +88,10 @@ export const toneOrder: readonly ToneName[] = [
 ];
 
 /** Section washes (see section-wash.ts) and the card family each one hides. */
-export type WashName = "iris" | "cream" | "peach" | "mint" | "sky" | "lilac" | "blush" | "butter";
+export type WashName = "sage" | "cream" | "peach" | "mint" | "sky" | "lilac" | "blush" | "butter";
 
 export const washFamily: Record<WashName, ToneFamily | null> = {
-  iris: "violet",
+  sage: "green",
   cream: null,
   peach: "orange",
   mint: "green",

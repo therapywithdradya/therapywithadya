@@ -12,7 +12,7 @@ export default function Error({
   reset: () => void;
 }) {
   return (
-    <div className={wash("iris")}>
+    <div className={wash("sage")}>
       <Container className="py-section">
         <h1 className="font-heading text-display text-ink">Something went wrong</h1>
         <p className="mt-4 max-w-2xl text-lead text-muted">

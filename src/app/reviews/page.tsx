@@ -1,13 +1,11 @@
-import { Star } from "lucide-react";
 import Link from "next/link";
 import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { getTestimonials } from "@/lib/content";
 import { getSiteContent } from "@/lib/site-content.server";
-import type { TestimonialRow } from "@/types/database";
-import { cardTone } from "@/lib/card-tones";
 import { wash } from "@/lib/section-wash";
-import { rail } from "@/lib/mobile-rail";
+import { ReviewMarquee } from "@/components/reviews/review-marquee";
+import { toMarqueeReviews } from "@/lib/marquee-reviews";
 import { site } from "@/content/site";
 import { marketingMetadata } from "@/lib/page-metadata";
 
@@ -19,45 +17,6 @@ export const metadata = marketingMetadata({
   path: "/reviews",
 });
 
-
-function StarRating({ rating, filledClass }: { rating: number; filledClass: string }) {
-  const clamped = Math.min(5, Math.max(1, Math.round(rating)));
-  return (
-    <span role="img" aria-label={`${clamped} out of 5`} className="flex gap-0.5">
-      {Array.from({ length: 5 }, (_, i) => (
-        <Star
-          key={i}
-          className={`size-4 ${i < clamped ? filledClass : "text-neutral-300/70"}`}
-          aria-hidden="true"
-        />
-      ))}
-    </span>
-  );
-}
-
-function TestimonialCard({ item, idx }: { item: TestimonialRow; idx: number }) {
-  const name = item.display_name.trim() || "Anonymous";
-  const tone = cardTone(idx, { wash: "sky", override: item.card_tone });
-  return (
-    <li className={`min-w-0 ${rail.item}`}>
-      <figure
-        style={tone.style} className={`flex h-full flex-col rounded-card border p-6 shadow-soft ${tone.card}`}
-      >
-        {typeof item.rating === "number" && item.rating > 0 ? (
-          <div className="mb-4">
-            <StarRating rating={item.rating} filledClass={tone.star} />
-          </div>
-        ) : null}
-        <blockquote className="grow">
-          <p className={`leading-relaxed [overflow-wrap:anywhere] ${tone.body}`}>{item.quote}</p>
-        </blockquote>
-        <figcaption className={`mt-5 border-t pt-4 font-semibold [overflow-wrap:anywhere] ${tone.divider} ${tone.link}`}>
-          — {name}
-        </figcaption>
-      </figure>
-    </li>
-  );
-}
 
 export default async function ReviewsPage() {
   const [all, content] = await Promise.all([getTestimonials(), getSiteContent()]);
@@ -71,7 +30,7 @@ export default async function ReviewsPage() {
     <>
       <section
         aria-labelledby="reviews-page-title"
-        className={`py-section ${wash("iris")}`}
+        className={`py-section ${wash("sage")}`}
       >
         <Container>
           <p className="font-heading text-xs font-semibold tracking-[0.18em] text-pink-700 uppercase">
@@ -130,11 +89,12 @@ export default async function ReviewsPage() {
               eyebrow={copy.listEyebrow}
               title={copy.listTitle}
             />
-            <ul className={`mt-8 list-none ${rail.list} md:grid-cols-2 lg:grid-cols-3`} role="list">
-              {approved.map((item, idx) => (
-                <TestimonialCard key={item.id} item={item} idx={idx} />
-              ))}
-            </ul>
+            <div className="mt-6">
+              <ReviewMarquee
+                label={copy.listTitle || "Client reviews"}
+                reviews={toMarqueeReviews(approved, { wash: "sky" })}
+              />
+            </div>
           </Container>
         </section>
       )}

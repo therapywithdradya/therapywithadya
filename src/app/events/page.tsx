@@ -109,7 +109,7 @@ export default async function EventsPage() {
     <>
       <section
         aria-labelledby="events-page-title"
-        className={`py-section ${wash("iris")}`}
+        className={`py-section ${wash("sage")}`}
       >
         <Container>
           <p className="font-heading text-xs font-semibold tracking-[0.18em] text-pink-700 uppercase">

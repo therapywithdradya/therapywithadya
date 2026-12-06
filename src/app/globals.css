@@ -202,8 +202,9 @@ body:has(#temp-pages-root) > a.sr-only {
     var(--wash-edge) 100%
   );
 }
-/* Iris: the top of every page. Runs flush up to the dark navbar (no cream fade). */
-.wash-iris { --wash-start: #ecebfa; --wash-top: #eceafa; --wash-bottom: #e6e3f7; }
+/* Sage: the top of every page, an earthy green taken from the hero photo's
+   olive chairs. Runs flush up to the dark navbar (no cream fade). */
+.wash-sage { --wash-start: #e8ecdf; --wash-top: #e8ecdf; --wash-bottom: #e0e6d4; }
 .wash-cream { --wash-top: #fbf7ef; --wash-bottom: #f5eee1; }
 .wash-peach { --wash-top: #fdf1e8; --wash-bottom: #fbe7d9; }
 .wash-mint { --wash-top: #eff7f1; --wash-bottom: #e3f1e7; }
@@ -211,3 +212,48 @@ body:has(#temp-pages-root) > a.sr-only {
 .wash-lilac { --wash-top: #f8f0f8; --wash-bottom: #efe2f0; }
 .wash-blush { --wash-top: #fcf1f2; --wash-bottom: #f7e3e6; }
 .wash-butter { --wash-top: #fdf8e7; --wash-bottom: #f9efcf; }
+
+/*
+  Review marquee (src/components/reviews/review-marquee.tsx). The track holds
+  two identical copies and slides by one copy's width, so the loop is
+  seamless. Paused on hover, keyboard focus, an open review or the Pause button.
+*/
+.marquee {
+  overflow: hidden;
+  mask-image: linear-gradient(to right, transparent, #000 2.5rem, #000 calc(100% - 2.5rem), transparent);
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee-slide var(--marquee-duration, 40s) linear infinite;
+}
+.marquee:hover .marquee-track,
+.marquee:focus-within .marquee-track,
+.marquee[data-paused="true"] .marquee-track {
+  animation-play-state: paused;
+}
+@keyframes marquee-slide {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* Reduced motion: a still row to swipe, without the duplicate copy. */
+@media (prefers-reduced-motion: reduce) {
+  .marquee {
+    overflow-x: auto;
+    mask-image: none;
+    scroll-snap-type: x mandatory;
+    padding-inline: var(--gutter);
+  }
+  .marquee-track {
+    animation: none !important;
+  }
+  .marquee-track > .marquee-copy[aria-hidden="true"],
+  .marquee-toggle {
+    display: none;
+  }
+  .marquee-copy > li {
+    scroll-snap-align: start;
+  }
+}

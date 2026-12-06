@@ -29,7 +29,7 @@ export default async function SessionsPage() {
     <>
       <section
         aria-labelledby="sessions-page-title"
-        className={`py-section ${wash("iris")}`}
+        className={`py-section ${wash("sage")}`}
       >
         <Container>
           <p className="font-heading text-xs font-semibold tracking-[0.18em] text-emerald-700 uppercase">
@@ -47,7 +47,7 @@ export default async function SessionsPage() {
 
           <ul className="mt-10 grid list-none gap-6 p-0 md:grid-cols-2 lg:grid-cols-3">
             {sessions.map((session, idx) => {
-              const tone = cardTone(idx, { wash: "iris", override: session.tone });
+              const tone = cardTone(idx, { wash: "sage", override: session.tone });
               return (
                 <li key={session.slug} className="min-w-0">
                   <Card style={tone.style} className={`flex h-full flex-col p-6 ${tone.card}`}>

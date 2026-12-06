@@ -20,7 +20,7 @@ export default async function ConfirmationPage({
   const { token } = await params;
 
   return (
-    <div className={`min-h-screen py-16 md:py-24 ${wash("iris")}`}>
+    <div className={`min-h-screen py-16 md:py-24 ${wash("sage")}`}>
       <Container>
         <ConfirmationView token={token} />
       </Container>

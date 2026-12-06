@@ -20,7 +20,7 @@ export default async function BookPage() {
   const copy = content.sessionsPage;
 
   return (
-    <div className={`min-h-screen py-12 md:py-20 ${wash("iris")}`}>
+    <div className={`min-h-screen py-12 md:py-20 ${wash("sage")}`}>
       <Container>
         <SectionHeading
           eyebrow={copy.bookPageEyebrow}

@@ -32,7 +32,7 @@ export default async function ServicesPage() {
     <>
       <section
         aria-labelledby="services-page-title"
-        className={`py-section ${wash("iris")}`}
+        className={`py-section ${wash("sage")}`}
       >
         <Container>
           <div className="mx-auto max-w-3xl text-center">
@@ -56,7 +56,7 @@ export default async function ServicesPage() {
           {services.length > 0 ? (
             <div className="mt-12 grid gap-6 lg:grid-cols-2">
               {services.map((service, idx) => {
-                const theme = cardTone(idx, { wash: "iris", override: service.tone });
+                const theme = cardTone(idx, { wash: "sage", override: service.tone });
                 return (
                 <section
                   key={service.slug}

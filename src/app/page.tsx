@@ -18,6 +18,8 @@ import { BookingCta } from "@/components/home/booking-cta";
 import { cardTone } from "@/lib/card-tones";
 import { wash } from "@/lib/section-wash";
 import { rail } from "@/lib/mobile-rail";
+import { ReviewMarquee } from "@/components/reviews/review-marquee";
+import { toMarqueeReviews } from "@/lib/marquee-reviews";
 import type { Metadata } from "next";
 import { getMetadataBase } from "@/lib/env.public";
 
@@ -80,7 +82,7 @@ export default async function HomePage() {
   const approvedReviews = testimonials
     .filter((item) => item.is_approved)
     .sort((left, right) => left.sort_order - right.sort_order)
-    .slice(0, 3);
+    .slice(0, 10);
   const upcoming = upcomingEvents(events, nowMs);
   const galleryPreview = [...gallery].sort((a, b) => a.sort_order - b.sort_order).slice(0, 6);
 
@@ -125,10 +127,10 @@ export default async function HomePage() {
 
   return (
     <>
-      {/* 1. HERO — iris wash */}
+      {/* 1. HERO — sage wash */}
       <section
         aria-labelledby="home-hero-title"
-        className={`relative overflow-hidden py-10 sm:py-20 lg:py-24 ${wash("iris")}`}
+        className={`relative overflow-hidden py-10 sm:py-20 lg:py-24 ${wash("sage")}`}
       >
         <Container className="grid min-w-0 items-center gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12 xl:gap-16">
           <div className="min-w-0">
@@ -179,10 +181,10 @@ export default async function HomePage() {
         </Container>
       </section>
 
-      {/* 2. ABOUT PREVIEW — mint wash */}
+      {/* 2. ABOUT PREVIEW — peach wash */}
       <section
         aria-labelledby="home-about-title"
-        className={`py-section ${wash("mint")}`}
+        className={`py-section ${wash("peach")}`}
       >
         <Container>
           <SectionHeading
@@ -361,25 +363,12 @@ export default async function HomePage() {
                 Over {clientCount.toLocaleString("en-IN")}+ clients supported
               </p>
             ) : null}
-            <ul className={`mt-8 list-none ${rail.list} md:grid-cols-2 lg:grid-cols-3`}>
-              {approvedReviews.map((item, idx) => {
-                const tone = cardTone(idx, { wash: "lilac", offset: 10, override: item.card_tone });
-                return (
-                  <li key={item.id} className={`min-w-0 ${rail.item}`}>
-                    <figure style={tone.style} className={`flex h-full flex-col rounded-card border p-5 shadow-soft sm:p-6 ${tone.card}`}>
-                      <blockquote className="grow">
-                        <p className={`line-clamp-6 leading-relaxed [overflow-wrap:anywhere] ${tone.body}`}>
-                          {item.quote}
-                        </p>
-                      </blockquote>
-                      <figcaption className={`mt-4 border-t pt-3 font-semibold [overflow-wrap:anywhere] ${tone.divider} ${tone.link}`}>
-                        — {item.display_name || "Anonymous"}
-                      </figcaption>
-                    </figure>
-                  </li>
-                );
-              })}
-            </ul>
+            <div className="mt-6">
+              <ReviewMarquee
+                label={content.homeSections.reviewsTitle || site.home.reviewsTitle}
+                reviews={toMarqueeReviews(approvedReviews, { wash: "lilac", offset: 10 })}
+              />
+            </div>
             <Link
               href={`/reviews`}
               className="mt-8 inline-flex min-h-11 items-center font-semibold text-pink-700 underline-offset-4 hover:underline"

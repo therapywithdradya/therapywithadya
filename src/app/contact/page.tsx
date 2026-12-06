@@ -62,7 +62,7 @@ export default async function ContactPage() {
     <>
       <section
         aria-labelledby="contact-page-title"
-        className={`py-section ${wash("iris")}`}
+        className={`py-section ${wash("sage")}`}
       >
         <Container>
           <p className="font-heading text-xs font-semibold tracking-[0.18em] text-pink-700 uppercase">
@@ -200,7 +200,7 @@ export default async function ContactPage() {
       {email ? (
         <section
           aria-labelledby="contact-changes-title"
-          className={`py-section ${wash("mint")}`}
+          className={`py-section ${wash("blush")}`}
         >
           <Container>
             <SectionHeading

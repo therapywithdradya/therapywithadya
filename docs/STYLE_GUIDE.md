@@ -47,7 +47,7 @@ Each section takes a soft **wash**: `className={wash("mint")}` from `src/lib/sec
 
 | Wash | Top | Bottom | Card family it hides |
 | --- | --- | --- | --- |
-| iris (top of every page, flush to the navbar) | `#ECEAFA` | `#E6E3F7` | violet |
+| sage (top of every page, flush to the navbar; from the hero photo's olive chairs) | `#E8ECDF` | `#E0E6D4` | green |
 | cream | `#FBF7EF` | `#F5EEE1` | none |
 | peach | `#FDF1E8` | `#FBE7D9` | orange |
 | mint | `#EFF7F1` | `#E3F1E7` | green |
@@ -56,9 +56,9 @@ Each section takes a soft **wash**: `className={wash("mint")}` from `src/lib/sec
 | blush | `#FCF1F2` | `#F7E3E6` | pink |
 | butter | `#FDF8E7` | `#F9EFCF` | yellow |
 
-- Avoid putting the same wash on two sections in a row.
+- Avoid putting the same wash on two sections in a row, and don't put mint straight after sage.
 - Pass the section's wash to `cardTone({ wash })` so no card matches its background.
-- The first section of every page (and error, not-found, book and booking confirmation) uses iris, with no cream fade at the top, so the page opens on its own colour under the dark navbar.
+- The first section of every page (and error, not-found, book and booking confirmation) uses sage, with no cream fade at the top, so the page opens on its own colour under the dark navbar.
 - The black band (`bg-neutral-950`) is still used for the booking call to action and the footer.
 
 ## Card tones

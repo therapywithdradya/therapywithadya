@@ -19,9 +19,9 @@ export const metadata = marketingMetadata({
 
 
 const sectionPastels = [
-  wash("mint"),
   wash("sky"),
   wash("butter"),
+  wash("mint"),
   wash("lilac"),
   wash("blush"),
   wash("peach"),
@@ -115,7 +115,7 @@ export default async function GalleryPage() {
       <>
         <section
           aria-labelledby="gallery-page-title"
-          className={`py-section ${wash("iris")}`}
+          className={`py-section ${wash("sage")}`}
         >
           <Container>
             <p className="font-heading text-xs font-semibold tracking-[0.18em] text-pink-700 uppercase">
@@ -151,7 +151,7 @@ export default async function GalleryPage() {
     <>
       <section
         aria-labelledby="gallery-page-title"
-        className={`py-section ${wash("iris")}`}
+        className={`py-section ${wash("sage")}`}
       >
         <Container>
           <p className="font-heading text-xs font-semibold tracking-[0.18em] text-pink-700 uppercase">

@@ -23,7 +23,7 @@ export default async function TermsPage() {
   return (
     <>
       {/* Intro section — single h1 */}
-      <Section aria-labelledby="terms-page-title" className={wash("iris")}>
+      <Section aria-labelledby="terms-page-title" className={wash("sage")}>
         <Container>
           <h1
             id="terms-page-title"

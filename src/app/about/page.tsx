@@ -43,10 +43,10 @@ export default async function AboutPage() {
 
   return (
     <>
-      {/* 1. Hero — iris wash */}
+      {/* 1. Hero — sage wash */}
       <section
         aria-labelledby="about-page-title"
-        className={`py-section ${wash("iris")}`}
+        className={`py-section ${wash("sage")}`}
       >
         <Container className="grid min-w-0 items-center gap-10 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)]">
           <div className="min-w-0">
@@ -108,11 +108,11 @@ export default async function AboutPage() {
         </Container>
       </section>
 
-      {/* 2. Biography — mint wash */}
+      {/* 2. Biography — peach wash */}
       {paragraphs.length > 0 ? (
         <section
           aria-labelledby="about-biography-title"
-          className={`py-section ${wash("mint")}`}
+          className={`py-section ${wash("peach")}`}
         >
           <Container>
             <SectionHeading

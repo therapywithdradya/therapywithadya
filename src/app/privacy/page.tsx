@@ -37,7 +37,7 @@ export default async function PrivacyPage() {
       ) : null}
 
       {/* Hero / title section */}
-      <Section aria-labelledby="privacy-page-title" className={wash("iris")}>
+      <Section aria-labelledby="privacy-page-title" className={wash("sage")}>
         <Container>
           <h1
             id="privacy-page-title"
