@@ -214,46 +214,35 @@ body:has(#temp-pages-root) > a.sr-only {
 .wash-butter { --wash-top: #fdf8e7; --wash-bottom: #f9efcf; }
 
 /*
-  Review marquee (src/components/reviews/review-marquee.tsx). The track holds
-  two identical copies and slides by one copy's width, so the loop is
-  seamless. Paused on hover, keyboard focus, an open review or the Pause button.
+  Review marquee (src/components/reviews/review-marquee.tsx). The row drifts
+  by moving its scroll position from script; once the visitor takes over
+  (data-stopped) it snaps and shows a thin scrollbar like any card row.
 */
 .marquee {
-  overflow: hidden;
-  mask-image: linear-gradient(to right, transparent, #000 2.5rem, #000 calc(100% - 2.5rem), transparent);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  mask-image: linear-gradient(to right, transparent, #000 2rem, #000 calc(100% - 2rem), transparent);
 }
-.marquee-track {
-  display: flex;
-  width: max-content;
-  animation: marquee-slide var(--marquee-duration, 40s) linear infinite;
+.marquee::-webkit-scrollbar {
+  display: none;
 }
-.marquee:hover .marquee-track,
-.marquee:focus-within .marquee-track,
-.marquee[data-paused="true"] .marquee-track {
-  animation-play-state: paused;
+.marquee[data-stopped="true"] {
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: var(--gutter);
+  scrollbar-width: thin;
 }
-@keyframes marquee-slide {
-  to {
-    transform: translateX(-50%);
-  }
+.marquee[data-stopped="true"]::-webkit-scrollbar {
+  display: block;
+  height: 6px;
+}
+.marquee[data-stopped="true"] .marquee-copy > li {
+  scroll-snap-align: start;
 }
 
-/* Reduced motion: a still row to swipe, without the duplicate copy. */
+/* Reduced motion: never show the duplicate copy (the script also never drifts). */
 @media (prefers-reduced-motion: reduce) {
-  .marquee {
-    overflow-x: auto;
-    mask-image: none;
-    scroll-snap-type: x mandatory;
-    padding-inline: var(--gutter);
-  }
-  .marquee-track {
-    animation: none !important;
-  }
-  .marquee-track > .marquee-copy[aria-hidden="true"],
-  .marquee-toggle {
+  .marquee-copy[aria-hidden="true"] {
     display: none;
-  }
-  .marquee-copy > li {
-    scroll-snap-align: start;
   }
 }

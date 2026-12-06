@@ -1,7 +1,13 @@
 "use client";
 
-import { Pause, Play, Star, X } from "lucide-react";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { Star, X } from "lucide-react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
 
 export type MarqueeReview = {
   id: string;
@@ -78,10 +84,25 @@ function ReviewCard({
   );
 }
 
+/** Auto-scroll speed in pixels per second: slow enough to read. */
+const SPEED = 28;
+
+/** Idle time after the visitor lets go before the drift starts again. */
+const RESUME_AFTER_MS = 3500;
+
 /**
- * A slowly scrolling row of review cards. Pauses on hover, on keyboard focus,
- * while a review is open, and with the Pause button (WCAG 2.2.2). With reduced
- * motion it becomes a still row the visitor can swipe.
+ * Reviews that drift slowly sideways on their own. The moment a visitor
+ * takes over (swipe, sideways wheel or trackpad, scrollbar drag, a click, or
+ * keyboard focus) the drift stops and the row becomes an ordinary
+ * horizontally scrollable list. After 3.5 s without interaction it starts
+ * drifting again from where the visitor left it, unless the mouse is still
+ * over it, keyboard focus is inside it or a review is open. Hovering with a
+ * mouse pauses the drift.
+ *
+ * The drift moves the real scroll position (not a CSS transform), so the
+ * visitor picks up exactly where it was. A duplicate copy makes the loop
+ * seamless; it is removed while stopped, keeping the same position.
+ * With reduced motion the row is always a still, scrollable list.
  */
 export function ReviewMarquee({
   reviews,
@@ -90,10 +111,18 @@ export function ReviewMarquee({
   reviews: MarqueeReview[];
   label?: string;
 }) {
-  const [paused, setPaused] = useState(false);
+  const [stopped, setStopped] = useState(false);
   const [open, setOpen] = useState<MarqueeReview | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const scrollerRef = useRef<HTMLElement>(null);
+  const mainRef = useRef<HTMLUListElement>(null);
+  const cloneRef = useRef<HTMLUListElement>(null);
+  const hovering = useRef(false);
+  const restoreTo = useRef<number | null>(null);
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
+  const reducedMotion = useRef(false);
+  const resumeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Open the dialog once its content has rendered, so focus lands on Close.
   useEffect(() => {
@@ -101,10 +130,87 @@ export function ReviewMarquee({
     if (open && dialog && !dialog.open) dialog.showModal();
   }, [open]);
 
+  // Reduced motion: no drift at all.
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      reducedMotion.current = true;
+      setStopped(true);
+    }
+    return () => {
+      if (resumeTimer.current) clearTimeout(resumeTimer.current);
+    };
+  }, []);
+
+  // The drift: advance the scroll position each frame while visible, not
+  // hovered and no review is open; wrap by one copy's width.
+  useEffect(() => {
+    const scroller = scrollerRef.current;
+    if (stopped || !scroller) return;
+    let visible = true;
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry?.isIntersecting ?? true;
+    });
+    observer.observe(scroller);
+
+    let position = scroller.scrollLeft;
+    let last = performance.now();
+    let frame = requestAnimationFrame(function step(now) {
+      const dt = Math.min(0.1, (now - last) / 1000);
+      last = now;
+      const loop = (cloneRef.current?.offsetLeft ?? 0) - (mainRef.current?.offsetLeft ?? 0);
+      if (visible && !hovering.current && !dialogRef.current?.open && loop > 0) {
+        position += SPEED * dt;
+        if (position >= loop) position -= loop;
+        scroller.scrollLeft = position;
+      }
+      frame = requestAnimationFrame(step);
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+    };
+  }, [stopped]);
+
+  // After the duplicate copy is removed, keep the visitor in the same place.
+  useLayoutEffect(() => {
+    const scroller = scrollerRef.current;
+    if (stopped && scroller && restoreTo.current !== null) {
+      scroller.scrollLeft = restoreTo.current;
+      restoreTo.current = null;
+    }
+  }, [stopped]);
+
   if (reviews.length === 0) return null;
 
-  // About 7 seconds per card keeps the pace slow enough to read.
-  const duration = `${Math.max(30, reviews.length * 7)}s`;
+  /**
+   * Start the drift again once the visitor has left the row alone for a
+   * while. Checks again later if they are still hovering, have keyboard
+   * focus inside it, or have a review open.
+   */
+  const scheduleResume = () => {
+    if (resumeTimer.current) clearTimeout(resumeTimer.current);
+    if (reducedMotion.current) return;
+    resumeTimer.current = setTimeout(() => {
+      const scroller = scrollerRef.current;
+      const busy =
+        hovering.current ||
+        dialogRef.current?.open ||
+        (scroller?.matches(":focus-visible, :has(:focus-visible)") ?? false);
+      if (busy) scheduleResume();
+      else setStopped(false);
+    }, RESUME_AFTER_MS);
+  };
+
+  /** Hand control to the visitor: stop drifting, drop the duplicate copy. */
+  const takeOver = () => {
+    if (!stopped) {
+      const scroller = scrollerRef.current;
+      const loop = (cloneRef.current?.offsetLeft ?? 0) - (mainRef.current?.offsetLeft ?? 0);
+      if (scroller && loop > 0) restoreTo.current = scroller.scrollLeft % loop;
+      setStopped(true);
+    }
+    scheduleResume();
+  };
 
   const openReview = (review: MarqueeReview, trigger: HTMLButtonElement) => {
     triggerRef.current = trigger;
@@ -116,10 +222,12 @@ export function ReviewMarquee({
   const closeReview = () => {
     setOpen(null);
     triggerRef.current?.focus();
+    if (stopped) scheduleResume();
   };
 
   const track = (copy: "main" | "clone") => (
     <ul
+      ref={copy === "main" ? mainRef : cloneRef}
       className="marquee-copy flex list-none items-stretch gap-4 p-0 pr-4 sm:gap-5 sm:pr-5"
       aria-hidden={copy === "clone" ? true : undefined}
       inert={copy === "clone" ? true : undefined}
@@ -134,33 +242,51 @@ export function ReviewMarquee({
 
   return (
     <div>
-      <div className="flex justify-end">
-        <button
-          type="button"
-          onClick={() => setPaused((p) => !p)}
-          aria-pressed={paused}
-          className="marquee-toggle inline-flex min-h-10 items-center gap-2 rounded-button border border-neutral-900/15 bg-white/80 px-3.5 text-sm font-semibold text-neutral-800 transition hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900"
-        >
-          {paused ? (
-            <Play className="size-4" aria-hidden="true" />
-          ) : (
-            <Pause className="size-4" aria-hidden="true" />
-          )}
-          {paused ? "Play reviews" : "Pause reviews"}
-        </button>
-      </div>
-
       <section
-        aria-label={label}
-        className="marquee -mx-gutter mt-4"
-        data-paused={paused || open !== null ? "true" : undefined}
+        ref={scrollerRef}
+        aria-label={`${label}. Scroll sideways to browse.`}
+        tabIndex={0}
+        className="marquee relative -mx-gutter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900"
+        data-stopped={stopped ? "true" : undefined}
+        onPointerEnter={(e) => {
+          if (e.pointerType === "mouse") hovering.current = true;
+        }}
+        onPointerLeave={() => {
+          hovering.current = false;
+          if (stopped) scheduleResume();
+        }}
+        onScroll={() => {
+          // Ignore the drift's own scrolling; manual scrolling resets the wait.
+          if (stopped) scheduleResume();
+        }}
+        onBlur={() => {
+          if (stopped) scheduleResume();
+        }}
+        onPointerDown={takeOver}
+        onFocus={takeOver}
+        onKeyDown={takeOver}
+        onWheel={(e) => {
+          if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) takeOver();
+        }}
+        onTouchStart={(e) => {
+          const t = e.touches[0];
+          touchStart.current = t ? { x: t.clientX, y: t.clientY } : null;
+        }}
+        onTouchMove={(e) => {
+          const t = e.touches[0];
+          const start = touchStart.current;
+          if (!t || !start) return;
+          const dx = Math.abs(t.clientX - start.x);
+          const dy = Math.abs(t.clientY - start.y);
+          // A sideways swipe takes over; scrolling the page past it does not.
+          if (dx > 8 && dx > dy) takeOver();
+        }}
       >
-        <div className="marquee-track py-2" style={{ "--marquee-duration": duration } as CSSProperties}>
+        <div className="flex w-max px-gutter py-2">
           {track("main")}
-          {track("clone")}
+          {stopped ? null : track("clone")}
         </div>
       </section>
-
       <dialog
         ref={dialogRef}
         onClose={closeReview}
