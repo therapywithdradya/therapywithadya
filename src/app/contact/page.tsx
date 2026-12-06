@@ -8,6 +8,7 @@ import { filled, site } from "@/content/site";
 import { getSiteContent } from "@/lib/site-content.server";
 import { marketingMetadata } from "@/lib/page-metadata";
 import { cardTones } from "@/lib/card-tones";
+import { wash } from "@/lib/section-wash";
 
 const detailsTone = cardTones.lilac;
 const appointmentsTone = cardTones.parrot;
@@ -61,7 +62,7 @@ export default async function ContactPage() {
     <>
       <section
         aria-labelledby="contact-page-title"
-        className="bg-gradient-to-b from-[#FBF7EF] via-[#F7F0E3] to-[#F7F0E3] py-section"
+        className={`py-section ${wash("iris")}`}
       >
         <Container>
           <p className="font-heading text-xs font-semibold tracking-[0.18em] text-pink-700 uppercase">
@@ -78,7 +79,7 @@ export default async function ContactPage() {
           </p>
 
           <div className="mt-10 grid gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)]">
-            <Card className={`p-6 sm:p-8 ${detailsTone.card}`}>
+            <Card style={detailsTone.style} className={`p-6 sm:p-8 ${detailsTone.card}`}>
               <p className={`font-heading text-xs font-semibold tracking-[0.16em] uppercase ${detailsTone.eyebrow}`}>
                 {copy.cardEyebrow}
               </p>
@@ -165,7 +166,7 @@ export default async function ContactPage() {
               </div>
             </Card>
 
-            <Card className={`flex flex-col justify-between p-6 sm:p-8 ${appointmentsTone.card}`}>
+            <Card style={appointmentsTone.style} className={`flex flex-col justify-between p-6 sm:p-8 ${appointmentsTone.card}`}>
               <div>
                 <p className={`font-heading text-xs font-semibold tracking-[0.16em] uppercase ${appointmentsTone.eyebrow}`}>
                   {copy.appointmentsEyebrow}
@@ -199,7 +200,7 @@ export default async function ContactPage() {
       {email ? (
         <section
           aria-labelledby="contact-changes-title"
-          className="bg-gradient-to-b from-[#FAF0F1] to-[#F3E1E4] py-section border-y border-[#E3D5BC]"
+          className={`py-section ${wash("mint")}`}
         >
           <Container>
             <SectionHeading
@@ -233,7 +234,7 @@ export default async function ContactPage() {
 
       <section
         aria-labelledby="contact-safety-title"
-        className="bg-gradient-to-b from-[#F1F5EF] to-[#FAF6EE] py-section"
+        className={`py-section ${wash("sky")}`}
       >
         <Container>
           <SafetyNotice

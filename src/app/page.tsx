@@ -15,12 +15,8 @@ import { clockMs, formatDuration, formatEventDateRange } from "@/lib/format";
 import { getSiteContent } from "@/lib/site-content.server";
 import type { EventWorkshopRow } from "@/types/database";
 import { BookingCta } from "@/components/home/booking-cta";
-import {
-  cardTone,
-  reviewCardTheme,
-  serviceCardTheme,
-  toneOrders,
-} from "@/lib/card-tones";
+import { cardTone } from "@/lib/card-tones";
+import { wash } from "@/lib/section-wash";
 import type { Metadata } from "next";
 import { getMetadataBase } from "@/lib/env.public";
 
@@ -128,10 +124,10 @@ export default async function HomePage() {
 
   return (
     <>
-      {/* 1. HERO — Beige → Blush Pink */}
+      {/* 1. HERO — iris wash */}
       <section
         aria-labelledby="home-hero-title"
-        className="relative overflow-hidden bg-gradient-to-b from-[#FBF7EF] via-[#FAF0F1] to-[#F3EADB] py-14 sm:py-20 lg:py-24"
+        className={`relative overflow-hidden py-14 sm:py-20 lg:py-24 ${wash("iris")}`}
       >
         <Container className="grid min-w-0 items-center gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12 xl:gap-16">
           <div className="min-w-0">
@@ -182,10 +178,10 @@ export default async function HomePage() {
         </Container>
       </section>
 
-      {/* 2. ABOUT PREVIEW — Warm Beige */}
+      {/* 2. ABOUT PREVIEW — mint wash */}
       <section
         aria-labelledby="home-about-title"
-        className="bg-gradient-to-b from-[#F7F0E3] to-[#EFE4D0] py-section border-y border-[#E3D5BC]/60"
+        className={`py-section ${wash("mint")}`}
       >
         <Container>
           <SectionHeading
@@ -220,10 +216,10 @@ export default async function HomePage() {
         </Container>
       </section>
 
-      {/* 3. SERVICES OVERVIEW — Beige (cards rotate lilac, sage, butter, rose, white) */}
+      {/* 3. SERVICES OVERVIEW — sky wash */}
       <section
         aria-labelledby="home-services-title"
-        className="bg-gradient-to-b from-[#FDFAF4] to-[#F7F0E3] py-section"
+        className={`py-section ${wash("sky")}`}
       >
         <Container>
           <SectionHeading
@@ -236,11 +232,11 @@ export default async function HomePage() {
           {displayServices.length > 0 ? (
             <ul className="mt-8 grid list-none gap-6 p-0 sm:grid-cols-2 lg:grid-cols-3">
               {displayServices.map((service, idx) => {
-                const theme = serviceCardTheme(idx);
+                const theme = cardTone(idx, { wash: "sky", override: service.tone });
                 return (
                   <li key={service.slug} className="min-w-0">
                     <div
-                      className={`flex h-full flex-col rounded-card border p-6 shadow-soft transition hover:shadow-card ${theme.card}`}
+                      style={theme.style} className={`flex h-full flex-col rounded-card border p-6 shadow-soft transition hover:shadow-card ${theme.card}`}
                     >
                       <p className={`font-heading text-xs font-semibold tracking-[0.16em] uppercase ${theme.eyebrow}`}>
                         {service.eyebrow}
@@ -271,11 +267,11 @@ export default async function HomePage() {
         </Container>
       </section>
 
-      {/* 4. SESSION OPTIONS — Soft Sage Green */}
+      {/* 4. SESSION OPTIONS — butter wash */}
       <section
         id="sessions"
         aria-labelledby="home-sessions-title"
-        className="bg-gradient-to-b from-[#F1F5EF] to-[#E5ECE1] py-section border-y border-emerald-200/60"
+        className={`py-section ${wash("butter")}`}
       >
         <Container>
           <SectionHeading
@@ -286,10 +282,10 @@ export default async function HomePage() {
           />
           <ul className="mt-8 grid list-none gap-6 p-0 md:grid-cols-2 lg:grid-cols-3">
             {sessions.map((session, idx) => {
-              const tone = cardTone(idx, toneOrders.onSage);
+              const tone = cardTone(idx, { wash: "butter", offset: 5, override: session.tone });
               return (
                 <li key={session.slug} className="min-w-0">
-                  <div className={`flex h-full flex-col rounded-card border p-6 shadow-soft ${tone.card}`}>
+                  <div style={tone.style} className={`flex h-full flex-col rounded-card border p-6 shadow-soft ${tone.card}`}>
                     <div className="flex items-center justify-between gap-2">
                       <span className={`font-heading text-xs font-semibold tracking-[0.16em] uppercase ${tone.eyebrow}`}>
                         {session.durationLabel ?? formatDuration(session.durationMinutes)}
@@ -346,11 +342,11 @@ export default async function HomePage() {
         bookLabel={content.brand.bookLabel}
       />
 
-      {/* 6. REVIEWS PREVIEW — Soft Blush Pink */}
+      {/* 6. REVIEWS PREVIEW — lilac wash */}
       {approvedReviews.length > 0 ? (
         <section
           aria-labelledby="home-reviews-title"
-          className="bg-gradient-to-b from-[#FCF6F6] to-[#F6E8EA] py-section"
+          className={`py-section ${wash("lilac")}`}
         >
           <Container>
             <SectionHeading
@@ -366,10 +362,10 @@ export default async function HomePage() {
             ) : null}
             <ul className="mt-8 grid list-none gap-6 p-0 lg:grid-cols-3">
               {approvedReviews.map((item, idx) => {
-                const tone = reviewCardTheme(idx);
+                const tone = cardTone(idx, { wash: "lilac", offset: 10, override: item.card_tone });
                 return (
                   <li key={item.id} className="min-w-0">
-                    <figure className={`flex h-full flex-col rounded-card border p-6 shadow-soft ${tone.card}`}>
+                    <figure style={tone.style} className={`flex h-full flex-col rounded-card border p-6 shadow-soft ${tone.card}`}>
                       <blockquote className="grow">
                         <p className={`line-clamp-6 leading-relaxed [overflow-wrap:anywhere] ${tone.body}`}>
                           {item.quote}
@@ -393,10 +389,10 @@ export default async function HomePage() {
         </section>
       ) : null}
 
-      {/* 7. EVENTS PREVIEW — Warm Beige */}
+      {/* 7. EVENTS PREVIEW — peach wash */}
       <section
         aria-labelledby="home-events-title"
-        className="bg-gradient-to-b from-[#FBF7EF] to-[#F1E6D2] py-section border-y border-[#E3D5BC]/60"
+        className={`py-section ${wash("peach")}`}
       >
         <Container>
           <SectionHeading
@@ -411,7 +407,7 @@ export default async function HomePage() {
           ) : (
             <ul className="mt-8 grid list-none gap-6 p-0 md:grid-cols-2">
               {upcoming.map((event, idx) => {
-                const tone = cardTone(idx, toneOrders.onBeige);
+                const tone = cardTone(idx, { wash: "peach", offset: 14, override: event.card_tone });
                 const when = formatEventDateRange(
                   event.starts_at,
                   event.ends_at,
@@ -419,7 +415,7 @@ export default async function HomePage() {
                 );
                 return (
                   <li key={event.id} className="min-w-0">
-                    <div className={`h-full rounded-card border p-6 shadow-soft ${tone.card}`}>
+                    <div style={tone.style} className={`h-full rounded-card border p-6 shadow-soft ${tone.card}`}>
                       <Badge className={tone.badge}>
                         {event.kind === "workshop" ? "Workshop" : "Event"}
                       </Badge>
@@ -454,10 +450,10 @@ export default async function HomePage() {
         </Container>
       </section>
 
-      {/* 8. GALLERY PREVIEW — Blush Pink */}
+      {/* 8. GALLERY PREVIEW — blush wash */}
       <section
         aria-labelledby="home-gallery-title"
-        className="bg-gradient-to-b from-[#FAF0F1] to-[#F3E1E4] py-section"
+        className={`py-section ${wash("blush")}`}
       >
         <Container>
           <SectionHeading
@@ -496,10 +492,10 @@ export default async function HomePage() {
         </Container>
       </section>
 
-      {/* 9. CONTACT SECTION — Warm Beige to Light Blue */}
+      {/* 9. CONTACT SECTION — sky wash */}
       <section
         aria-labelledby="home-contact-title"
-        className="bg-gradient-to-b from-[#F7F0E3] to-[#F3EADB] py-section border-t border-[#E3D5BC]"
+        className={`py-section ${wash("sky")}`}
       >
         <Container>
           <SectionHeading

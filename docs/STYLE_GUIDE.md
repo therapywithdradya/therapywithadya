@@ -4,8 +4,8 @@ The site uses the design that was reviewed as Demo 6 ("Bloom & Hope"): a warm be
 
 Where things live:
 
-- Theme tokens, card tone tokens (`--color-tone-*`) and the re-pointed `pink-*` and `emerald-*` scales: `src/app/globals.css`.
-- Card tones and their rotation: `src/lib/card-tones.ts`.
+- Theme tokens, section washes and the re-pointed `pink-*` and `emerald-*` scales: `src/app/globals.css`.
+- Card tones (18 colours plus white) and their rotation: `src/lib/card-tones.ts`. Section wash helper: `src/lib/section-wash.ts`.
 - Header, footer and booking band: `src/components/site-header.tsx`, `src/components/site-footer.tsx`, `src/components/home/booking-cta.tsx`.
 
 ## Theme tokens
@@ -43,49 +43,75 @@ Tailwind's stock pink is a cool magenta that clashes with the beige, so `globals
 
 ## Section backgrounds
 
-Sections alternate soft vertical gradients rather than flat colours:
+Each section takes a soft **wash**: `className={wash("mint")}` from `src/lib/section-wash.ts`. A wash fades from the page cream (`#FBF7EF`) into its tint and back out again, so neighbouring sections blend instead of meeting in a hard band. Washes rotate down every page:
 
-- Beige hero: `from-[#FBF7EF] via-[#F7F0E3] to-[#F7F0E3]`. Used at the top of inner pages, privacy, terms, not-found and error.
-- Beige to blush: `from-[#FBF7EF] via-[#FAF0F1] to-[#F1F5EF]`. Used on book, booking confirmation and admin.
-- Sage tints (`#F1F5EF` to `#E5ECE1`) and blush tints (`#FAF0F1` to `#F3E1E4`) for alternate sections.
-- Black band (`bg-neutral-950`, white heading, `neutral-300` body) for the booking call to action and the footer.
+| Wash | Top | Bottom | Card family it hides |
+| --- | --- | --- | --- |
+| iris (top of every page, flush to the navbar) | `#ECEAFA` | `#E6E3F7` | violet |
+| cream | `#FBF7EF` | `#F5EEE1` | none |
+| peach | `#FDF1E8` | `#FBE7D9` | orange |
+| mint | `#EFF7F1` | `#E3F1E7` | green |
+| sky | `#EFF4FB` | `#E3ECF7` | blue |
+| lilac | `#F8F0F8` | `#EFE2F0` | magenta |
+| blush | `#FCF1F2` | `#F7E3E6` | pink |
+| butter | `#FDF8E7` | `#F9EFCF` | yellow |
+
+- Avoid putting the same wash on two sections in a row.
+- Pass the section's wash to `cardTone({ wash })` so no card matches its background.
+- The first section of every page (and error, not-found, book and booking confirmation) uses iris, with no cream fade at the top, so the page opens on its own colour under the dark navbar.
+- The black band (`bg-neutral-950`) is still used for the booking call to action and the footer.
 
 ## Card tones
 
-Every card-like surface takes one tone from `cardTones` in `src/lib/card-tones.ts`. A tone gives the background and border plus matching eyebrow, title, body, divider, link, chip, badge, button, price and star classes, so a green card gets green accents and a green button. The colours are `--color-tone-*` tokens in `globals.css` (used as `bg-tone-parrot`, `border-tone-parrot-line` and so on).
+Every card-like surface takes one of 18 soft tones plus white, from `src/lib/card-tones.ts`.
 
-| Tone | Background | Border | Eyebrow | Button | Buttons and links |
-| --- | --- | --- | --- | --- | --- |
-| lilac | `#e3d5ec` | `#ccb6db` | `#6B4A7A` | `#6B4A7A` | `#5E3F6D` |
-| lavender | `#d4d0f0` | `#b8b3e2` | `#4F4585` | `#574A8C` | `#433A73` |
-| parrot | `#cdeab1` | `#a7d27a` | `#3F6B1A` | `#467620` | `#335A14` |
-| butter | `#f6e0a3` | `#dec172` | `#6E4F12` | `#80531A` | `#634710` |
-| rose | `#f0d2d8` | `#ddb0ba` | `#8E4658` (`pink-700`) | `#8E4658` | `#733949` (`pink-800`) |
-| white | `#FFFFFF` | `#EADCC6` | `#8E4658` (`pink-700`) | `#171717` (black) | `#733949` (`pink-800`) |
+- **What a tone is:** plain hex data. `tone.style` sets CSS variables (`--tone-bg`, `--tone-line`, `--tone-ink`, `--tone-strong`…) on the card's outer element. The shared class strings (`tone.card`, `tone.eyebrow`, `tone.button`, `tone.primaryButton`, `tone.chip`, `tone.star`…) read those variables.
+- **Using it:** always set both: `<div style={tone.style} className={`... ${tone.card}`}>`.
 
-Contrast on each card background (WCAG 2.2 AA): body text `#404040` 6.95:1 or more, eyebrows 4.81:1 or more, parrot and butter chip labels 5.05:1 or more, white button text 5.42:1 or more, decorative stars 3.45:1 or more.
+| Tone | Family | Background | Ink (eyebrow, links) | Solid button |
+| --- | --- | --- | --- | --- |
+| Blush | pink | `#F6D9DE` | `#883F4B` | `#AB4F5F` |
+| Coral | pink | `#F8D3CC` | `#843E31` | `#AB5140` |
+| Peach | orange | `#FADCC8` | `#7C4B29` | `#9B5D34` |
+| Apricot | amber | `#FBE3B6` | `#705522` | `#876629` |
+| Sand | amber | `#EFE2CF` | `#685538` | `#806845` |
+| Butter | yellow | `#F6E7A6` | `#675A23` | `#7B6C2A` |
+| Pistachio | lime | `#E3EFC6` | `#536130` | `#617239` |
+| Parrot green | lime | `#DDEDB0` | `#515F2B` | `#627234` |
+| Sage | green | `#DCE6CF` | `#4C5E33` | `#5D743E` |
+| Mint | green | `#CDEBD3` | `#35623E` | `#40774B` |
+| Seafoam | teal | `#C9E9E2` | `#335E55` | `#3F766A` |
+| Aqua | teal | `#CBE6EE` | `#375C67` | `#447280` |
+| Sky | blue | `#D3E2F5` | `#39587E` | `#476E9E` |
+| Mist | blue | `#DFE3E8` | `#405977` | `#4F6E94` |
+| Periwinkle | violet | `#D7DAF4` | `#474E90` | `#5D65AF` |
+| Lavender | violet | `#E0D6F2` | `#5E4787` | `#785DAA` |
+| Lilac | magenta | `#EAD5EC` | `#734077` | `#94539A` |
+| Orchid | magenta | `#F0D3E6` | `#774064` | `#9C5483` |
+| White | neutral | `#FFFFFF` | `#733949` | `#171717` |
 
-Order (client request, December 2026): **lilac → parrot → butter → rose → lavender → white**, then repeat (purple → green → yellow → pink → purple → white). The two purples are different shades, lilac then a cooler lavender, so every card in a cycle has its own colour.
+**Contrast** (WCAG 2.2 AA), checked for every tone by `src/lib/card-tones.test.ts`:
+- body `#404040` on the card: 7.4:1 or more,
+- ink on the card: 5.5:1 or more,
+- white on the solid button: 5.2:1 or more,
+- stars: 3.4:1 or more,
+- companion labels on any card: 4.5:1 or more.
 
-- `toneOrders.onBeige` and `toneOrders.services` use the full sequence. The sessions page uses it too, because its cards sit on the beige part of the gradient.
-- Sections with a tinted background drop the card tone closest to it, otherwise that card disappears into the section (parrot green on a sage section is 1.02:1). With one tone gone, these rotations run 8 steps so the two purples stay 4 apart:
-  - `toneOrders.onSage`: lilac → butter → rose → white → lavender → butter → rose → white.
-  - `toneOrders.onRose` and `toneOrders.reviews`: lilac → parrot → butter → white → lavender → parrot → butter → white.
-- In 1-column and 3-column grids no card shares a colour family with the card beside, above or below it. The one exception: in a 2-column grid of seven or more cards on beige, card 5 (lavender) sits above card 7 (lilac). That's the same family in a different shade, and no 2-column grid on the site has that many cards today.
-- Use `cardTone(index, order)`, `serviceCardTheme(index)` or `reviewCardTheme(index)` rather than hard-coding card colours. New cards pick up the order automatically.
+**Rotation.** `cardTone(index, { wash, offset, override })` steps through `toneOrder`. The order was found by search so that:
+- side-by-side cards are at least two steps apart on the colour wheel,
+- the card directly below in a 2 or 3-column grid is never the same family,
+- both rules still hold after a wash hides its family.
 
-Companion accents (`tone.companion`) thread parrot green and butter beige through every card, whatever its background. The services page uses them for the hook callout and the topic chips:
+Give each section on a page a different `offset`, so sections don't all open with the same colour. Never hard-code card colours.
 
-| Card | Hook callout and first chip group | Second chip group |
-| --- | --- | --- |
-| lilac | parrot | butter |
-| parrot | butter | white |
-| butter | parrot | white |
-| rose | parrot | butter |
-| lavender | butter | parrot |
-| white | parrot | butter |
+**Admin choice.** Clients can pick a card's colour in the admin panel, or leave it on Auto. A chosen colour overrides the rotation.
+- Services, sessions, and the about page's work cards, approaches and qualifications store it as a `tone` field in site content.
+- Reviews and events store it in a `card_tone` column, added by `supabase/migrations/0006_card_tone.sql`.
+- Pass it as `override` to `cardTone`.
 
-Chip-group labels take the matching colour: `#335A14` for parrot, `#6E4F12` for butter. Both pass AA on every card (5.05:1 or more).
+**Companion accents** (`tone.companion`): the services page's hook callout and topic chips use two other tones, so every card carries a little green and a little warmth.
+- First companion: parrot green, or sky on green, lime and teal cards.
+- Second companion: butter, or lavender on yellow, amber and orange cards.
 
 ## Type
 
@@ -112,9 +138,10 @@ Chip-group labels take the matching colour: `#335A14` for parrot, `#6E4F12` for 
 
 ## Header
 
-- Sticky, 64px tall (72px from `sm`), translucent beige (`bg-[#FAF6EE]/92`) with backdrop blur, a sand bottom border and the nav shadow.
-- Desktop (from `lg`, 1024px): site name at the left, then text links. The current link sits in a blush pill (`bg-[#F3E1E4] text-pink-700`), and hover shows a lighter blush. A black "Book a session" button sits at the right.
-- Phones and tablets (below `lg`): the black book button plus a menu button, both at least 40px tall. The menu opens as a beige drawer below the header and closes on navigation.
+- Sticky, 64px tall (72px from `sm`), near-black (`bg-neutral-950`) with white text, so it never blends with a section wash.
+- Desktop (from `lg`, 1024px): site name at the left, then text links in `neutral-300` (white on hover, over `white/10`). The current link sits in a blush pill (`bg-[#F6D9DE] text-neutral-900`). A white "Book a session" button sits at the right (blush on hover).
+- Phones and tablets (below `lg`): the white book button plus a menu button, both at least 40px tall. The menu opens as a dark drawer below the header and closes on navigation.
+- Focus rings in the header are white, to stay visible on the dark background.
 - Anything sticky below the header (such as the admin tab bar) offsets by `top-16 sm:top-[4.5rem]`.
 
 ## Footer
@@ -141,5 +168,5 @@ Chip-group labels take the matching colour: `#335A14` for parrot, `#6E4F12` for 
 
 - Use the tokens, the pink and emerald scales, and the card tones. Do not add Tailwind's stock magenta pinks or bright greens.
 - Do not use `pink-300` to `pink-500` as text on light backgrounds, because it fails contrast.
-- Do not put two cards with the same tone next to each other.
+- Do not put two cards with the same tone next to each other. `cardTone` handles this; a client's admin choice may override it.
 - Do not reuse any wording, photographs or branding from the anchor & sage reference.

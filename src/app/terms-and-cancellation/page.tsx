@@ -1,3 +1,4 @@
+import { wash } from "@/lib/section-wash";
 import Link from "next/link";
 import { SafetyNotice } from "@/components/common/safety-notice";
 import { PolicySummary } from "@/components/policy/PolicySummary";
@@ -22,7 +23,7 @@ export default async function TermsPage() {
   return (
     <>
       {/* Intro section — single h1 */}
-      <Section aria-labelledby="terms-page-title" className="bg-gradient-to-b from-[#FBF7EF] via-[#F7F0E3] to-[#F7F0E3]">
+      <Section aria-labelledby="terms-page-title" className={wash("iris")}>
         <Container>
           <h1
             id="terms-page-title"

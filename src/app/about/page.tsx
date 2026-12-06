@@ -7,7 +7,8 @@ import { SiteImage } from "@/components/ui/SiteImage";
 import { filled, site } from "@/content/site";
 import { getSiteContent } from "@/lib/site-content.server";
 import { BookingCta } from "@/components/home/booking-cta";
-import { cardTone, cardTones, toneOrders } from "@/lib/card-tones";
+import { cardTone, cardTones } from "@/lib/card-tones";
+import { wash } from "@/lib/section-wash";
 
 /** Single feature cards: each a different tone from its section and its neighbours. */
 const biographyTone = cardTones.lavender;
@@ -41,10 +42,10 @@ export default async function AboutPage() {
 
   return (
     <>
-      {/* 1. Hero — Beige to Blush Pink */}
+      {/* 1. Hero — iris wash */}
       <section
         aria-labelledby="about-page-title"
-        className="bg-gradient-to-b from-[#FBF7EF] via-[#FAF0F1] to-[#F7F0E3] py-section"
+        className={`py-section ${wash("iris")}`}
       >
         <Container className="grid min-w-0 items-center gap-10 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)]">
           <div className="min-w-0">
@@ -106,11 +107,11 @@ export default async function AboutPage() {
         </Container>
       </section>
 
-      {/* 2. Biography — Warm Beige */}
+      {/* 2. Biography — mint wash */}
       {paragraphs.length > 0 ? (
         <section
           aria-labelledby="about-biography-title"
-          className="bg-gradient-to-b from-[#F7F0E3] to-[#EFE4D0] py-section border-y border-[#E3D5BC]/60"
+          className={`py-section ${wash("mint")}`}
         >
           <Container>
             <SectionHeading
@@ -119,7 +120,7 @@ export default async function AboutPage() {
               title={about.biographyTitle}
               className="mx-auto text-center"
             />
-            <Card className={`mx-auto mt-8 max-w-4xl p-6 sm:p-10 ${biographyTone.card}`}>
+            <Card style={biographyTone.style} className={`mx-auto mt-8 max-w-4xl p-6 sm:p-10 ${biographyTone.card}`}>
               <div className={`space-y-4 leading-relaxed ${biographyTone.body}`}>
                 {paragraphs.map((paragraph, index) => {
                   if (index === 0) {
@@ -154,11 +155,11 @@ export default async function AboutPage() {
         </section>
       ) : null}
 
-      {/* 3. Professional Work — Warm Beige */}
+      {/* 3. Professional Work — sky wash */}
       {professionalWork.length > 0 ? (
         <section
           aria-labelledby="about-work-title"
-          className="bg-gradient-to-b from-[#F7F0E3] to-[#EFE4D0] py-section"
+          className={`py-section ${wash("sky")}`}
         >
           <Container>
             <SectionHeading
@@ -169,9 +170,9 @@ export default async function AboutPage() {
             />
             <div className="mt-8 grid gap-6 md:grid-cols-2">
               {professionalWork.map((item, i) => {
-                const tone = cardTone(i, toneOrders.onBeige);
+                const tone = cardTone(i, { wash: "sky", offset: 2, override: item.tone });
                 return (
-                  <Card key={i} className={`flex h-full flex-col p-6 sm:p-7 ${tone.card}`}>
+                  <Card key={i} style={tone.style} className={`flex h-full flex-col p-6 sm:p-7 ${tone.card}`}>
                     <p className={`font-heading text-xs font-semibold tracking-[0.16em] uppercase ${tone.eyebrow}`}>
                       {item.eyebrow}
                     </p>
@@ -186,11 +187,11 @@ export default async function AboutPage() {
         </section>
       ) : null}
 
-      {/* 4. Research Papers — Soft Sage Green */}
+      {/* 4. Research Papers — butter wash */}
       {researchPapers.length > 0 ? (
         <section
           aria-labelledby="about-research-title"
-          className="bg-gradient-to-b from-[#F1F5EF] to-[#E5ECE1] py-section border-y border-emerald-200/60"
+          className={`py-section ${wash("butter")}`}
         >
           <Container>
             <SectionHeading
@@ -201,10 +202,10 @@ export default async function AboutPage() {
             />
             <ul className="mt-8 grid list-none gap-6 p-0 md:grid-cols-3">
               {researchPapers.map((paper, i) => {
-                const tone = cardTone(i, toneOrders.onSage);
+                const tone = cardTone(i, { wash: "butter", offset: 7 });
                 return (
                   <li key={i} className="min-w-0">
-                    <Card className={`flex h-full flex-col justify-between p-6 ${tone.card}`}>
+                    <Card style={tone.style} className={`flex h-full flex-col justify-between p-6 ${tone.card}`}>
                       <span className={`font-heading text-xs font-semibold tracking-[0.16em] uppercase ${tone.eyebrow}`}>
                         Published Study 0{i + 1}
                       </span>
@@ -220,11 +221,11 @@ export default async function AboutPage() {
         </section>
       ) : null}
 
-      {/* 5. Certifications & Concerns Supported — Blush Pink */}
+      {/* 5. Certifications & Concerns Supported — lilac wash */}
       {concernsSupported.length > 0 || filled(about.certificationsSummary) ? (
         <section
           aria-labelledby="about-certifications-title"
-          className="bg-gradient-to-b from-[#FCF6F6] to-[#F6E8EA] py-section"
+          className={`py-section ${wash("lilac")}`}
         >
           <Container>
             <SectionHeading
@@ -232,7 +233,7 @@ export default async function AboutPage() {
               eyebrow={about.certificationsEyebrow}
               title={about.certificationsTitle}
             />
-            <Card className={`mt-8 p-6 sm:p-8 ${certificationsTone.card}`}>
+            <Card style={certificationsTone.style} className={`mt-8 p-6 sm:p-8 ${certificationsTone.card}`}>
               <p className="text-lead font-medium text-neutral-900 [overflow-wrap:anywhere]">
                 {about.certificationsSummary}
               </p>
@@ -268,11 +269,11 @@ export default async function AboutPage() {
         </section>
       ) : null}
 
-      {/* 6. Approaches — Blush Pink */}
+      {/* 6. Approaches — blush wash */}
       {approaches.length > 0 ? (
         <section
           aria-labelledby="about-approaches-title"
-          className="bg-gradient-to-b from-[#FAF0F1] to-[#F3E1E4] py-section border-y border-[#E3D5BC]"
+          className={`py-section ${wash("blush")}`}
         >
           <Container>
             <SectionHeading
@@ -284,9 +285,9 @@ export default async function AboutPage() {
             />
             <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {approaches.map((app, i) => {
-                const tone = cardTone(i, toneOrders.onRose);
+                const tone = cardTone(i, { wash: "blush", offset: 11, override: app.tone });
                 return (
-                  <Card key={i} className={`p-5 ${tone.card}`}>
+                  <Card key={i} style={tone.style} className={`p-5 ${tone.card}`}>
                     <h3 className={`font-heading text-base font-semibold [overflow-wrap:anywhere] ${tone.title}`}>
                       {app.name}
                     </h3>
@@ -299,11 +300,11 @@ export default async function AboutPage() {
         </section>
       ) : null}
 
-      {/* 7. Qualifications & Philosophy — Light Beige */}
+      {/* 7. Qualifications & Philosophy — peach wash */}
       {qualifications.length > 0 || approach ? (
         <section
           aria-labelledby="about-qualifications-title"
-          className="bg-gradient-to-b from-[#FBF7EF] to-[#F1E6D2] py-section"
+          className={`py-section ${wash("peach")}`}
         >
           <Container>
             <div className="grid gap-8 lg:grid-cols-2">
@@ -315,26 +316,29 @@ export default async function AboutPage() {
                     title={about.qualificationsTitle}
                   />
                   <ul className="mt-6 grid list-none gap-3 p-0 sm:grid-cols-2">
-                    {qualifications.map((item) => (
-                      <li
-                        key={`${item.title}-${item.issuer ?? ""}`}
-                        className="rounded-card border border-[#E3D5BC]/80 bg-white/90 p-4 shadow-soft [overflow-wrap:anywhere]"
-                      >
-                        <p className="font-heading text-sm font-semibold text-neutral-900">{item.title}</p>
-                        {filled(item.subtitle) ? (
-                          <p className="mt-1 text-xs font-medium text-pink-700">
-                            {item.subtitle.trim()}
-                          </p>
-                        ) : filled(item.issuer) && item.issuer !== item.title ? (
-                          <p className="mt-1 text-xs font-medium text-pink-700">{item.issuer.trim()}</p>
-                        ) : null}
-                        {filled(item.description) ? (
-                          <p className="mt-1.5 text-xs leading-relaxed text-neutral-600">
-                            {item.description.trim()}
-                          </p>
-                        ) : null}
-                      </li>
-                    ))}
+                    {qualifications.map((item, i) => {
+                      const tone = cardTone(i, { wash: "peach", offset: 15, override: item.tone });
+                      return (
+                        <li
+                          key={`${item.title}-${item.issuer ?? ""}`}
+                          style={tone.style} className={`rounded-card border p-4 shadow-soft [overflow-wrap:anywhere] ${tone.card}`}
+                        >
+                          <p className="font-heading text-sm font-semibold text-neutral-900">{item.title}</p>
+                          {filled(item.subtitle) ? (
+                            <p className={`mt-1 text-xs font-medium ${tone.eyebrow}`}>
+                              {item.subtitle.trim()}
+                            </p>
+                          ) : filled(item.issuer) && item.issuer !== item.title ? (
+                            <p className={`mt-1 text-xs font-medium ${tone.eyebrow}`}>{item.issuer.trim()}</p>
+                          ) : null}
+                          {filled(item.description) ? (
+                            <p className={`mt-1.5 text-xs leading-relaxed ${tone.body}`}>
+                              {item.description.trim()}
+                            </p>
+                          ) : null}
+                        </li>
+                      );
+                    })}
                   </ul>
                 </div>
               ) : null}
@@ -346,7 +350,7 @@ export default async function AboutPage() {
                     eyebrow={about.philosophyEyebrow}
                     title={about.philosophyTitle}
                   />
-                  <Card className={`mt-6 p-6 sm:p-8 ${approachTone.card}`}>
+                  <Card style={approachTone.style} className={`mt-6 p-6 sm:p-8 ${approachTone.card}`}>
                     <p className={`border-l-2 pl-5 leading-relaxed [overflow-wrap:anywhere] ${approachTone.accentBorder} ${approachTone.body}`}>
                       {approach}
                     </p>

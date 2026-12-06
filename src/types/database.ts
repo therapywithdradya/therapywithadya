@@ -79,6 +79,8 @@ export type TestimonialRow = {
   is_approved: boolean;
   sort_order: number;
   created_at: string;
+  /** Card colour picked in admin (a ToneName), or null for the automatic rotation. Added in 0006_card_tone.sql. */
+  card_tone?: string | null;
 };
 
 export type EventWorkshopRow = {
@@ -93,6 +95,8 @@ export type EventWorkshopRow = {
   image_path: string | null;
   is_published: boolean;
   created_at: string;
+  /** Card colour picked in admin (a ToneName), or null for the automatic rotation. Added in 0006_card_tone.sql. */
+  card_tone?: string | null;
 };
 
 export type GalleryItemRow = {

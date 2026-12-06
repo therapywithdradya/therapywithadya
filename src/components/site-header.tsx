@@ -32,13 +32,13 @@ export function SiteHeader({
 
   return (
     <>
-      {/* Main Site Header (Beige / Black / Pink) */}
-      <header className="sticky top-0 z-40 border-b border-[#E3D5BC]/80 bg-[#FAF6EE]/92 backdrop-blur-md shadow-[0_2px_14px_rgba(17,17,17,0.06)]">
+      {/* Main Site Header: near-black, so it never blends with a section wash */}
+      <header className="sticky top-0 z-40 border-b border-white/10 bg-neutral-950 text-white shadow-[0_2px_14px_rgba(17,17,17,0.18)]">
         <div className="mx-auto flex max-w-[75rem] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8 h-16 sm:h-[4.5rem]">
           <Link
             href="/"
             aria-current={isHome ? "page" : undefined}
-            className="font-heading text-base sm:text-lg font-bold tracking-tight text-neutral-800 hover:text-pink-700 transition shrink-0"
+            className="rounded-md font-heading text-base sm:text-lg font-bold tracking-tight text-white hover:text-[#F6D9DE] transition shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           >
             {siteName}
           </Link>
@@ -52,10 +52,10 @@ export function SiteHeader({
                   key={item.href}
                   href={item.href}
                   aria-current={active ? "page" : undefined}
-                  className={`rounded-lg px-3 py-2 text-sm font-medium transition ${
+                  className={`rounded-lg px-3 py-2 text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
                     active
-                      ? "bg-[#F3E1E4] text-pink-700 font-semibold"
-                      : "text-neutral-600 hover:bg-[#FAF0F1] hover:text-pink-700"
+                      ? "bg-[#F6D9DE] text-neutral-900 font-semibold"
+                      : "text-neutral-300 hover:bg-white/10 hover:text-white"
                   }`}
                 >
                   {item.label}
@@ -64,7 +64,7 @@ export function SiteHeader({
             })}
             <Link
               href={bookHref}
-              className="ml-2 inline-flex items-center justify-center rounded-xl bg-neutral-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-black transition"
+              className="ml-2 inline-flex items-center justify-center rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-neutral-900 shadow-sm hover:bg-[#F6D9DE] transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
               {bookLabel}
             </Link>
@@ -74,7 +74,7 @@ export function SiteHeader({
           <div className="flex items-center gap-2 lg:hidden">
             <Link
               href={bookHref}
-              className="inline-flex min-h-10 items-center justify-center rounded-xl bg-neutral-900 px-3.5 py-2 text-xs font-semibold sm:text-sm text-white shadow-sm hover:bg-black transition"
+              className="inline-flex min-h-10 items-center justify-center rounded-xl bg-white px-3.5 py-2 text-xs font-semibold sm:text-sm text-neutral-900 shadow-sm hover:bg-[#F6D9DE] transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
               {bookLabel}
             </Link>
@@ -83,7 +83,7 @@ export function SiteHeader({
               onClick={() => setOpenPath(open ? null : pathname)}
               aria-expanded={open}
               aria-label={open ? "Close menu" : "Open menu"}
-              className="inline-flex size-10 items-center justify-center rounded-xl border border-[#E3D5BC] bg-white text-neutral-700 hover:bg-pink-50"
+              className="inline-flex size-10 items-center justify-center rounded-xl border border-white/20 bg-white/5 text-white hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
               {open ? <X className="size-5" /> : <Menu className="size-5" />}
             </button>
@@ -94,15 +94,15 @@ export function SiteHeader({
         {open ? (
           <nav
             aria-label="Mobile Primary"
-            className="border-t border-[#E3D5BC] bg-[#FAF6EE] px-4 py-4 sm:px-6 lg:hidden"
+            className="border-t border-white/10 bg-neutral-950 px-4 py-4 sm:px-6 lg:hidden"
           >
             <ul className="space-y-1">
               <li>
                 <Link
                   href="/"
                   aria-current={isHome ? "page" : undefined}
-                  className={`block rounded-xl px-4 py-2.5 text-sm font-medium ${
-                    isHome ? "bg-[#F3E1E4] text-pink-700 font-semibold" : "text-neutral-700"
+                  className={`block rounded-xl px-4 py-2.5 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
+                    isHome ? "bg-[#F6D9DE] text-neutral-900 font-semibold" : "text-neutral-200 hover:bg-white/10"
                   }`}
                 >
                   Home
@@ -115,8 +115,8 @@ export function SiteHeader({
                     <Link
                       href={item.href}
                       aria-current={active ? "page" : undefined}
-                      className={`block rounded-xl px-4 py-2.5 text-sm font-medium ${
-                        active ? "bg-[#F3E1E4] text-pink-700 font-semibold" : "text-neutral-700 hover:bg-pink-50/70"
+                      className={`block rounded-xl px-4 py-2.5 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
+                        active ? "bg-[#F6D9DE] text-neutral-900 font-semibold" : "text-neutral-200 hover:bg-white/10"
                       }`}
                     >
                       {item.label}

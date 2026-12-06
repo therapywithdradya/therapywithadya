@@ -1,3 +1,4 @@
+import { wash } from "@/lib/section-wash";
 import { GalleryLightbox } from "@/components/gallery/gallery-lightbox";
 import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
@@ -18,11 +19,12 @@ export const metadata = marketingMetadata({
 
 
 const sectionPastels = [
-  "bg-gradient-to-b from-[#FDFAF4] to-[#F7F0E3]",
-  "bg-gradient-to-b from-[#F7F0E3] to-[#EFE4D0]",
-  "bg-gradient-to-b from-[#F1F5EF] to-[#E5ECE1]",
-  "bg-gradient-to-b from-[#FCF6F6] to-[#F6E8EA]",
-  "bg-gradient-to-b from-[#FAF0F1] to-[#F3E1E4]",
+  wash("mint"),
+  wash("sky"),
+  wash("butter"),
+  wash("lilac"),
+  wash("blush"),
+  wash("peach"),
 ];
 
 function formatCategoryTitle(category: string): string {
@@ -113,7 +115,7 @@ export default async function GalleryPage() {
       <>
         <section
           aria-labelledby="gallery-page-title"
-          className="bg-gradient-to-b from-[#FBF7EF] to-[#F8ECEE] py-section"
+          className={`py-section ${wash("iris")}`}
         >
           <Container>
             <p className="font-heading text-xs font-semibold tracking-[0.18em] text-pink-700 uppercase">
@@ -149,7 +151,7 @@ export default async function GalleryPage() {
     <>
       <section
         aria-labelledby="gallery-page-title"
-        className="bg-gradient-to-b from-[#FBF7EF] to-[#F8ECEE] py-section"
+        className={`py-section ${wash("iris")}`}
       >
         <Container>
           <p className="font-heading text-xs font-semibold tracking-[0.18em] text-pink-700 uppercase">

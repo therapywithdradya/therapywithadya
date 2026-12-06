@@ -1,3 +1,5 @@
+import type { ToneName } from "@/lib/card-tones";
+
 export type EditableServiceItem = {
   slug: string;
   eyebrow: string;
@@ -13,6 +15,8 @@ export type EditableServiceItem = {
   metaNote?: string;
   href?: string;
   linkLabel?: string;
+  /** Card colour picked in admin; leave unset for the automatic rotation. */
+  tone?: ToneName;
 };
 
 export type EditableSessionItem = {
@@ -25,11 +29,15 @@ export type EditableSessionItem = {
   durationLabel?: string;
   bufferMinutes: number;
   pricePaise: number;
+  /** Card colour picked in admin; leave unset for the automatic rotation. */
+  tone?: ToneName;
 };
 
 export type EditableApproachItem = {
   name: string;
   desc: string;
+  /** Card colour picked in admin; leave unset for the automatic rotation. */
+  tone?: ToneName;
 };
 
 export type EditableQualificationItem = {
@@ -37,11 +45,15 @@ export type EditableQualificationItem = {
   issuer?: string;
   subtitle?: string;
   description?: string;
+  /** Card colour picked in admin; leave unset for the automatic rotation. */
+  tone?: ToneName;
 };
 
 export type EditableWorkCard = {
   eyebrow: string;
   description: string;
+  /** Card colour picked in admin; leave unset for the automatic rotation. */
+  tone?: ToneName;
 };
 
 export type EditableCrisisResource = {

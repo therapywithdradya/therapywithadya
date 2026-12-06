@@ -7,7 +7,8 @@ import { SectionHeading } from "@/components/ui/section-heading";
 import { getSessions } from "@/lib/content";
 import { formatDuration } from "@/lib/format";
 import { getSiteContent } from "@/lib/site-content.server";
-import { cardTone, toneOrders } from "@/lib/card-tones";
+import { cardTone } from "@/lib/card-tones";
+import { wash } from "@/lib/section-wash";
 import { site } from "@/content/site";
 import { marketingMetadata } from "@/lib/page-metadata";
 
@@ -28,7 +29,7 @@ export default async function SessionsPage() {
     <>
       <section
         aria-labelledby="sessions-page-title"
-        className="bg-gradient-to-b from-[#F1F5EF] via-[#FBF7EF] to-[#F7F0E3] py-section"
+        className={`py-section ${wash("iris")}`}
       >
         <Container>
           <p className="font-heading text-xs font-semibold tracking-[0.18em] text-emerald-700 uppercase">
@@ -46,10 +47,10 @@ export default async function SessionsPage() {
 
           <ul className="mt-10 grid list-none gap-6 p-0 md:grid-cols-2 lg:grid-cols-3">
             {sessions.map((session, idx) => {
-              const tone = cardTone(idx, toneOrders.onBeige);
+              const tone = cardTone(idx, { wash: "iris", override: session.tone });
               return (
                 <li key={session.slug} className="min-w-0">
-                  <Card className={`flex h-full flex-col p-6 ${tone.card}`}>
+                  <Card style={tone.style} className={`flex h-full flex-col p-6 ${tone.card}`}>
                     <div className="flex items-center justify-between gap-2">
                       <span className={`font-heading text-xs font-semibold tracking-[0.16em] uppercase ${tone.eyebrow}`}>
                         {session.durationLabel ?? formatDuration(session.durationMinutes)}
@@ -95,7 +96,7 @@ export default async function SessionsPage() {
 
       <section
         aria-labelledby="booking-steps-title"
-        className="bg-gradient-to-b from-[#F7F0E3] to-[#EFE4D0] py-section border-y border-[#E3D5BC]/60"
+        className={`py-section ${wash("peach")}`}
       >
         <Container>
           <SectionHeading
@@ -106,10 +107,10 @@ export default async function SessionsPage() {
           />
           <ol className="mt-8 grid list-none gap-4 p-0 sm:grid-cols-2 lg:grid-cols-4">
             {copy.bookingSteps.map((step, index) => {
-              const tone = cardTone(index, toneOrders.onBeige);
+              const tone = cardTone(index, { wash: "peach", offset: 7 });
               return (
                 <li key={step} className="min-w-0">
-                  <Card className={`h-full p-5 ${tone.card}`}>
+                  <Card style={tone.style} className={`h-full p-5 ${tone.card}`}>
                     <span className={`font-heading text-xs font-semibold tracking-[0.16em] uppercase ${tone.eyebrow}`}>
                       Step 0{index + 1}
                     </span>
@@ -124,7 +125,7 @@ export default async function SessionsPage() {
 
       <section
         aria-labelledby="sessions-policy-title"
-        className="bg-gradient-to-b from-[#FAF0F1] to-[#FAF6EE] py-section"
+        className={`py-section ${wash("lilac")}`}
       >
         <Container>
           <PolicySummary

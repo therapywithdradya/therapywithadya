@@ -28,6 +28,7 @@ export function SafetyNotice({
   return (
     <aside
       aria-labelledby={id}
+      style={t.style}
       className={`rounded-card border p-6 shadow-soft ${t.card}`}
     >
       <HeadingTag

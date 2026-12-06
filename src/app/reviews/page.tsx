@@ -5,7 +5,8 @@ import { SectionHeading } from "@/components/ui/section-heading";
 import { getTestimonials } from "@/lib/content";
 import { getSiteContent } from "@/lib/site-content.server";
 import type { TestimonialRow } from "@/types/database";
-import { reviewCardTheme } from "@/lib/card-tones";
+import { cardTone } from "@/lib/card-tones";
+import { wash } from "@/lib/section-wash";
 import { site } from "@/content/site";
 import { marketingMetadata } from "@/lib/page-metadata";
 
@@ -35,11 +36,11 @@ function StarRating({ rating, filledClass }: { rating: number; filledClass: stri
 
 function TestimonialCard({ item, idx }: { item: TestimonialRow; idx: number }) {
   const name = item.display_name.trim() || "Anonymous";
-  const tone = reviewCardTheme(idx);
+  const tone = cardTone(idx, { wash: "sky", override: item.card_tone });
   return (
     <li className="min-w-0">
       <figure
-        className={`flex h-full flex-col rounded-card border p-6 shadow-soft ${tone.card}`}
+        style={tone.style} className={`flex h-full flex-col rounded-card border p-6 shadow-soft ${tone.card}`}
       >
         {typeof item.rating === "number" && item.rating > 0 ? (
           <div className="mb-4">
@@ -69,7 +70,7 @@ export default async function ReviewsPage() {
     <>
       <section
         aria-labelledby="reviews-page-title"
-        className="bg-gradient-to-b from-[#FBF7EF] via-[#FCF6F6] to-[#F6E8EA] py-section"
+        className={`py-section ${wash("iris")}`}
       >
         <Container>
           <p className="font-heading text-xs font-semibold tracking-[0.18em] text-pink-700 uppercase">
@@ -95,7 +96,7 @@ export default async function ReviewsPage() {
       {approved.length === 0 ? (
         <section
           aria-labelledby="reviews-empty-title"
-          className="bg-gradient-to-b from-[#FAF0F1] to-[#F3E1E4] py-section"
+          className={`py-section ${wash("sky")}`}
         >
           <Container>
             <h2
@@ -120,7 +121,7 @@ export default async function ReviewsPage() {
       ) : (
         <section
           aria-labelledby="reviews-list-title"
-          className="bg-gradient-to-b from-[#F7F0E3] to-[#F8ECEE] py-section border-y border-[#E3D5BC]"
+          className={`py-section ${wash("sky")}`}
         >
           <Container>
             <SectionHeading

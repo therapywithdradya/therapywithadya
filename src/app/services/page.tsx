@@ -3,7 +3,8 @@ import { Card } from "@/components/ui/card";
 import { Container } from "@/components/ui/container";
 import { getSiteContent } from "@/lib/site-content.server";
 import { BookingCta } from "@/components/home/booking-cta";
-import { serviceCardTheme } from "@/lib/card-tones";
+import { cardTone } from "@/lib/card-tones";
+import { wash } from "@/lib/section-wash";
 import { site } from "@/content/site";
 import { marketingMetadata } from "@/lib/page-metadata";
 
@@ -31,7 +32,7 @@ export default async function ServicesPage() {
     <>
       <section
         aria-labelledby="services-page-title"
-        className="bg-gradient-to-b from-[#FBF7EF] via-[#F7F0E3] to-[#F7F0E3] py-section"
+        className={`py-section ${wash("iris")}`}
       >
         <Container>
           <div className="mx-auto max-w-3xl text-center">
@@ -55,7 +56,7 @@ export default async function ServicesPage() {
           {services.length > 0 ? (
             <div className="mt-12 grid gap-6 lg:grid-cols-2">
               {services.map((service, idx) => {
-                const theme = serviceCardTheme(idx);
+                const theme = cardTone(idx, { wash: "iris", override: service.tone });
                 return (
                 <section
                   key={service.slug}
@@ -64,7 +65,7 @@ export default async function ServicesPage() {
                   className="scroll-mt-28 flex"
                 >
                   <Card
-                    className={`flex h-full w-full flex-col p-6 sm:p-8 ${theme.card}`}
+                    style={theme.style} className={`flex h-full w-full flex-col p-6 sm:p-8 ${theme.card}`}
                   >
                     <p className={`font-heading text-xs font-semibold tracking-[0.16em] uppercase ${theme.eyebrow}`}>
                       {service.eyebrow}

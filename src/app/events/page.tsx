@@ -7,7 +7,8 @@ import { getEventsAndWorkshops } from "@/lib/content";
 import { clockMs, formatEventDateRange } from "@/lib/format";
 import { getSiteContent } from "@/lib/site-content.server";
 import type { EventWorkshopRow } from "@/types/database";
-import { cardTone, toneOrders, type CardTone } from "@/lib/card-tones";
+import { cardTone, type CardTone } from "@/lib/card-tones";
+import { wash } from "@/lib/section-wash";
 import { marketingMetadata } from "@/lib/page-metadata";
 
 export const revalidate = 60;
@@ -64,7 +65,7 @@ function EventDateDisplay({ event, textClass }: { event: EventWorkshopRow; textC
 
 function EventCard({ event, tone }: { event: EventWorkshopRow; tone: CardTone }) {
   return (
-    <article className={`flex h-full flex-col rounded-card border shadow-soft overflow-hidden ${tone.card}`}>
+    <article style={tone.style} className={`flex h-full flex-col rounded-card border shadow-soft overflow-hidden ${tone.card}`}>
       {event.image_path ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
@@ -107,7 +108,7 @@ export default async function EventsPage() {
     <>
       <section
         aria-labelledby="events-page-title"
-        className="bg-gradient-to-b from-[#FBF7EF] to-[#F8ECEE] py-section"
+        className={`py-section ${wash("iris")}`}
       >
         <Container>
           <p className="font-heading text-xs font-semibold tracking-[0.18em] text-pink-700 uppercase">
@@ -128,7 +129,7 @@ export default async function EventsPage() {
       {!hasAny ? (
         <section
           aria-labelledby="events-none-title"
-          className="bg-gradient-to-b from-[#F7F0E3] to-[#EFE4D0] py-section border-y border-[#E3D5BC]/60"
+          className={`py-section ${wash("sky")}`}
         >
           <Container>
             <h2 id="events-none-title" className="font-heading text-heading text-neutral-900 [overflow-wrap:anywhere]">
@@ -143,7 +144,7 @@ export default async function EventsPage() {
         <>
           <section
             aria-labelledby="events-upcoming-title"
-            className="bg-gradient-to-b from-[#F7F0E3] to-[#EFE4D0] py-section border-y border-[#E3D5BC]/60"
+            className={`py-section ${wash("sky")}`}
           >
             <Container>
               <SectionHeading
@@ -157,7 +158,7 @@ export default async function EventsPage() {
                 <ul className="mt-8 grid list-none gap-6 p-0 md:grid-cols-2" role="list">
                   {upcoming.map((event, idx) => (
                     <li key={event.id} className="min-w-0">
-                      <EventCard event={event} tone={cardTone(idx, toneOrders.onBeige)} />
+                      <EventCard event={event} tone={cardTone(idx, { wash: "sky", override: event.card_tone })} />
                     </li>
                   ))}
                 </ul>
@@ -168,7 +169,7 @@ export default async function EventsPage() {
           {past.length > 0 ? (
             <section
               aria-labelledby="events-past-title"
-              className="bg-gradient-to-b from-[#F7F0E3] to-[#EFE4D0] py-section"
+              className={`py-section ${wash("butter")}`}
             >
               <Container>
                 <SectionHeading
@@ -179,7 +180,7 @@ export default async function EventsPage() {
                 <ul className="mt-8 grid list-none gap-6 p-0 md:grid-cols-2 lg:grid-cols-3" role="list">
                   {past.map((event, idx) => (
                     <li key={event.id} className="min-w-0">
-                      <EventCard event={event} tone={cardTone(idx, toneOrders.onBeige)} />
+                      <EventCard event={event} tone={cardTone(idx, { wash: "butter", offset: 9, override: event.card_tone })} />
                     </li>
                   ))}
                 </ul>

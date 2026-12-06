@@ -1,4 +1,5 @@
 import "server-only";
+import type { ToneName } from "@/lib/card-tones";
 
 import {
   getDummyEventsAndWorkshops,
@@ -32,6 +33,8 @@ export type PublicSession = {
   durationLabel?: string;
   mode: "online";
   priceLabel: string | null;
+  /** Card colour picked in admin. */
+  tone?: ToneName;
 };
 
 const unsetFeeLabel = "Fee confirmed at booking";
@@ -60,7 +63,7 @@ function priceLabelFor(pricePaise: number): string | null {
 }
 
 export async function getSessions(): Promise<PublicSession[]> {
-  let activeSessions = [...defaultSessions];
+  let activeSessions: Array<(typeof defaultSessions)[number] & { tone?: ToneName }> = [...defaultSessions];
   try {
     const content = await getSiteContent();
     if (content.sessions && content.sessions.length > 0) {
@@ -80,6 +83,7 @@ export async function getSessions(): Promise<PublicSession[]> {
     durationLabel: session.durationLabel,
     mode: "online",
     priceLabel: priceLabelFor(session.pricePaise),
+    tone: session.tone,
   }));
 }
 

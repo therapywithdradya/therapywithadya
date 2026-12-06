@@ -1,3 +1,4 @@
+import { wash } from "@/lib/section-wash";
 import { BookingWizard } from "@/components/booking/booking-wizard";
 import { SafetyNotice } from "@/components/common/safety-notice";
 import { Container } from "@/components/ui/container";
@@ -19,7 +20,7 @@ export default async function BookPage() {
   const copy = content.sessionsPage;
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#FBF7EF] via-[#FAF0F1] to-[#F1F5EF] py-12 md:py-20">
+    <div className={`min-h-screen py-12 md:py-20 ${wash("iris")}`}>
       <Container>
         <SectionHeading
           eyebrow={copy.bookPageEyebrow}

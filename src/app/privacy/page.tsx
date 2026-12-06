@@ -1,3 +1,4 @@
+import { wash } from "@/lib/section-wash";
 import { Container } from "@/components/ui/container";
 import { Section } from "@/components/ui/section";
 import { filled, site } from "@/content/site";
@@ -36,7 +37,7 @@ export default async function PrivacyPage() {
       ) : null}
 
       {/* Hero / title section */}
-      <Section aria-labelledby="privacy-page-title" className="bg-gradient-to-b from-[#FBF7EF] via-[#F7F0E3] to-[#F7F0E3]">
+      <Section aria-labelledby="privacy-page-title" className={wash("iris")}>
         <Container>
           <h1
             id="privacy-page-title"

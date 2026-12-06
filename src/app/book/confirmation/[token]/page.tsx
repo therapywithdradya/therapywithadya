@@ -1,3 +1,4 @@
+import { wash } from "@/lib/section-wash";
 import type { Metadata } from "next";
 import { Container } from "@/components/ui/container";
 import { ConfirmationView } from "./confirmation-view";
@@ -19,7 +20,7 @@ export default async function ConfirmationPage({
   const { token } = await params;
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#FBF7EF] via-[#FAF0F1] to-[#F1F5EF] py-16 md:py-24">
+    <div className={`min-h-screen py-16 md:py-24 ${wash("iris")}`}>
       <Container>
         <ConfirmationView token={token} />
       </Container>
