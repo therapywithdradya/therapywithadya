@@ -136,6 +136,14 @@ select public.purge_old_rate_limits();
 
 The cron route that calls these is not built yet. Both functions are granted to `service_role` only.
 
+### 0007 payment hardening
+
+Run `0007_payment_hardening.sql` after `0006`, before deploying the code that uses it. The already deployed code keeps working. It was tested with `verify.sql` on an in-memory Postgres (PGlite), not on the remote project.
+
+### 0008 profiles
+
+Run `0008_profiles.sql` after `0007`, before deploying client login. It adds the `profiles` table and links bookings to it. The already deployed code keeps working. Tested the same way as `0007`.
+
 ## Not tested
 
 `psql` is not installed on the machine that prepared this phase, and no local Postgres was running. Docker was not installed or started. No remote database command was run. The SQL was reviewed by reading only.

@@ -1,7 +1,11 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { denyUnlessOwner } from "@/lib/auth";
 import { verifyCheckoutSignature } from "@/lib/razorpay/verify";
 import { confirmBooking } from "@/lib/booking/confirm";
+import { hashConfirmationToken } from "@/lib/booking/token";
+import { getSupabaseAdmin } from "@/lib/supabase/admin";
+import type { BookingByTokenResult } from "@/types/database";
 
 const verifySchema = z.object({
   token: z.string().min(1, "Confirmation token is required"),
@@ -54,7 +58,31 @@ export async function POST(request: Request): Promise<Response> {
     );
   }
 
-  // 2. Call shared confirmation handler
+  // 2. The paid order must belong to the booking this token opens
+  const { data, error: lookupError } = await getSupabaseAdmin().rpc(
+    "get_booking_by_token_hash",
+    { p_token_hash: hashConfirmationToken(token) },
+  );
+  if (lookupError || !data) {
+    return NextResponse.json(
+      { error: "database_error", message: "Failed to look up booking" },
+      { status: 500, headers: { "Cache-Control": "private, no-store" } },
+    );
+  }
+  const lookup = data as BookingByTokenResult;
+  if (!lookup.ok || lookup.booking.razorpay_order_id !== razorpay_order_id) {
+    return NextResponse.json(
+      { error: "order_mismatch", message: "This payment does not match the booking." },
+      { status: 400, headers: { "Cache-Control": "private, no-store" } },
+    );
+  }
+
+  const denied = await denyUnlessOwner(lookup.booking.owner_user_id);
+  if (denied) {
+    return denied;
+  }
+
+  // 3. Call shared confirmation handler
   try {
     const result = await confirmBooking({
       razorpayOrderId: razorpay_order_id,
@@ -73,13 +101,11 @@ export async function POST(request: Request): Promise<Response> {
       { status: 200, headers: { "Cache-Control": "private, no-store" } },
     );
   } catch (err) {
+    console.error("[Payments] Confirmation failed:", err);
     return NextResponse.json(
       {
         error: "confirmation_failed",
-        message:
-          err instanceof Error
-            ? err.message
-            : "An unexpected error occurred during confirmation.",
+        message: "Your payment was received but we could not confirm the booking yet.",
       },
       { status: 500, headers: { "Cache-Control": "private, no-store" } },
     );

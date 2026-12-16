@@ -1017,6 +1017,52 @@ begin
     raise notice 'PASS 22 booked range columns';
   end if;
 
+  -- 23. Expected: releasing a pending hold cancels it with payment_failed, a late
+  -- payment is refused when the calendar is busy, and the alert is raised only once.
+  v_result := public.create_pending_booking(
+    'verify', 'Verify', 50000, 60, 15, now() + interval '100 days',
+    'Verify', 'verify@example.com', '9999999999', null, 'Asia/Kolkata', repeat('e', 64)
+  );
+  perform public.attach_razorpay_order((v_result #>> '{booking,id}')::uuid, 'order_verify_23');
+  perform public.release_pending_booking(p_razorpay_order_id => 'order_verify_23');
+  select cancel_reason into v_reason
+  from public.bookings where razorpay_order_id = 'order_verify_23';
+  v_result := public.confirm_booking_payment('order_verify_23', 'pay_verify_23', 50000, 'INR', false);
+
+  if v_reason is distinct from 'payment_failed'
+    or v_result ->> 'code' is distinct from 'paid_slot_lost'
+    or v_result ->> 'notify' is distinct from 'true'
+    or public.confirm_booking_payment('order_verify_23', 'pay_verify_23', 50000, 'INR', false)
+      ->> 'notify' is distinct from 'false'
+  then
+    v_failures := v_failures || array['23 release and busy calendar'];
+    raise notice 'FAIL 23 %', v_result;
+  else
+    raise notice 'PASS 23 release and busy calendar';
+  end if;
+
+  -- 24. Expected: profiles is locked down, and a booking made with a profile reports its owner.
+  insert into public.profiles (clerk_user_id) values ('user_verify_24');
+  v_result := public.create_pending_booking(
+    'verify', 'Verify', 50000, 60, 15, now() + interval '101 days',
+    'Verify', 'verify@example.com', '9999999999', null, 'Asia/Kolkata', repeat('f', 64),
+    (select id from public.profiles where clerk_user_id = 'user_verify_24')
+  );
+
+  if v_result ->> 'ok' is distinct from 'true'
+    or public.get_booking_by_token_hash(repeat('f', 64)) #>> '{booking,owner_user_id}'
+      is distinct from 'user_verify_24'
+    or not (select relrowsecurity from pg_catalog.pg_class where oid = 'public.profiles'::regclass)
+    or exists (select 1 from pg_catalog.pg_policies where schemaname = 'public' and tablename = 'profiles')
+    or has_table_privilege('anon', 'public.profiles', 'select, insert, update, delete')
+    or has_table_privilege('authenticated', 'public.profiles', 'select, insert, update, delete')
+  then
+    v_failures := v_failures || array['24 profiles and booking owner'];
+    raise notice 'FAIL 24 %', v_result;
+  else
+    raise notice 'PASS 24 profiles and booking owner';
+  end if;
+
   if coalesce(array_length(v_failures, 1), 0) = 0 then
     raise notice 'VERIFICATION PASSED';
   else

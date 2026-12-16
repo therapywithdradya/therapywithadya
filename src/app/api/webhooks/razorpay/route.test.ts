@@ -14,9 +14,13 @@ vi.mock("@/lib/booking/confirm", () => ({
 }));
 
 const mockRpc = vi.fn();
+const mockExistingEvent = vi.fn();
 vi.mock("@/lib/supabase/admin", () => ({
   getSupabaseAdmin: () => ({
     rpc: mockRpc,
+    from: () => ({
+      select: () => ({ eq: () => ({ maybeSingle: mockExistingEvent }) }),
+    }),
   }),
 }));
 
@@ -33,8 +37,12 @@ describe("POST /api/webhooks/razorpay", () => {
     vi.clearAllMocks();
   });
 
+  // Same top-level keys as Razorpay's real payload: there is no event id in the body.
   const capturedEvent = {
-    id: "evt_12345",
+    entity: "event",
+    account_id: "acc_1",
+    contains: ["payment"],
+    created_at: 1760000000,
     event: "payment.captured",
     payload: {
       payment: {
@@ -72,6 +80,7 @@ describe("POST /api/webhooks/razorpay", () => {
       method: "POST",
       headers: {
         "x-razorpay-signature": "valid_signature",
+        "x-razorpay-event-id": "evt_12345",
         "Content-Type": "application/json",
       },
       body: rawPayload,
@@ -90,7 +99,11 @@ describe("POST /api/webhooks/razorpay", () => {
     });
   });
 
-  it("short-circuits duplicate events with 200 duplicate_ignored", async () => {
+  it("short-circuits processed duplicates with 200 duplicate_ignored", async () => {
+    mockExistingEvent.mockResolvedValue({
+      data: { processed_at: "2026-11-05T04:30:00Z" },
+      error: null,
+    });
     mockVerifyWebhookSignature.mockReturnValue(true);
     mockRpc.mockImplementation((rpcName: string) => {
       if (rpcName === "record_razorpay_event") {
@@ -104,6 +117,7 @@ describe("POST /api/webhooks/razorpay", () => {
       method: "POST",
       headers: {
         "x-razorpay-signature": "valid_signature",
+        "x-razorpay-event-id": "evt_12345",
       },
       body: rawPayload,
     });
@@ -135,14 +149,14 @@ describe("POST /api/webhooks/razorpay", () => {
     expect(mockRpc).not.toHaveBeenCalled();
   });
 
-  it("handles payment.failed by marking payment failed in DB", async () => {
+  it("frees the slot on payment.failed", async () => {
     mockVerifyWebhookSignature.mockReturnValue(true);
     mockRpc.mockImplementation((rpcName: string) => {
       if (rpcName === "record_razorpay_event") {
         return Promise.resolve({ data: true, error: null });
       }
-      if (rpcName === "mark_payment_failed") {
-        return Promise.resolve({ data: { ok: true, code: "marked_failed" }, error: null });
+      if (rpcName === "release_pending_booking") {
+        return Promise.resolve({ data: { ok: true, code: "released" }, error: null });
       }
       if (rpcName === "mark_razorpay_event_processed") {
         return Promise.resolve({ data: true, error: null });
@@ -151,7 +165,7 @@ describe("POST /api/webhooks/razorpay", () => {
     });
 
     const failedEvent = {
-      id: "evt_fail_1",
+      entity: "event",
       event: "payment.failed",
       payload: {
         payment: {
@@ -167,14 +181,45 @@ describe("POST /api/webhooks/razorpay", () => {
       method: "POST",
       headers: {
         "x-razorpay-signature": "valid_signature",
+        "x-razorpay-event-id": "evt_12345",
       },
       body: JSON.stringify(failedEvent),
     });
 
     const res = await POST(req);
     expect(res.status).toBe(200);
-    expect(mockRpc).toHaveBeenCalledWith("mark_payment_failed", {
+    expect(mockRpc).toHaveBeenCalledWith("release_pending_booking", {
       p_razorpay_order_id: "order_abc",
     });
+  });
+
+  it("runs again when an earlier attempt was recorded but never finished", async () => {
+    mockVerifyWebhookSignature.mockReturnValue(true);
+    mockRpc.mockResolvedValue({ data: false, error: null });
+    mockExistingEvent.mockResolvedValue({ data: { processed_at: null }, error: null });
+    mockConfirmBooking.mockResolvedValue({ ok: true, code: "confirmed" });
+
+    const res = await POST(
+      new Request("https://example.com/api/webhooks/razorpay", {
+        method: "POST",
+        headers: { "x-razorpay-signature": "s", "x-razorpay-event-id": "evt_12345" },
+        body: JSON.stringify(capturedEvent),
+      }),
+    );
+    expect((await res.json()).status).toBe("processed");
+    expect(mockConfirmBooking).toHaveBeenCalledTimes(1);
+  });
+
+  it("rejects an event without the event id header", async () => {
+    mockVerifyWebhookSignature.mockReturnValue(true);
+    const res = await POST(
+      new Request("https://example.com/api/webhooks/razorpay", {
+        method: "POST",
+        headers: { "x-razorpay-signature": "s" },
+        body: JSON.stringify(capturedEvent),
+      }),
+    );
+    expect(res.status).toBe(400);
+    expect(mockConfirmBooking).not.toHaveBeenCalled();
   });
 });

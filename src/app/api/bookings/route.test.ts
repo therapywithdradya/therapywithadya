@@ -20,6 +20,11 @@ vi.mock("@/lib/razorpay/client", () => ({
   createRazorpayOrder: (args: unknown) => mockCreateRazorpayOrder(args),
 }));
 
+const mockCheckRequestedSlot = vi.fn();
+vi.mock("@/lib/availability/requested-slot", () => ({
+  checkRequestedSlot: (...args: unknown[]) => mockCheckRequestedSlot(...args),
+}));
+
 vi.mock("@/lib/env.server", () => ({
   getRateLimitEnv: () => ({
     bookingLimit: 8,
@@ -30,11 +35,24 @@ vi.mock("@/lib/env.server", () => ({
   }),
 }));
 
+const mockAuth = vi.fn();
+vi.mock("@clerk/nextjs/server", () => ({ auth: () => mockAuth() }));
+
+const mockProfile = vi.fn();
+const mockSaveContact = vi.fn();
+vi.mock("@/lib/profile", () => ({
+  getOrCreateProfile: (id: string) => mockProfile(id),
+  saveContactDetails: (...args: unknown[]) => mockSaveContact(...args),
+}));
+
 import { POST } from "./route";
 
 describe("POST /api/bookings", () => {
   beforeEach(() => {
-    vi.clearAllMocks();
+    vi.resetAllMocks();
+    mockAuth.mockResolvedValue({ userId: "user_1" });
+    mockProfile.mockResolvedValue({ id: "profile-1" });
+    mockCheckRequestedSlot.mockResolvedValue({ ok: true });
     mockCheckRateLimit.mockResolvedValue({
       allowed: true,
       remaining: 7,
@@ -48,8 +66,42 @@ describe("POST /api/bookings", () => {
     customerName: "Priyanshu Verma",
     customerEmail: "priyanshu@example.com",
     customerPhone: "+919876543210",
-    customerNote: "Looking for consultation",
   };
+
+  const send = (body: unknown) =>
+    POST(
+      new Request("https://example.com/api/bookings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      }),
+    );
+
+  it("returns 401 without a login and touches nothing", async () => {
+    mockAuth.mockResolvedValue({ userId: null });
+    expect((await send(validPayload)).status).toBe(401);
+    expect(mockRpc).not.toHaveBeenCalled();
+    expect(mockProfile).not.toHaveBeenCalled();
+    expect(mockCreateRazorpayOrder).not.toHaveBeenCalled();
+  });
+
+  it("links the booking to the session user and ignores IDs in the request", async () => {
+    mockRpc.mockResolvedValue({ data: { ok: false, code: "slot_taken" }, error: null });
+    await send({ ...validPayload, userId: "user_2", profileId: "profile-2", p_profile_id: "profile-2" });
+    expect(mockProfile).toHaveBeenCalledWith("user_1");
+    expect(mockRpc).toHaveBeenCalledWith(
+      "create_pending_booking",
+      expect.objectContaining({ p_profile_id: "profile-1" }),
+    );
+    // No booking was made, so the saved contact details stay as they were
+    expect(mockSaveContact).not.toHaveBeenCalled();
+  });
+
+  it("does not hold a slot when the profile cannot be loaded", async () => {
+    mockProfile.mockRejectedValue(new Error("down"));
+    expect((await send(validPayload)).status).toBe(503);
+    expect(mockRpc).not.toHaveBeenCalled();
+  });
 
   it("creates a pending hold and Razorpay order on valid request", async () => {
     mockRpc.mockImplementation((rpcName: string) => {
@@ -100,6 +152,11 @@ describe("POST /api/bookings", () => {
     expect(body.keyId).toBe("rzp_test_key_123");
     expect(typeof body.publicToken).toBe("string");
     expect(body.publicToken.length).toBeGreaterThan(20);
+
+    expect(mockSaveContact).toHaveBeenCalledWith(
+      { id: "profile-1" },
+      { name: "Priyanshu Verma", email: "priyanshu@example.com", phone: "+919876543210" },
+    );
 
     expect(mockCreateRazorpayOrder).toHaveBeenCalledWith({
       amountPaise: 200000,
@@ -220,5 +277,53 @@ describe("POST /api/bookings", () => {
 
     const body = await res.json();
     expect(body.error).toBe("payment_gateway_error");
+    expect(body.message).not.toContain("Gateway connection refused");
+    expect(mockRpc).toHaveBeenCalledWith("release_pending_booking", {
+      p_booking_id: "book-uuid-999",
+    });
+  });
+
+  const post = (payload: object) =>
+    POST(
+      new Request("https://example.com/api/bookings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      }),
+    );
+
+  it("returns 409 and holds nothing when the calendar is busy", async () => {
+    mockCheckRequestedSlot.mockResolvedValue({ ok: false, reason: "conflict" });
+    const res = await post(validPayload);
+    expect(res.status).toBe(409);
+    expect(mockRpc).not.toHaveBeenCalled();
+  });
+
+  it("returns 503 and holds nothing when the calendar cannot be checked", async () => {
+    mockCheckRequestedSlot.mockRejectedValue(new Error("google down"));
+    const res = await post(validPayload);
+    expect(res.status).toBe(503);
+    expect(mockRpc).not.toHaveBeenCalled();
+  });
+
+  it("never stores a note, even if a client sends one", async () => {
+    mockRpc.mockResolvedValue({ data: { ok: false, code: "slot_taken" }, error: null });
+    await post({ ...validPayload, customerNote: "private" });
+    expect(mockRpc.mock.calls[0]![1]).toMatchObject({ p_customer_note: null });
+  });
+
+  it("releases the hold when the order cannot be attached", async () => {
+    mockRpc.mockImplementation((name: string) =>
+      Promise.resolve({
+        data:
+          name === "create_pending_booking"
+            ? { ok: true, booking: { id: "b1", hold_expires_at: "2026-11-05T04:45:00.000Z" } }
+            : { ok: false, code: "hold_expired" },
+        error: null,
+      }),
+    );
+    mockCreateRazorpayOrder.mockResolvedValue({ id: "order_1" });
+    expect((await post(validPayload)).status).toBe(500);
+    expect(mockRpc).toHaveBeenCalledWith("release_pending_booking", { p_booking_id: "b1" });
   });
 });

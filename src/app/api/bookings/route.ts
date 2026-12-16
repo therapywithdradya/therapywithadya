@@ -9,9 +9,12 @@ import {
   hashConfirmationToken,
 } from "@/lib/booking/token";
 import { createRazorpayOrder } from "@/lib/razorpay/client";
+import { checkRequestedSlot } from "@/lib/availability/requested-slot";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { getRateLimitEnv, getRazorpayEnv } from "@/lib/env.server";
-import type { CreatePendingBookingResult } from "@/types/database";
+import { getUserId, unauthorized } from "@/lib/auth";
+import { getOrCreateProfile, saveContactDetails } from "@/lib/profile";
+import type { CreatePendingBookingResult, ProfileRow } from "@/types/database";
 
 const PROHIBITED_CLINICAL_FIELDS = [
   "diagnosis",
@@ -35,11 +38,6 @@ const createBookingSchema = z.object({
     .min(7, "Phone number is too short")
     .max(20, "Phone number is too long")
     .regex(/^[0-9+()\- ]+$/, "Invalid phone number characters"),
-  customerNote: z
-    .string()
-    .max(500, "Note cannot exceed 500 characters")
-    .nullable()
-    .optional(),
 });
 
 function isOriginAllowed(request: Request): boolean {
@@ -67,6 +65,12 @@ export async function POST(request: Request): Promise<Response> {
       { error: "forbidden", message: "Cross-origin request rejected" },
       { status: 403, headers: { "Cache-Control": "private, no-store" } },
     );
+  }
+
+  // Booking needs a login. The user comes from the session, never from the request body.
+  const userId = await getUserId();
+  if (!userId) {
+    return unauthorized();
   }
 
   // 2. Rate limiting (max 8 booking attempts per 10 min per IP)
@@ -148,7 +152,6 @@ export async function POST(request: Request): Promise<Response> {
     customerName,
     customerEmail,
     customerPhone,
-    customerNote,
   } = parseResult.data;
 
   // 4. Validate session offering and price
@@ -172,11 +175,51 @@ export async function POST(request: Request): Promise<Response> {
     );
   }
 
-  // 5. Generate secure client confirmation token
+  // 5. Check the requested time against opening hours, bookings and Google Calendar
+  try {
+    const slot = await checkRequestedSlot(new Date(startAt), {
+      durationMinutes: sessionConfig.durationMinutes,
+      bufferMinutes: sessionConfig.bufferMinutes,
+    });
+    if (!slot.ok) {
+      return NextResponse.json(
+        {
+          error: "slot_taken",
+          message: "That time is no longer available. Please pick another.",
+        },
+        { status: 409, headers: { "Cache-Control": "private, no-store" } },
+      );
+    }
+  } catch {
+    return NextResponse.json(
+      {
+        error: "availability_unavailable",
+        message:
+          "We can't check the calendar right now. Please try again in a few minutes.",
+      },
+      { status: 503, headers: { "Cache-Control": "private, no-store" } },
+    );
+  }
+
+  let profile: ProfileRow;
+  try {
+    profile = await getOrCreateProfile(userId);
+  } catch (err) {
+    console.error("[Bookings] Profile lookup failed:", err);
+    return NextResponse.json(
+      {
+        error: "service_unavailable",
+        message: "Booking service temporarily unavailable. Please try again shortly.",
+      },
+      { status: 503, headers: { "Cache-Control": "private, no-store" } },
+    );
+  }
+
+  // 6. Generate secure client confirmation token
   const rawToken = generateConfirmationToken();
   const tokenHash = hashConfirmationToken(rawToken);
 
-  // 6. Call create_pending_booking stored procedure
+  // 7. Call create_pending_booking stored procedure
   const supabase = getSupabaseAdmin();
   const { data: dbData, error: dbError } = await supabase.rpc(
     "create_pending_booking",
@@ -190,9 +233,10 @@ export async function POST(request: Request): Promise<Response> {
       p_customer_name: customerName,
       p_customer_email: customerEmail,
       p_customer_phone: customerPhone,
-      p_customer_note: customerNote || null,
+      p_customer_note: null,
       p_timezone: bookingRules.timezone,
       p_token_hash: tokenHash,
+      p_profile_id: profile.id,
     },
   );
 
@@ -230,7 +274,13 @@ export async function POST(request: Request): Promise<Response> {
 
   const bookingId = bookingResult.booking.id;
 
-  // 7. Create Razorpay order
+  await saveContactDetails(profile, {
+    name: customerName,
+    email: customerEmail,
+    phone: customerPhone,
+  });
+
+  // 8. Create Razorpay order
   let order;
   try {
     order = await createRazorpayOrder({
@@ -243,23 +293,26 @@ export async function POST(request: Request): Promise<Response> {
       },
     });
   } catch (err) {
-    // If order creation fails, return 502 Bad Gateway
+    // Without an order nobody can pay, so give the slot back straight away
+    console.error("[Bookings] Razorpay order creation failed:", err);
+    await supabase.rpc("release_pending_booking", { p_booking_id: bookingId });
     return NextResponse.json(
       {
         error: "payment_gateway_error",
-        message: `Failed to initialize checkout with payment gateway: ${err instanceof Error ? err.message : String(err)}`,
+        message: "We couldn't start the payment. You have not been charged. Please try again.",
       },
       { status: 502, headers: { "Cache-Control": "private, no-store" } },
     );
   }
 
-  // 8. Attach Razorpay order ID to booking row
-  const { error: attachError } = await supabase.rpc("attach_razorpay_order", {
+  // 9. Attach Razorpay order ID to booking row
+  const { data: attachResult, error: attachError } = await supabase.rpc("attach_razorpay_order", {
     p_booking_id: bookingId,
     p_order_id: order.id,
   });
 
-  if (attachError) {
+  if (attachError || !attachResult?.ok) {
+    await supabase.rpc("release_pending_booking", { p_booking_id: bookingId });
     return NextResponse.json(
       {
         error: "database_error",
@@ -269,7 +322,7 @@ export async function POST(request: Request): Promise<Response> {
     );
   }
 
-  // 9. Success: return checkout parameters to client
+  // 10. Success: return checkout parameters to client
   const { RAZORPAY_KEY_ID } = getRazorpayEnv();
 
   return NextResponse.json(
@@ -282,6 +335,7 @@ export async function POST(request: Request): Promise<Response> {
       keyId: RAZORPAY_KEY_ID,
       publicToken: rawToken,
       holdExpiresAt: bookingResult.booking.hold_expires_at,
+      holdSeconds: bookingRules.holdMinutes * 60,
     },
     { status: 201, headers: { "Cache-Control": "private, no-store" } },
   );

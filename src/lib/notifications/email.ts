@@ -9,7 +9,6 @@ export type BookingEmailDetails = {
   customerName: string;
   customerEmail: string;
   customerPhone: string;
-  customerNote: string | null;
   sessionName: string;
   durationMinutes: number;
   amountPaise: number;
@@ -17,6 +16,13 @@ export type BookingEmailDetails = {
   endsAt: Date;
   timezone: string;
   publicToken?: string;
+  /** False when the Google Calendar event could not be created. */
+  calendarSynced?: boolean;
+};
+
+export type AttentionEmailDetails = BookingEmailDetails & {
+  reason: string;
+  razorpayPaymentId: string;
 };
 
 /**
@@ -45,7 +51,7 @@ export function buildClientConfirmationHtml(details: BookingEmailDetails): strin
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.therapywithdradya.com";
   const confirmationUrl = details.publicToken
     ? `${siteUrl}/book/confirmation/${details.publicToken}`
-    : `${siteUrl}/book`;
+    : `${siteUrl}/my-bookings`;
 
   const dateTimeFormatted = formatEmailDateTime(
     details.startsAt,
@@ -88,7 +94,7 @@ export function buildClientConfirmationHtml(details: BookingEmailDetails): strin
     <div class="content">
       <p class="greeting">
         Dear ${escapeHtml(details.customerName)},<br><br>
-        Your appointment has been successfully scheduled and confirmed. A Google Calendar invitation has also been sent to your email address.
+        Your appointment has been successfully scheduled and confirmed.${details.calendarSynced === false ? "" : " A Google Calendar invitation has also been sent to your email address."}
       </p>
 
       <div class="card">
@@ -111,7 +117,7 @@ export function buildClientConfirmationHtml(details: BookingEmailDetails): strin
       </div>
 
       <div style="text-align: center;">
-        <a href="${confirmationUrl}" class="btn">View Appointment Details & Policy</a>
+        <a href="${confirmationUrl}" class="btn">View your booking</a>
       </div>
 
       <div class="policy">
@@ -155,9 +161,42 @@ export function buildPractitionerNotificationHtml(details: BookingEmailDetails):
       <tr><td style="padding: 8px 0; color: #666;">Session:</td><td style="font-weight: bold;">${escapeHtml(details.sessionName)} (${details.durationMinutes} min)</td></tr>
       <tr><td style="padding: 8px 0; color: #666;">Date & Time:</td><td style="font-weight: bold; color: #16251C;">${dateTimeFormatted}</td></tr>
       <tr><td style="padding: 8px 0; color: #666;">Amount Paid:</td><td>${formattedFee}</td></tr>
-      ${details.customerNote ? `<tr><td style="padding: 8px 0; color: #666; vertical-align: top;">Client Note:</td><td style="background: #f4f7f5; padding: 8px; border-radius: 4px;">${escapeHtml(details.customerNote)}</td></tr>` : ""}
     </table>
-    <p style="font-size: 13px; color: #777;">This event has also been added to your Google Calendar.</p>
+    ${
+      details.calendarSynced === false
+        ? `<p style="font-size: 14px; color: #8a1f1f; font-weight: bold;">This session could NOT be added to your Google Calendar. Please add it yourself.</p>`
+        : `<p style="font-size: 13px; color: #777;">This event has also been added to your Google Calendar.</p>`
+    }
+  </div>
+</body>
+</html>`;
+}
+
+/**
+ * Builds the alert for a payment that did not become a normal booking.
+ * Refunds are never automatic, so the email says what has to be done by hand.
+ */
+export function buildAttentionHtml(details: AttentionEmailDetails): string {
+  const row = (label: string, value: string) =>
+    `<tr><td style="padding: 8px 12px 8px 0; color: #666;">${label}</td><td>${escapeHtml(value)}</td></tr>`;
+
+  return `<!DOCTYPE html>
+<html>
+<body style="font-family: sans-serif; background: #f9f9f9; padding: 20px; color: #222;">
+  <div style="max-width: 560px; margin: 0 auto; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; padding: 24px;">
+    <h2 style="color: #8a1f1f; margin-top: 0;">A payment needs your attention</h2>
+    <p>A client paid, but the payment could not be matched to a normal confirmed booking. Nothing has been refunded automatically.</p>
+    <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
+      ${row("What happened:", details.reason)}
+      ${row("Client:", details.customerName)}
+      ${row("Email:", details.customerEmail)}
+      ${row("Phone:", details.customerPhone)}
+      ${row("Session:", `${details.sessionName} (${details.durationMinutes} min)`)}
+      ${row("Time requested:", formatEmailDateTime(details.startsAt, details.endsAt, details.timezone))}
+      ${row("Session fee:", `₹${(details.amountPaise / 100).toLocaleString("en-IN")}`)}
+      ${row("Razorpay payment:", details.razorpayPaymentId)}
+    </table>
+    <p><strong>What to do:</strong> contact the client to agree a new time, or refund the payment in your Razorpay dashboard.</p>
   </div>
 </body>
 </html>`;
@@ -170,6 +209,38 @@ function escapeHtml(str: string): string {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#039;");
+}
+
+function getPractitionerEmail(): string {
+  return process.env.PRACTITIONER_NOTIFICATION_EMAIL || "therapywithdradya@gmail.com";
+}
+
+/** Alerts the practitioner about a paid booking that needs a refund or a new time. Never throws. */
+export async function sendAttentionEmail(details: AttentionEmailDetails): Promise<boolean> {
+  const env = getEmailEnv();
+  if (!env) {
+    console.error(
+      `[Notifications] RESEND_API_KEY is not configured. Booking ${details.bookingId} needs attention but no email was sent.`,
+    );
+    return false;
+  }
+
+  try {
+    const { error } = await new Resend(env.RESEND_API_KEY).emails.send({
+      from: env.EMAIL_FROM,
+      to: [getPractitionerEmail()],
+      subject: `Action needed: payment from ${details.customerName}`,
+      html: buildAttentionHtml(details),
+    });
+    if (error) {
+      console.error("[Notifications] Failed to send attention email:", error);
+      return false;
+    }
+    return true;
+  } catch (err) {
+    console.error("[Notifications] Exception sending attention email:", err);
+    return false;
+  }
 }
 
 /**
@@ -213,7 +284,7 @@ export async function sendBookingNotificationEmails(
 
   // 2. Send notification to practitioner
   try {
-    const practitionerEmail = process.env.PRACTITIONER_NOTIFICATION_EMAIL || "therapywithdradya@gmail.com";
+    const practitionerEmail = getPractitionerEmail();
     const practitionerHtml = buildPractitionerNotificationHtml(details);
 
     const { error: pracError } = await resend.emails.send({

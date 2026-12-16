@@ -1,40 +1,54 @@
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
+vi.mock("next/headers", () => ({ cookies: vi.fn() }));
 
-import { createSignedToken, verifySignedToken, getAdminPassword } from "./auth";
+import {
+  createSignedToken,
+  isAdminConfigured,
+  verifyAdminPassword,
+  verifySignedToken,
+} from "./auth";
 
-describe("Admin Authentication Service", () => {
-  it("generates a signed session token that verifies successfully", () => {
-    const token = createSignedToken();
-    expect(token).toBeDefined();
-    expect(token).toContain(".");
-
-    const isValid = verifySignedToken(token);
-    expect(isValid).toBe(true);
+describe("Admin authentication", () => {
+  beforeEach(() => {
+    vi.unstubAllEnvs();
+    vi.stubEnv("SUPABASE_URL", "https://example.supabase.co");
+    vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "service-key");
+    vi.stubEnv("ADMIN_PASSWORD", "a-private-password");
   });
 
-  it("rejects tampered session tokens", () => {
-    const token = createSignedToken();
-    const parts = token.split(".");
-    expect(parts.length).toBe(2);
-    const payload = parts[0]!;
-    const hmac = parts[1]!;
-    const tamperedToken = `${payload}.${hmac.slice(0, -2)}xx`;
-
-    const isValid = verifySignedToken(tamperedToken);
-    expect(isValid).toBe(false);
+  it("accepts a token it signed", () => {
+    expect(verifySignedToken(createSignedToken())).toBe(true);
   });
 
+  it("rejects a tampered token", () => {
+    const [payload] = createSignedToken().split(".");
+    expect(verifySignedToken(`${payload}.deadbeef`)).toBe(false);
+  });
 
-  it("rejects malformed session tokens without delimiters", () => {
-    expect(verifySignedToken("malformed-token")).toBe(false);
+  it("rejects malformed tokens", () => {
     expect(verifySignedToken("")).toBe(false);
+    expect(verifySignedToken("invalid_token")).toBe(false);
+    expect(verifySignedToken("not.a.valid.token")).toBe(false);
   });
 
-  it("returns configured admin password or default fallback", () => {
-    const password = getAdminPassword();
-    expect(typeof password).toBe("string");
-    expect(password.length).toBeGreaterThan(0);
+  it("checks the password", () => {
+    expect(verifyAdminPassword("a-private-password")).toBe(true);
+    expect(verifyAdminPassword("wrong")).toBe(false);
+  });
+
+  it.each(["", "adya_admin_2026"])("turns login off when the password is %j", (value) => {
+    const token = createSignedToken();
+    vi.stubEnv("ADMIN_PASSWORD", value);
+    expect(isAdminConfigured()).toBe(false);
+    expect(verifyAdminPassword(value)).toBe(false);
+    expect(verifySignedToken(token)).toBe(false);
+  });
+
+  it("signs out existing sessions when the password changes", () => {
+    const token = createSignedToken();
+    vi.stubEnv("ADMIN_PASSWORD", "another-password");
+    expect(verifySignedToken(token)).toBe(false);
   });
 });

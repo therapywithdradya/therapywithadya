@@ -35,7 +35,6 @@ export type CalendarBookingEvent = {
   sessionName: string;
   customerName: string;
   customerEmail: string;
-  customerNote: string | null;
   startsAt: Date;
   endsAt: Date;
   timezone: string;
@@ -164,9 +163,14 @@ function bookingIdToGoogleEventId(bookingId: string): string {
  * avoid hammering Google's API when multiple availability requests arrive
  * within the same window.
  *
+ * Pass `fresh: true` to skip reading that cache when a booking is being
+ * reserved or confirmed.
+ *
  * **Fail-closed**: any Google API error throws `AvailabilityUnavailableError`.
  */
-export function createGoogleBusyProvider(): BusyProvider {
+export function createGoogleBusyProvider({
+  fresh = false,
+}: { fresh?: boolean } = {}): BusyProvider {
   const env = getGoogleEnv();
 
   return {
@@ -177,7 +181,7 @@ export function createGoogleBusyProvider(): BusyProvider {
 
       // Check cache
       const cached = freeBusyCache.get(cacheKey);
-      if (cached && Date.now() < cached.expiresAt) {
+      if (!fresh && cached && Date.now() < cached.expiresAt) {
         return cached.intervals.map((i) => ({
           start: new Date(i.start),
           end: new Date(i.end),
@@ -310,11 +314,6 @@ export async function createCalendarBookingEvent(
   ];
   if (event.razorpayOrderId) {
     descriptionLines.push(`Payment ref: ${event.razorpayOrderId}`);
-  }
-  if (event.customerNote) {
-    // Truncate to 500 chars as a safety measure
-    const note = event.customerNote.slice(0, 500);
-    descriptionLines.push(`\nClient note:\n${note}`);
   }
 
   const calendarEvent = {

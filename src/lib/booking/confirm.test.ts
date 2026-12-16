@@ -22,11 +22,27 @@ vi.mock("@/lib/calendar/google", () => ({
   createCalendarBookingEvent: (args: unknown) => mockCreateCalendarBookingEvent(args),
 }));
 
+const mockIsCalendarFree = vi.fn();
+vi.mock("@/lib/availability/requested-slot", () => ({
+  isCalendarFree: (range: unknown) => mockIsCalendarFree(range),
+}));
+
+const mockSendEmails = vi.fn();
+const mockSendAttention = vi.fn();
+vi.mock("@/lib/notifications/email", () => ({
+  sendBookingNotificationEmails: (args: unknown) => mockSendEmails(args),
+  sendAttentionEmail: (args: unknown) => mockSendAttention(args),
+}));
+
 import { confirmBooking } from "./confirm";
 
 describe("confirmBooking", () => {
   beforeEach(() => {
-    vi.clearAllMocks();
+    vi.resetAllMocks();
+    mockIsCalendarFree.mockResolvedValue(true);
+    mockFrom.mockReturnValue({
+      select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null, error: null }) }) }),
+    });
   });
 
   it("confirms a booking and triggers calendar event creation on new confirmation", async () => {
@@ -54,7 +70,6 @@ describe("confirmBooking", () => {
         session_name: "Individual Therapy",
         customer_name: "Aditi Sharma",
         customer_email: "aditi@example.com",
-        customer_note: "Looking forward to this",
         starts_at: "2026-11-05T04:30:00.000Z",
         ends_at: "2026-11-05T05:30:00.000Z",
         timezone: "Asia/Kolkata",
@@ -143,7 +158,6 @@ describe("confirmBooking", () => {
                 session_name: "Individual Therapy",
                 customer_name: "Aditi Sharma",
                 customer_email: "aditi@example.com",
-                customer_note: null,
                 starts_at: "2026-11-05T04:30:00.000Z",
                 ends_at: "2026-11-05T05:30:00.000Z",
                 timezone: "Asia/Kolkata",
@@ -211,6 +225,63 @@ describe("confirmBooking", () => {
       p_razorpay_payment_id: "pay_456",
       p_amount_paise: 250000,
       p_currency: "INR",
+      p_slot_free: true,
+    });
+  });
+
+  describe("calendar re-check", () => {
+    const row = {
+      id: "b1",
+      booking_status: "pending",
+      starts_at: "2026-11-05T04:30:00.000Z",
+      ends_at: "2026-11-05T05:30:00.000Z",
+      timezone: "Asia/Kolkata",
+      review_reason: "calendar is busy",
+    };
+    const run = (data: object, rpcData: object) => {
+      const result = async () => ({ data, error: null });
+      mockFrom.mockReturnValue({
+        select: () => ({ eq: () => ({ maybeSingle: result, single: result }) }),
+      });
+      mockRpc.mockResolvedValue({ data: rpcData, error: null });
+      return confirmBooking({
+        razorpayOrderId: "o1",
+        razorpayPaymentId: "p1",
+        amountPaise: 1,
+        source: "webhook",
+      });
+    };
+    const lost = { ok: false, code: "paid_slot_lost", booking_id: "b1", already_confirmed: false };
+    const slotFreeArg = () => mockRpc.mock.calls[0]![1].p_slot_free;
+
+    it("reports a busy calendar and alerts the practitioner once", async () => {
+      mockIsCalendarFree.mockResolvedValue(false);
+      await run(row, { ...lost, notify: true });
+      expect(slotFreeArg()).toBe(false);
+      expect(mockSendAttention).toHaveBeenCalledTimes(1);
+      expect(mockSendEmails).not.toHaveBeenCalled();
+      expect(mockCreateCalendarBookingEvent).not.toHaveBeenCalled();
+
+      await run(row, { ...lost, notify: false });
+      expect(mockSendAttention).toHaveBeenCalledTimes(1);
+    });
+
+    it("still confirms when Google cannot be reached", async () => {
+      mockIsCalendarFree.mockRejectedValue(new Error("google down"));
+      mockCreateCalendarBookingEvent.mockRejectedValue(new Error("google down"));
+      await run(row, { ok: true, code: "confirmed", booking_id: "b1", already_confirmed: false });
+      expect(slotFreeArg()).toBe(true);
+      expect(mockSendEmails).toHaveBeenCalledWith(
+        expect.objectContaining({ calendarSynced: false }),
+      );
+    });
+
+    it("skips the check for a confirmed booking, whose own event would look busy", async () => {
+      await run(
+        { ...row, booking_status: "confirmed" },
+        { ok: true, code: "already_confirmed", booking_id: "b1", already_confirmed: true },
+      );
+      expect(mockIsCalendarFree).not.toHaveBeenCalled();
     });
   });
 });

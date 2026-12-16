@@ -3,6 +3,7 @@ import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { hashConfirmationToken } from "@/lib/booking/token";
 import { fetchRazorpayOrderPayments } from "@/lib/razorpay/client";
 import { confirmBooking } from "@/lib/booking/confirm";
+import { denyUnlessOwner } from "@/lib/auth";
 import type { BookingByTokenResult } from "@/types/database";
 
 export async function GET(
@@ -46,8 +47,18 @@ export async function GET(
 
   let booking = result.booking;
 
-  // 2. Recovery path: if pending with an order ID, check if payment was captured at Razorpay
-  if (booking.booking_status === "pending" && booking.razorpay_order_id) {
+  const denied = await denyUnlessOwner(booking.owner_user_id);
+  if (denied) {
+    return denied;
+  }
+
+  // 2. Recovery path: if nothing is recorded as paid, check if payment was captured at Razorpay.
+  // Released and expired holds are included because a payment can be captured late.
+  const isUnpaid =
+    booking.booking_status === "pending" ||
+    (booking.booking_status === "cancelled" &&
+      (booking.payment_status === "unpaid" || booking.payment_status === "failed"));
+  if (isUnpaid && booking.razorpay_order_id) {
     try {
       const payments = await fetchRazorpayOrderPayments(booking.razorpay_order_id);
       const capturedPayment = payments.find(
@@ -91,6 +102,9 @@ export async function GET(
         customerName: booking.customer_name,
         calendarSyncStatus: booking.calendar_sync_status,
         holdExpiresAt: booking.hold_expires_at,
+        durationMinutes: booking.duration_minutes,
+        amountPaise: booking.amount_paise,
+        needsAttention: booking.needs_manual_review,
       },
     },
     { status: 200, headers: { "Cache-Control": "private, no-store" } },

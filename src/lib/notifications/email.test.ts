@@ -3,6 +3,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 vi.mock("server-only", () => ({}));
 
 import {
+  buildAttentionHtml,
   formatEmailDateTime,
   buildClientConfirmationHtml,
   buildPractitionerNotificationHtml,
@@ -16,7 +17,6 @@ describe("Email Notification Service", () => {
     customerName: "Priyanshu Singh",
     customerEmail: "priyanshu@example.com",
     customerPhone: "+919876543210",
-    customerNote: "Looking forward to working through anxiety.",
     sessionName: "Individual Psychotherapy",
     durationMinutes: 60,
     amountPaise: 150000,
@@ -50,11 +50,15 @@ describe("Email Notification Service", () => {
       expect(html).toContain("Vandrevala Foundation");
     });
 
-    it("escapes special HTML characters in client name and notes", () => {
+    it("links to My bookings when there is no private link", () => {
+      const html = buildClientConfirmationHtml({ ...sampleDetails, publicToken: undefined });
+      expect(html).toContain('/my-bookings" class="btn"');
+    });
+
+    it("escapes special HTML characters in client name", () => {
       const html = buildClientConfirmationHtml({
         ...sampleDetails,
         customerName: '<script>alert("hack")</script>',
-        customerNote: "Notes & more <things>",
       });
       expect(html).not.toContain("<script>");
       expect(html).toContain("&lt;script&gt;");
@@ -67,7 +71,28 @@ describe("Email Notification Service", () => {
       expect(html).toContain("priyanshu@example.com");
       expect(html).toContain("+919876543210");
       expect(html).toContain("₹1,500");
-      expect(html).toContain("Looking forward to working through anxiety.");
+    });
+  });
+
+  describe("calendar failure and attention emails", () => {
+    it("tells both people the truth when the calendar event was not created", () => {
+      const failed = { ...sampleDetails, calendarSynced: false };
+      expect(buildPractitionerNotificationHtml(failed)).toContain("could NOT be added");
+      expect(buildClientConfirmationHtml(failed)).not.toContain("invitation has also been sent");
+      expect(buildClientConfirmationHtml(sampleDetails)).toContain("invitation has also been sent");
+    });
+
+    it("builds an escaped attention email with contact and payment details", () => {
+      const html = buildAttentionHtml({
+        ...sampleDetails,
+        customerName: "<b>A</b>",
+        reason: "slot is taken",
+        razorpayPaymentId: "pay_1",
+      });
+      expect(html).toContain("slot is taken");
+      expect(html).toContain("pay_1");
+      expect(html).toContain("priyanshu@example.com");
+      expect(html).not.toContain("<b>A</b>");
     });
   });
 

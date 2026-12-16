@@ -11,6 +11,9 @@ export default function robots(): MetadataRoute.Robots {
         disallow: [
           "/api/",
           "/book/confirmation/",
+          "/my-bookings",
+          "/sign-in",
+          "/sign-up",
           "/_next/",
         ],
       },

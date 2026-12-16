@@ -12,11 +12,24 @@ vi.mock("@/lib/booking/confirm", () => ({
   confirmBooking: (args: unknown) => mockConfirmBooking(args),
 }));
 
+const mockRpc = vi.fn();
+vi.mock("@/lib/supabase/admin", () => ({
+  getSupabaseAdmin: () => ({ rpc: mockRpc }),
+}));
+
+const mockAuth = vi.fn();
+vi.mock("@clerk/nextjs/server", () => ({ auth: () => mockAuth() }));
+
 import { POST } from "./route";
 
 describe("POST /api/payments/verify", () => {
   beforeEach(() => {
-    vi.clearAllMocks();
+    vi.resetAllMocks();
+    mockAuth.mockResolvedValue({ userId: null });
+    mockRpc.mockResolvedValue({
+      data: { ok: true, booking: { razorpay_order_id: "order_123" } },
+      error: null,
+    });
   });
 
   const validPayload = {
@@ -54,6 +67,23 @@ describe("POST /api/payments/verify", () => {
       razorpayPaymentId: "pay_456",
       source: "verify",
     });
+  });
+
+  it.each([
+    [null, 401],
+    ["user_2", 404],
+  ])("does not confirm an owned booking for %j", async (userId, status) => {
+    mockAuth.mockResolvedValue({ userId });
+    mockVerifyCheckoutSignature.mockReturnValue(true);
+    mockRpc.mockResolvedValue({
+      data: { ok: true, booking: { razorpay_order_id: "order_123", owner_user_id: "user_1" } },
+      error: null,
+    });
+    const res = await POST(
+      new Request("https://example.com", { method: "POST", body: JSON.stringify(validPayload) }),
+    );
+    expect(res.status).toBe(status);
+    expect(mockConfirmBooking).not.toHaveBeenCalled();
   });
 
   it("returns 400 invalid_signature when signature check fails without writing state", async () => {
@@ -95,5 +125,22 @@ describe("POST /api/payments/verify", () => {
     expect(body.ok).toBe(false);
     expect(body.code).toBe("paid_slot_lost");
     expect(body.redirectUrl).toBe("/book/confirmation/token_abc_12345");
+  });
+
+  it("rejects a valid payment that belongs to a different booking", async () => {
+    mockVerifyCheckoutSignature.mockReturnValue(true);
+    mockRpc.mockResolvedValue({
+      data: { ok: true, booking: { razorpay_order_id: "order_other" } },
+      error: null,
+    });
+    const res = await POST(
+      new Request("https://example.com/api/payments/verify", {
+        method: "POST",
+        body: JSON.stringify(validPayload),
+      }),
+    );
+    expect(res.status).toBe(400);
+    expect((await res.json()).error).toBe("order_mismatch");
+    expect(mockConfirmBooking).not.toHaveBeenCalled();
   });
 });

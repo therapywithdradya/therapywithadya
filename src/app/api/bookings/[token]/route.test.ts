@@ -20,11 +20,15 @@ vi.mock("@/lib/booking/confirm", () => ({
   confirmBooking: (args: unknown) => mockConfirmBooking(args),
 }));
 
+const mockAuth = vi.fn();
+vi.mock("@clerk/nextjs/server", () => ({ auth: () => mockAuth() }));
+
 import { GET } from "./route";
 
 describe("GET /api/bookings/[token]", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockAuth.mockResolvedValue({ userId: null });
   });
 
   const sampleBooking = {
@@ -38,7 +42,10 @@ describe("GET /api/bookings/[token]", () => {
     customer_name: "Aditi Sharma",
     razorpay_order_id: "order_abc",
     hold_expires_at: null,
-    calendar_sync_status: "synced",
+    calendar_sync_status: "created",
+    duration_minutes: 60,
+    amount_paise: 200000,
+    needs_manual_review: false,
   };
 
   it("returns sanitized booking details for a valid token", async () => {
@@ -61,8 +68,29 @@ describe("GET /api/bookings/[token]", () => {
     expect(body.booking.customerName).toBe("Aditi Sharma");
     expect(body.booking.bookingStatus).toBe("confirmed");
     expect(body.booking.paymentStatus).toBe("paid");
-    expect(body.booking.calendarSyncStatus).toBe("synced");
+    expect(body.booking.calendarSyncStatus).toBe("created");
+    expect(body.booking.durationMinutes).toBe(60);
+    expect(body.booking.amountPaise).toBe(200000);
     expect(mockFetchRazorpayOrderPayments).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    [null, 401],
+    ["user_2", 404],
+    ["user_1", 200],
+  ])("owned booking opened by %j returns %i", async (userId, status) => {
+    mockAuth.mockResolvedValue({ userId });
+    mockRpc.mockResolvedValueOnce({
+      data: { ok: true, booking: { ...sampleBooking, owner_user_id: "user_1" } },
+      error: null,
+    });
+    const res = await GET(new Request("https://example.com"), {
+      params: Promise.resolve({ token: "valid_token_12345" }),
+    });
+    expect(res.status).toBe(status);
+    const text = await res.text();
+    expect(text).not.toContain("user_1");
+    if (status !== 200) expect(text).not.toContain("Aditi");
   });
 
   it("triggers recovery path when booking is pending with an order ID and payment is captured", async () => {

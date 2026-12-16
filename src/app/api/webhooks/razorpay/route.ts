@@ -44,7 +44,8 @@ export async function POST(request: Request): Promise<Response> {
     );
   }
 
-  const eventId = typeof eventData.event_id === "string" ? eventData.event_id : (eventData.id as string);
+  // Razorpay sends the unique event id in a header. The JSON body has no id.
+  const eventId = request.headers.get("x-razorpay-event-id")?.trim();
   const eventType = typeof eventData.event === "string" ? eventData.event : "";
 
   if (!eventId || !eventType) {
@@ -84,12 +85,28 @@ export async function POST(request: Request): Promise<Response> {
     );
   }
 
-  // If already recorded, duplicate delivery → return 200 immediately
+  // Already recorded AND processed → duplicate delivery. If an earlier attempt failed
+  // part-way, processed_at is null and this retry must run; confirmation is idempotent.
   if (!wasInserted) {
-    return NextResponse.json(
-      { ok: true, status: "duplicate_ignored" },
-      { status: 200, headers: { "Cache-Control": "private, no-store" } },
-    );
+    const { data: existing, error: existingError } = await supabase
+      .from("payment_events")
+      .select("processed_at")
+      .eq("razorpay_event_id", eventId)
+      .maybeSingle();
+
+    if (existingError) {
+      return NextResponse.json(
+        { error: "database_error", message: existingError.message },
+        { status: 500, headers: { "Cache-Control": "private, no-store" } },
+      );
+    }
+
+    if (existing?.processed_at) {
+      return NextResponse.json(
+        { ok: true, status: "duplicate_ignored" },
+        { status: 200, headers: { "Cache-Control": "private, no-store" } },
+      );
+    }
   }
 
   // 5. Handle event types
@@ -117,10 +134,14 @@ export async function POST(request: Request): Promise<Response> {
         });
       }
     } else if (eventType === "payment.failed" && orderId) {
-      // payment.failed only marks payment_status = failed while pending; doesn't cancel hold
-      await supabase.rpc("mark_payment_failed", {
+      // Frees the slot if the booking is still pending. A later capture of the same
+      // order is still honoured by confirm_booking_payment when the slot is free.
+      const { error: releaseError } = await supabase.rpc("release_pending_booking", {
         p_razorpay_order_id: orderId,
       });
+      if (releaseError) {
+        throw new Error(`release_pending_booking failed: ${releaseError.message}`);
+      }
     }
 
     // Mark event processed

@@ -61,3 +61,6 @@ export async function POST(request: Request): Promise<Response> {
     );
   }
 }
+
+/** Vercel Cron calls this route with GET and the same Bearer secret. */
+export const GET = POST;

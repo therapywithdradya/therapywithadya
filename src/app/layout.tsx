@@ -1,8 +1,11 @@
+import { ClerkProvider } from "@clerk/nextjs";
 import type { Metadata, Viewport } from "next";
+import { clerkAppearance, clerkLocalization } from "@/components/auth/clerk-appearance";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { site } from "@/content/site";
 import { fontBody, fontHeading } from "@/app/fonts";
+import { SIGN_IN_URL, SIGN_UP_URL } from "@/lib/auth-urls";
 import { getMetadataBase } from "@/lib/env.public";
 import { getSiteContent } from "@/lib/site-content.server";
 import "./globals.css";
@@ -54,14 +57,21 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         >
           Skip to main content
         </a>
-        <SiteHeader
-          siteName={content.brand.siteName}
-          bookHref={content.brand.bookHref}
-          bookLabel={content.brand.bookLabel}
-        />
-        <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
-          {children}
-        </main>
+        <ClerkProvider
+          signInUrl={SIGN_IN_URL}
+          signUpUrl={SIGN_UP_URL}
+          appearance={clerkAppearance}
+          localization={clerkLocalization}
+        >
+          <SiteHeader
+            siteName={content.brand.siteName}
+            bookHref={content.brand.bookHref}
+            bookLabel={content.brand.bookLabel}
+          />
+          <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
+            {children}
+          </main>
+        </ClerkProvider>
         <SiteFooter content={content} />
         <script
           type="application/ld+json"

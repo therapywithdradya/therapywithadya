@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getUserId, unauthorized } from "@/lib/auth";
 import { getAvailability } from "@/lib/availability/service";
 import { AvailabilityInputError } from "@/lib/availability/types";
 import { createSupabaseBookedProvider } from "@/lib/availability/supabase";
@@ -12,6 +13,10 @@ import { getCachedAvailability, setCachedAvailability } from "@/lib/availability
 const MAX_QUERY_DAYS = 42;
 
 export async function GET(request: Request): Promise<Response> {
+  if (!(await getUserId())) {
+    return unauthorized();
+  }
+
   const url = new URL(request.url);
   const searchParams = url.searchParams;
 

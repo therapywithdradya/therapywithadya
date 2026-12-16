@@ -1,12 +1,12 @@
+import { auth } from "@clerk/nextjs/server";
 import { wash } from "@/lib/section-wash";
 import { BookingWizard } from "@/components/booking/booking-wizard";
 import { SafetyNotice } from "@/components/common/safety-notice";
 import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
+import { getOrCreateProfile } from "@/lib/profile";
 import { getSiteContent } from "@/lib/site-content.server";
 import type { Metadata } from "next";
-
-export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "Book a Session | Dr. Adya Vats Practice",
@@ -16,6 +16,10 @@ export const metadata: Metadata = {
 
 
 export default async function BookPage() {
+  // Sends logged-out visitors to log in, then back here
+  const { userId } = await auth.protect();
+  const { name, email, phone } = await getOrCreateProfile(userId);
+
   const content = await getSiteContent();
   const copy = content.sessionsPage;
 
@@ -29,7 +33,10 @@ export default async function BookPage() {
           className="mx-auto mb-10 text-center md:mb-12"
         />
 
-        <BookingWizard initialSessions={content.sessions} />
+        <BookingWizard
+          initialSessions={content.sessions}
+          initialContact={{ name, email, phone: phone ?? "" }}
+        />
 
         <div className="mx-auto mt-16 max-w-4xl">
           <SafetyNotice

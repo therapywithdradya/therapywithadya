@@ -362,7 +362,7 @@ export const DEFAULT_SITE_CONTENT: EditableSiteContent = {
     certificationsEyebrow: "Credentials & Focus",
     certificationsTitle: "My Certifications & Areas of Support",
     certificationsSummary:
-      "I am a Trauma-Informed Therapist, REBT & CBT Therapist, Hypnotherapist, Art Therapist, Career Counselor, Graphologist, and Tarot Card Reader.",
+      "I am a Trauma-Informed Therapist, REBT & CBT Therapist, Hypnotherapist, Art Therapist, Career Counselor, Graphologist, Tarot Card Reader, and Sound Healer.",
     certificationsPhilosophy:
       "I believe therapy should never be one-size-fits-all. My work draws from an integrative and flexible approach, adapting to the individual’s needs, concerns, comfort, and goals.",
     concernsHeading: "Concerns & Challenges I Work With",

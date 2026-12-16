@@ -15,7 +15,7 @@ vi.mock("@/lib/env.server", () => ({
   }),
 }));
 
-import { POST } from "./route";
+import { GET, POST } from "./route";
 
 describe("POST /api/cron/expire-holds", () => {
   beforeEach(() => {
@@ -71,5 +71,15 @@ describe("POST /api/cron/expire-holds", () => {
     const body = await res.json();
     expect(body.error).toBe("unauthorized");
     expect(mockRpc).not.toHaveBeenCalled();
+  });
+
+  it("accepts GET with the secret, which is how Vercel Cron calls it", async () => {
+    mockRpc.mockResolvedValueOnce({ data: 1, error: null });
+    const url = "https://example.com/api/cron/expire-holds";
+    const ok = await GET(
+      new Request(url, { headers: { Authorization: "Bearer super_secret_cron_key_12345" } }),
+    );
+    expect(ok.status).toBe(200);
+    expect((await GET(new Request(url))).status).toBe(401);
   });
 });

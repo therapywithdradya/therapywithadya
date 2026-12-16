@@ -27,6 +27,9 @@ vi.mock("@/lib/availability/supabase", () => ({
   createSupabaseBookedProvider: () => ({ getBookedRanges: vi.fn() }),
 }));
 
+const mockAuth = vi.fn();
+vi.mock("@clerk/nextjs/server", () => ({ auth: () => mockAuth() }));
+
 import { GET } from "./route";
 import { _resetAvailabilityCacheForTesting } from "@/lib/availability/cache";
 import { AvailabilityInputError, AvailabilityUnavailableError } from "@/lib/availability/types";
@@ -34,12 +37,21 @@ import { AvailabilityInputError, AvailabilityUnavailableError } from "@/lib/avai
 describe("GET /api/availability", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockAuth.mockResolvedValue({ userId: "user_1" });
     _resetAvailabilityCacheForTesting();
     mockCheckRateLimit.mockResolvedValue({
       allowed: true,
       remaining: 29,
       retry_after_seconds: 0,
     });
+  });
+
+  it("returns 401 without a login and reads nothing", async () => {
+    mockAuth.mockResolvedValue({ userId: null });
+    const res = await GET(new Request("https://example.com/api/availability"));
+    expect(res.status).toBe(401);
+    expect(mockCheckRateLimit).not.toHaveBeenCalled();
+    expect(mockGetAvailability).not.toHaveBeenCalled();
   });
 
   it("returns 400 invalid_input if required params are missing", async () => {

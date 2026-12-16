@@ -101,8 +101,10 @@ export default async function PrivacyPage() {
                   email address, telephone number, selected session type, date, time, and timezone.
                 </li>
                 <li>
-                  <strong className="text-ink">Optional note:</strong> A brief note you may choose to
-                  provide about your session. Please do not include sensitive medical or clinical details.
+                  <strong className="text-ink">Your account:</strong> You need an account to book. Your
+                  login is handled by Clerk, which stores your name, email address, login method and
+                  login activity. We never see your password. Our own database keeps your Clerk account
+                  ID, name, email address and phone number so your bookings are linked to you.
                 </li>
                 <li>
                   <strong className="text-ink">Payment identifiers:</strong> The transaction identifier,
@@ -153,10 +155,9 @@ export default async function PrivacyPage() {
               </h2>
               <p className="text-body text-ink [overflow-wrap:anywhere]">
                 Once your payment is verified, an event entry is created in the practitioner&apos;s
-                Google Calendar to reserve the time slot. The calendar entry includes the session title,
-                start and end times, and your optional booking note in the event description so the
-                practitioner can review it. Depending on the final calendar configuration, your email
-                address may be included as a calendar attendee so you receive an automatic calendar invite.
+                Google Calendar to reserve the time slot. The calendar entry includes your name, the
+                session title, and the start and end times. Your email address is added as a calendar
+                attendee so you receive an automatic calendar invite.
               </p>
             </div>
 
@@ -175,6 +176,7 @@ export default async function PrivacyPage() {
               <ul className="list-disc space-y-2 pl-6 text-muted">
                 <li><strong className="text-ink">Razorpay:</strong> Payment processing and transaction verification.</li>
                 <li><strong className="text-ink">Google:</strong> Calendar synchronization for confirmed appointments.</li>
+                <li><strong className="text-ink">Clerk:</strong> Account creation and login. If you choose to log in with Google, Google also processes that login.</li>
                 <li><strong className="text-ink">Supabase:</strong> Database hosting and data storage.</li>
                 <li><strong className="text-ink">Vercel:</strong> Website hosting and infrastructure delivery.</li>
               </ul>
@@ -190,6 +192,7 @@ export default async function PrivacyPage() {
               </h2>
               <p className="text-body text-ink [overflow-wrap:anywhere]">
                 This website sets no analytics cookies, tracking beacons, or advertising cookies.
+                Clerk, our login provider, sets necessary cookies to keep you logged in and protect your account.
                 When you initiate payment, the Razorpay Checkout modal may use its own necessary cookies
                 or local storage in your browser while the payment window is open to process the transaction securely.
               </p>
@@ -244,10 +247,9 @@ export default async function PrivacyPage() {
                 9. Sensitive health information
               </h2>
               <p className="text-body text-ink [overflow-wrap:anywhere]">
-                Please do not include sensitive medical, psychiatric, or personal health details in
-                the booking note field. The booking note is intended only for brief scheduling
-                context. Any personal or therapeutic discussions should take place privately during
-                your session.
+                The booking form does not ask for medical, psychiatric, or personal health details,
+                and this website does not store them. Any personal or therapeutic discussions should
+                take place privately during your session.
               </p>
             </div>
 

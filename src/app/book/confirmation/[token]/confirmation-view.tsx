@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import {
   CheckCircle2,
@@ -11,7 +11,11 @@ import {
   Loader2,
   CalendarCheck,
   ArrowRight,
+  IndianRupee,
 } from "lucide-react";
+import { SIGN_IN_URL } from "@/lib/auth-urls";
+import { formatDuration, formatPriceFromPaise } from "@/lib/format";
+import { useAuthFetch } from "@/lib/use-auth-fetch";
 
 type BookingData = {
   id: string;
@@ -24,9 +28,61 @@ type BookingData = {
   customerName: string;
   calendarSyncStatus: string;
   holdExpiresAt: string | null;
+  durationMinutes: number;
+  amountPaise: number;
+  needsAttention: boolean;
 };
 
+const MAX_POLLS = 5;
+
+type StatusLink = { href: string; label: string };
+
+/** Shared card for every state that is not a confirmed booking. */
+function StatusCard({
+  icon,
+  title,
+  children,
+  primary,
+  secondary,
+}: {
+  icon: ReactNode;
+  title: string;
+  children: ReactNode;
+  primary: StatusLink;
+  secondary?: StatusLink;
+}) {
+  return (
+    <div
+      role="status"
+      className="mx-auto max-w-xl space-y-6 rounded-2xl border border-border bg-surface/60 p-6 shadow-elevation-card sm:p-8"
+    >
+      <div className="flex items-start gap-3">
+        {icon}
+        <h1 className="text-2xl font-serif text-ink">{title}</h1>
+      </div>
+      <div className="space-y-3 text-sm leading-relaxed text-muted">{children}</div>
+      <div className="flex flex-wrap justify-end gap-3 border-t border-border pt-4">
+        {secondary && (
+          <Link
+            href={secondary.href}
+            className="rounded-lg border border-border px-5 py-2.5 text-sm font-medium text-ink transition hover:bg-surface"
+          >
+            {secondary.label}
+          </Link>
+        )}
+        <Link
+          href={primary.href}
+          className="rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-on-primary transition hover:bg-primary-hover"
+        >
+          {primary.label}
+        </Link>
+      </div>
+    </div>
+  );
+}
+
 export function ConfirmationView({ token }: { token: string }) {
+  const authFetch = useAuthFetch();
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const [booking, setBooking] = useState<BookingData | null>(null);
@@ -37,7 +93,14 @@ export function ConfirmationView({ token }: { token: string }) {
 
     async function fetchStatus() {
       try {
-        const res = await fetch(`/api/bookings/${encodeURIComponent(token)}`);
+        const res = await authFetch(`/api/bookings/${encodeURIComponent(token)}`);
+        if (res.status === 401) {
+          // This booking belongs to an account: log in, then come back here
+          window.location.replace(
+            `${SIGN_IN_URL}?redirect_url=${encodeURIComponent(window.location.href)}`,
+          );
+          return;
+        }
         if (!res.ok) {
           const errData = (await res.json().catch(() => ({}))) as { message?: string };
           throw new Error(errData.message || "Failed to locate reservation.");
@@ -47,10 +110,10 @@ export function ConfirmationView({ token }: { token: string }) {
           setBooking(data.booking);
           setLoading(false);
 
-          // If still pending, poll up to 5 times every 3 seconds
+          // If still pending, poll every 3 seconds up to MAX_POLLS times
           if (
             data.booking.bookingStatus === "pending" &&
-            pollCount < 5
+            pollCount < MAX_POLLS
           ) {
             setTimeout(() => {
               if (isMounted) {
@@ -72,7 +135,7 @@ export function ConfirmationView({ token }: { token: string }) {
     return () => {
       isMounted = false;
     };
-  }, [token, pollCount]);
+  }, [token, pollCount, authFetch]);
 
   function formatTime(isoString: string): string {
     const d = new Date(isoString);
@@ -121,39 +184,61 @@ export function ConfirmationView({ token }: { token: string }) {
     );
   }
 
-  const isLostCollision =
-    booking.bookingStatus === "failed" && booking.paymentStatus === "refund_pending";
-
-  if (isLostCollision) {
-    return (
-      <div className="mx-auto max-w-xl rounded-2xl border border-border bg-surface/60 p-8 shadow-elevation-card space-y-6">
-        <div className="flex items-center gap-3 text-primary">
-          <AlertTriangle className="size-8 text-primary" />
-          <h2 className="text-2xl font-serif text-ink">Slot Conflict Notice</h2>
-        </div>
-        <p className="text-sm leading-relaxed text-muted">
-          Your payment was processed, but the reservation window expired or another client confirmed the exact same slot milliseconds prior.
-        </p>
-        <div className="rounded-xl border border-border bg-background p-4 text-xs text-muted space-y-2">
+  if (booking.bookingStatus !== "confirmed") {
+    // Paid, but the slot could not be confirmed
+    if (booking.needsAttention || booking.bookingStatus === "failed") {
+      return (
+        <StatusCard
+          icon={<AlertTriangle className="size-8 shrink-0 text-primary" aria-hidden="true" />}
+          title="We received your payment, but could not confirm this time"
+          primary={{ href: "/contact", label: "Contact us" }}
+        >
           <p>
-            <strong>Resolution Guarantee:</strong> Zero double-bookings occur on our system. A full refund has been initiated and flagged for immediate manual review by Dr. Adya&apos;s administration team.
+            The time you chose is no longer available, so your session is not booked yet.
+            Dr. Adya will contact you to arrange a new time or a refund. You do not need to
+            pay again.
           </p>
-        </div>
-        <div className="flex justify-end gap-3 pt-4 border-t border-border">
-          <Link
-            href="/contact"
-            className="rounded-lg border border-border px-5 py-2.5 text-sm font-medium text-ink transition hover:bg-surface"
-          >
-            Contact Practice
-          </Link>
-          <Link
-            href="/book"
-            className="rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-on-primary transition hover:bg-primary-hover"
-          >
-            Choose Another Slot
-          </Link>
-        </div>
-      </div>
+          <p>Booking reference: {booking.id.slice(0, 8).toUpperCase()}</p>
+        </StatusCard>
+      );
+    }
+
+    if (booking.bookingStatus === "pending") {
+      return (
+        <StatusCard
+          icon={<Loader2 className="size-8 shrink-0 animate-spin text-primary" aria-hidden="true" />}
+          title="We are confirming your payment"
+          primary={{ href: "/contact", label: "Contact us" }}
+        >
+          <p>
+            This usually takes a few seconds. If you have paid, please do not pay again. Your
+            booking is confirmed automatically once the payment arrives, and we will email you.
+          </p>
+          {pollCount >= MAX_POLLS && (
+            <button
+              type="button"
+              onClick={() => setPollCount(0)}
+              className="font-semibold text-primary underline underline-offset-4"
+            >
+              Check again
+            </button>
+          )}
+        </StatusCard>
+      );
+    }
+
+    return (
+      <StatusCard
+        icon={<AlertTriangle className="size-8 shrink-0 text-primary" aria-hidden="true" />}
+        title="This booking was not completed"
+        primary={{ href: "/book", label: "Try again" }}
+        secondary={{ href: "/contact", label: "Contact us" }}
+      >
+        <p>
+          We have not received a payment, so the slot was released. If money has left your
+          account, please contact us before paying again.
+        </p>
+      </StatusCard>
     );
   }
 
@@ -189,7 +274,8 @@ export function ConfirmationView({ token }: { token: string }) {
           <div className="flex items-center gap-2.5 text-ink">
             <Clock className="size-4 text-primary shrink-0" />
             <span>
-              {formatTime(booking.startAt)} – {formatTime(booking.endAt)} (IST)
+              {formatTime(booking.startAt)} – {formatTime(booking.endAt)} (IST),{" "}
+              <span className="whitespace-nowrap">{formatDuration(booking.durationMinutes)}</span>
             </span>
           </div>
           <div className="flex items-center gap-2.5 text-ink">
@@ -197,11 +283,15 @@ export function ConfirmationView({ token }: { token: string }) {
             <span>{booking.customerName}</span>
           </div>
           <div className="flex items-center gap-2.5 text-ink">
+            <IndianRupee className="size-4 text-primary shrink-0" aria-hidden="true" />
+            <span>{formatPriceFromPaise(booking.amountPaise)} paid</span>
+          </div>
+          <div className="flex items-center gap-2.5 text-ink">
             <CalendarCheck className="size-4 text-accent shrink-0" />
             <span className="text-xs text-accent">
-              {booking.calendarSyncStatus === "synced"
-                ? "Calendar Invite Dispatched"
-                : "Calendar Sync Queued"}
+              {booking.calendarSyncStatus === "created"
+                ? "Calendar invite sent"
+                : "Dr. Adya will send your calendar details"}
             </span>
           </div>
         </div>
@@ -211,7 +301,7 @@ export function ConfirmationView({ token }: { token: string }) {
       <div className="rounded-xl border border-border/60 bg-surface/40 p-5 text-xs text-muted space-y-2">
         <h3 className="font-semibold text-ink text-sm">Session Preparation & Guidelines:</h3>
         <ul className="list-disc pl-4 space-y-1">
-          <li>A direct Google Meet link will be attached to your calendar invitation.</li>
+          <li>Dr. Adya will share your private meeting link before the session.</li>
           <li>Please find a quiet, private, and comfortable space with stable internet 5 minutes before your slot.</li>
           <li>Rescheduling or cancellation requires at least 24 hours prior notice.</li>
         </ul>

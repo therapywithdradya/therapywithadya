@@ -8,7 +8,6 @@ import {
   User,
   Mail,
   Phone,
-  ShieldCheck,
   AlertCircle,
   CheckCircle2,
   ChevronRight,
@@ -16,6 +15,7 @@ import {
   Lock,
 } from "lucide-react";
 import { formatPriceFromPaise } from "@/lib/format";
+import { useAuthFetch } from "@/lib/use-auth-fetch";
 
 type SessionOption = {
   slug: string;
@@ -65,10 +65,14 @@ declare global {
 
 export function BookingWizard({
   initialSessions,
+  initialContact,
 }: {
   initialSessions?: SessionOption[];
+  /** From the client's profile. They can still edit it in step 3. */
+  initialContact?: { name: string; email: string; phone: string };
 } = {}) {
   const router = useRouter();
+  const authFetch = useAuthFetch();
   const sessionsList = initialSessions && initialSessions.length > 0 ? initialSessions : SESSIONS;
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
 
@@ -84,15 +88,15 @@ export function BookingWizard({
   const [slotsCache, setSlotsCache] = useState<Record<string, string[]>>({});
 
   // Step 3: Details
-  const [customerName, setCustomerName] = useState<string>("");
-  const [customerEmail, setCustomerEmail] = useState<string>("");
-  const [customerPhone, setCustomerPhone] = useState<string>("");
-  const [customerNote, setCustomerNote] = useState<string>("");
+  const [customerName, setCustomerName] = useState<string>(initialContact?.name ?? "");
+  const [customerEmail, setCustomerEmail] = useState<string>(initialContact?.email ?? "");
+  const [customerPhone, setCustomerPhone] = useState<string>(initialContact?.phone ?? "");
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
 
   // Step 4: Checkout
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
+  const [slotLost, setSlotLost] = useState<boolean>(false);
   const [, startTransition] = useTransition();
 
   // Load Razorpay checkout script
@@ -140,7 +144,7 @@ export function BookingWizard({
     setSlotsError(null);
 
     try {
-      const res = await fetch(
+      const res = await authFetch(
         `/api/availability?session=${encodeURIComponent(sessionSlug)}&fromDate=${encodeURIComponent(firstDate)}&toDate=${encodeURIComponent(lastDate)}`,
       );
       if (!res.ok) {
@@ -185,7 +189,7 @@ export function BookingWizard({
     setSelectedSlot("");
 
     try {
-      const res = await fetch(
+      const res = await authFetch(
         `/api/availability?session=${encodeURIComponent(sessionSlug)}&fromDate=${encodeURIComponent(date)}&toDate=${encodeURIComponent(date)}`,
       );
       if (!res.ok) {
@@ -239,9 +243,6 @@ export function BookingWizard({
     } else if (!/^[0-9+()\- ]{7,20}$/.test(customerPhone)) {
       errors.phone = "Please enter a valid phone number with country code";
     }
-    if (customerNote && customerNote.length > 500) {
-      errors.note = "Note must not exceed 500 characters";
-    }
     setFormErrors(errors);
     return Object.keys(errors).length === 0;
   }
@@ -249,10 +250,16 @@ export function BookingWizard({
   async function handleProceedToCheckout() {
     setIsSubmitting(true);
     setCheckoutError(null);
+    setSlotLost(false);
 
     try {
+      // Check this first, so a blocked script never leaves a slot on hold
+      if (!window.Razorpay) {
+        throw new Error("The payment window could not load. Please refresh the page and try again.");
+      }
+
       // 1. Create pending reservation hold + Razorpay order
-      const res = await fetch("/api/bookings", {
+      const res = await authFetch("/api/bookings", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -261,21 +268,40 @@ export function BookingWizard({
           customerName: customerName.trim(),
           customerEmail: customerEmail.trim(),
           customerPhone: customerPhone.trim(),
-          customerNote: customerNote.trim() || null,
         }),
       });
 
       const data = await res.json();
       if (!res.ok) {
+        setSlotLost(data.error === "slot_taken");
         throw new Error(data.message || "Failed to create booking reservation");
       }
 
-      const { orderId, amountPaise, keyId, publicToken } = data;
+      const { orderId, amountPaise, keyId, publicToken, holdSeconds } = data;
+      const confirmationUrl = `/book/confirmation/${encodeURIComponent(publicToken)}`;
 
-      // 2. Open Razorpay Checkout modal
-      if (!window.Razorpay) {
-        throw new Error("Payment gateway SDK failed to load. Please refresh and try again.");
-      }
+      // Runs once when checkout fails or is closed: frees the slot and offers "Try again"
+      let finished = false;
+      const endCheckout = async (message: string) => {
+        if (finished) return;
+        finished = true;
+        try {
+          const releaseRes = await authFetch(
+            `/api/bookings/${encodeURIComponent(publicToken)}/release`,
+            { method: "POST", keepalive: true },
+          );
+          const release = (await releaseRes.json().catch(() => ({}))) as { paid?: boolean };
+          if (release.paid) {
+            // Razorpay has the money: show the booking status instead of an error
+            router.push(confirmationUrl);
+            return;
+          }
+        } catch {
+          // The hold still expires by itself after 15 minutes
+        }
+        setCheckoutError(message);
+        setIsSubmitting(false);
+      };
 
       const options = {
         key: keyId,
@@ -297,9 +323,10 @@ export function BookingWizard({
           razorpay_payment_id: string;
           razorpay_signature: string;
         }) => {
+          finished = true;
           try {
             // 3. Verify payment on server
-            const verifyRes = await fetch("/api/payments/verify", {
+            const verifyRes = await authFetch("/api/payments/verify", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
@@ -316,20 +343,30 @@ export function BookingWizard({
                 router.push(verifyData.redirectUrl);
               });
             } else {
-              router.push(`/book/confirmation/${encodeURIComponent(publicToken)}`);
+              router.push(confirmationUrl);
             }
           } catch {
-            router.push(`/book/confirmation/${encodeURIComponent(publicToken)}`);
+            router.push(confirmationUrl);
           }
         },
+        // One attempt per order: a failed payment closes checkout, frees the slot,
+        // and "Try again" starts a fresh order.
+        retry: { enabled: false },
+        timeout: holdSeconds,
         modal: {
           ondismiss: () => {
-            setIsSubmitting(false);
+            void endCheckout("Payment was not completed, so your slot was not booked.");
           },
         },
       };
 
       const rzp = new window.Razorpay(options);
+      rzp.on("payment.failed", (response) => {
+        const reason = (response as { error?: { description?: string } })?.error?.description;
+        void endCheckout(
+          `Your payment did not go through, so your slot was not booked.${reason ? ` Reason: ${reason}` : ""}`,
+        );
+      });
       rzp.open();
     } catch (err) {
       setCheckoutError(err instanceof Error ? err.message : "Booking initialization failed");
@@ -401,17 +438,27 @@ export function BookingWizard({
             </p>
           </div>
 
-          <div className="grid gap-4 md:grid-cols-2">
+          <div role="radiogroup" aria-label="Session type" className="grid gap-4 md:grid-cols-2">
             {sessionsList.map((session) => {
               const isSelected = selectedSession.slug === session.slug;
+              const selectSession = () => {
+                if (!isSelected) {
+                  setSelectedSession(session);
+                  setSlotsCache({});
+                  setSelectedSlot("");
+                }
+              };
               return (
                 <div
                   key={session.slug}
-                  onClick={() => {
-                    if (selectedSession.slug !== session.slug) {
-                      setSelectedSession(session);
-                      setSlotsCache({});
-                      setSelectedSlot("");
+                  role="radio"
+                  aria-checked={isSelected}
+                  tabIndex={0}
+                  onClick={selectSession}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" || event.key === " ") {
+                      event.preventDefault();
+                      selectSession();
                     }
                   }}
                   className={`group relative flex cursor-pointer flex-col justify-between rounded-xl border p-6 transition-all duration-200 ${
@@ -592,10 +639,13 @@ export function BookingWizard({
 
           <div className="space-y-4">
             <div>
-              <label className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-ink">
+              <label htmlFor="booking-name" className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-ink">
                 <User className="size-3.5 text-primary" /> Full Name *
               </label>
               <input
+                id="booking-name"
+                autoComplete="name"
+                aria-invalid={Boolean(formErrors.name)}
                 type="text"
                 value={customerName}
                 onChange={(e) => setCustomerName(e.target.value)}
@@ -611,11 +661,14 @@ export function BookingWizard({
 
             <div className="grid gap-4 md:grid-cols-2">
               <div>
-                <label className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-ink">
+                <label htmlFor="booking-email" className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-ink">
                   <Mail className="size-3.5 text-primary" /> Email Address *
                 </label>
                 <input
-                  type="email"
+                  id="booking-email"
+                autoComplete="email"
+                aria-invalid={Boolean(formErrors.email)}
+                type="email"
                   value={customerEmail}
                   onChange={(e) => setCustomerEmail(e.target.value)}
                   placeholder="name@example.com"
@@ -629,11 +682,14 @@ export function BookingWizard({
               </div>
 
               <div>
-                <label className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-ink">
+                <label htmlFor="booking-tel" className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-ink">
                   <Phone className="size-3.5 text-primary" /> Phone / WhatsApp *
                 </label>
                 <input
-                  type="tel"
+                  id="booking-tel"
+                autoComplete="tel"
+                aria-invalid={Boolean(formErrors.phone)}
+                type="tel"
                   value={customerPhone}
                   onChange={(e) => setCustomerPhone(e.target.value)}
                   placeholder="+91 98765 43210"
@@ -644,30 +700,6 @@ export function BookingWizard({
                 {formErrors.phone && (
                   <p className="mt-1 text-xs text-error">{formErrors.phone}</p>
                 )}
-              </div>
-            </div>
-
-            <div>
-              <label className="mb-1.5 block text-xs font-semibold text-ink">
-                Scheduling Note (Optional)
-              </label>
-              <textarea
-                value={customerNote}
-                onChange={(e) => setCustomerNote(e.target.value)}
-                placeholder="Any logistical or scheduling preferences..."
-                rows={3}
-                className={`w-full rounded-lg border bg-background px-4 py-2.5 text-sm text-ink outline-none transition focus:border-primary ${
-                  formErrors.note ? "border-error" : "border-border"
-                }`}
-              />
-              {formErrors.note && (
-                <p className="mt-1 text-xs text-error">{formErrors.note}</p>
-              )}
-              <div className="mt-2 flex items-start gap-2 rounded-lg bg-surface/60 p-3 text-xs text-muted border border-border/50">
-                <ShieldCheck className="size-4 shrink-0 text-accent mt-0.5" />
-                <span>
-                  <strong>Privacy Disclosure:</strong> Please do not include sensitive clinical history, psychiatric records, or medications here. Clinical sharing occurs safely and confidentially during your session.
-                </span>
               </div>
             </div>
           </div>
@@ -705,13 +737,6 @@ export function BookingWizard({
             </p>
           </div>
 
-          {checkoutError && (
-            <div className="flex items-start gap-3 rounded-xl border border-error/30 bg-error/10 p-4 text-sm text-error">
-              <AlertCircle className="size-5 shrink-0 mt-0.5" />
-              <span>{checkoutError}</span>
-            </div>
-          )}
-
           <div className="rounded-xl border border-border bg-background/60 p-6 space-y-4">
             <div className="flex items-start justify-between border-b border-border/60 pb-4">
               <div>
@@ -745,12 +770,6 @@ export function BookingWizard({
                 <span>{customerEmail}</span>
               </div>
             </div>
-
-            {customerNote && (
-              <div className="border-t border-border/50 pt-3 text-xs text-muted">
-                <strong>Scheduling Note:</strong> {customerNote}
-              </div>
-            )}
           </div>
 
           {/* Cancellation Notice */}
@@ -761,7 +780,35 @@ export function BookingWizard({
             </div>
           </div>
 
-          <div className="flex items-center justify-between border-t border-border pt-6">
+          {/* Kept beside the pay button so it is on screen after a failed payment */}
+          {checkoutError && (
+            <div
+              role="alert"
+              className="flex items-start gap-3 rounded-xl border border-error/30 bg-error/10 p-4 text-sm text-error"
+            >
+              <AlertCircle className="size-5 shrink-0 mt-0.5" aria-hidden="true" />
+              <div>
+                <p>{checkoutError}</p>
+                {slotLost && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCheckoutError(null);
+                      setSlotLost(false);
+                      setSelectedSlot("");
+                      setStep(2);
+                      prefetchFullWindow(selectedSession.slug, selectedDate);
+                    }}
+                    className="mt-2 font-semibold underline underline-offset-4"
+                  >
+                    Choose another time
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
+
+          <div className="flex items-center justify-between gap-3 border-t border-border pt-6">
             <button
               type="button"
               disabled={isSubmitting}
@@ -780,7 +827,10 @@ export function BookingWizard({
                 <>Reserving Slot...</>
               ) : (
                 <>
-                  <Lock className="size-4" /> Pay {formatPriceFromPaise(selectedSession.pricePaise)} via Razorpay
+                  <Lock className="size-4 shrink-0" aria-hidden="true" />
+                  {checkoutError ? "Try again" : "Pay"}{" "}
+                  {formatPriceFromPaise(selectedSession.pricePaise)}
+                  <span className="hidden sm:inline">via Razorpay</span>
                 </>
               )}
             </button>

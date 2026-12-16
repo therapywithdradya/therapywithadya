@@ -278,7 +278,7 @@ export const site = {
       "“Resilience, Hope, and Optimism and Their Role in Shaping Future Orientation Post-Pandemic”",
     ],
     certificationsSummary:
-      "I am a Trauma-Informed Therapist, REBT & CBT Therapist, Hypnotherapist, Art Therapist, Career Counselor, Graphologist, and Tarot Card Reader.",
+      "I am a Trauma-Informed Therapist, REBT & CBT Therapist, Hypnotherapist, Art Therapist, Career Counselor, Graphologist, Tarot Card Reader, and Sound Healer.",
     certificationsPhilosophy:
       "I believe therapy should never be one-size-fits-all. My work draws from an integrative and flexible approach, adapting to the individual’s needs, concerns, comfort, and goals.",
     concernsSupported: [

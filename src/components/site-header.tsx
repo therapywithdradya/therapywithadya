@@ -1,9 +1,11 @@
 "use client";
 
-import { Menu, X } from "lucide-react";
+import { Show, SignOutButton, UserButton } from "@clerk/nextjs";
+import { CalendarDays, Menu, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import { SIGN_IN_URL } from "@/lib/auth-urls";
 
 const navItems = [
   { href: `/about`, label: "About" },
@@ -52,7 +54,7 @@ export function SiteHeader({
                   key={item.href}
                   href={item.href}
                   aria-current={active ? "page" : undefined}
-                  className={`rounded-lg px-3 py-2 text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
+                  className={`rounded-lg px-2 xl:px-3 py-2 text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
                     active
                       ? "bg-[#F6D9DE] text-neutral-900 font-semibold"
                       : "text-neutral-300 hover:bg-white/10 hover:text-white"
@@ -64,10 +66,39 @@ export function SiteHeader({
             })}
             <Link
               href={bookHref}
-              className="ml-2 inline-flex items-center justify-center rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-neutral-900 shadow-sm hover:bg-[#F6D9DE] transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              className="ml-2 inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-neutral-900 shadow-sm hover:bg-[#F6D9DE] transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
               {bookLabel}
             </Link>
+            {/* Fixed width, so the menu does not move while the login state loads */}
+            <div className="flex w-[4.5rem] shrink-0 items-center justify-center">
+              <Show when="signed-out">
+                <Link
+                  href={SIGN_IN_URL}
+                  className="whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium text-neutral-300 transition hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                >
+                  Log in
+                </Link>
+              </Show>
+              <Show when="signed-in">
+                <UserButton
+                  appearance={{
+                    elements: {
+                      userButtonTrigger: { "&:focus-visible": { outline: "2px solid #fff", outlineOffset: "2px" } },
+                      userButtonPopoverActionButton__manageAccount: { display: "none" },
+                    },
+                  }}
+                >
+                  <UserButton.MenuItems>
+                    <UserButton.Link
+                      label="My bookings"
+                      labelIcon={<CalendarDays className="size-4" aria-hidden="true" />}
+                      href="/my-bookings"
+                    />
+                  </UserButton.MenuItems>
+                </UserButton>
+              </Show>
+            </div>
           </nav>
 
           {/* Mobile Controls */}
@@ -124,6 +155,37 @@ export function SiteHeader({
                   </li>
                 );
               })}
+              <li className="mt-2 border-t border-white/10 pt-2">
+                <Show when="signed-out">
+                  <Link
+                    href={SIGN_IN_URL}
+                    className="block rounded-xl px-4 py-2.5 text-sm font-medium text-neutral-200 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                  >
+                    Log in
+                  </Link>
+                </Show>
+                <Show when="signed-in">
+                  <Link
+                    href="/my-bookings"
+                    aria-current={pathname === "/my-bookings" ? "page" : undefined}
+                    className={`block rounded-xl px-4 py-2.5 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
+                      pathname === "/my-bookings"
+                        ? "bg-[#F6D9DE] text-neutral-900 font-semibold"
+                        : "text-neutral-200 hover:bg-white/10"
+                    }`}
+                  >
+                    My bookings
+                  </Link>
+                  <SignOutButton>
+                    <button
+                      type="button"
+                      className="block w-full rounded-xl px-4 py-2.5 text-left text-sm font-medium text-neutral-200 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                    >
+                      Sign out
+                    </button>
+                  </SignOutButton>
+                </Show>
+              </li>
             </ul>
           </nav>
         ) : null}

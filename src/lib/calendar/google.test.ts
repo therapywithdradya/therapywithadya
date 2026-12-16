@@ -60,7 +60,6 @@ const sampleBookingEvent: CalendarBookingEvent = {
   sessionName: "Individual Therapy Session (60 min)",
   customerName: "Test Client",
   customerEmail: "client@example.com",
-  customerNote: "Feeling anxious lately",
   startsAt: new Date("2026-11-01T04:30:00.000Z"),
   endsAt: new Date("2026-11-01T05:30:00.000Z"),
   timezone: "Asia/Kolkata",
@@ -389,7 +388,6 @@ describe("Google Calendar Integration", () => {
       );
       expect(body.description).toContain("Booking ID:");
       expect(body.description).toContain("Payment ref: order_test123");
-      expect(body.description).toContain("Feeling anxious lately");
       expect(body.attendees[0].email).toBe("client@example.com");
       expect(body.start.timeZone).toBe("Asia/Kolkata");
       expect(body.extendedProperties.private.bookingId).toBe(
@@ -424,42 +422,6 @@ describe("Google Calendar Integration", () => {
 
       const body = JSON.parse(fetchMock.mock.calls[1]![1].body as string);
       expect(body.description).not.toContain("Payment ref");
-    });
-
-    it("omits client note when customerNote is null", async () => {
-      const fetchMock = mockFetchSequence([
-        { status: 200, body: TOKEN_RESPONSE },
-        { status: 200, body: { id: "adyasa1b2c3d4e5f67890abcdef1234567890" } },
-      ]);
-      vi.stubGlobal("fetch", fetchMock);
-
-      await createCalendarBookingEvent({
-        ...sampleBookingEvent,
-        customerNote: null,
-      });
-
-      const body = JSON.parse(fetchMock.mock.calls[1]![1].body as string);
-      expect(body.description).not.toContain("Client note");
-    });
-
-    it("truncates very long customer notes to 500 characters", async () => {
-      const longNote = "A".repeat(1000);
-      const fetchMock = mockFetchSequence([
-        { status: 200, body: TOKEN_RESPONSE },
-        { status: 200, body: { id: "adyasa1b2c3d4e5f67890abcdef1234567890" } },
-      ]);
-      vi.stubGlobal("fetch", fetchMock);
-
-      await createCalendarBookingEvent({
-        ...sampleBookingEvent,
-        customerNote: longNote,
-      });
-
-      const body = JSON.parse(fetchMock.mock.calls[1]![1].body as string);
-      // The note in description should be at most 500 chars
-      const noteMatch = body.description.match(/Client note:\n([\s\S]+)/);
-      expect(noteMatch).not.toBeNull();
-      expect(noteMatch![1].length).toBe(500);
     });
 
     it("throws Error when insert returns non-OK non-409 status", async () => {

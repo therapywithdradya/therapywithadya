@@ -14,7 +14,7 @@ export type PaymentStatus =
   | "refund_pending"
   | "refunded";
 
-export type CancelReason = "hold_expired" | "operator" | "customer_request";
+export type CancelReason = "hold_expired" | "payment_failed" | "operator" | "customer_request";
 
 export type CalendarSyncStatus = "not_required" | "pending" | "created" | "failed";
 
@@ -22,6 +22,8 @@ export type EventKind = "event" | "workshop";
 
 export type BookingRow = {
   id: string;
+  /** The client's profile. Null for bookings made before login existed. */
+  profile_id: string | null;
   public_token_hash: string;
   session_slug: string;
   session_name: string;
@@ -174,6 +176,13 @@ export type ConfirmBookingPaymentResult = {
   code: ConfirmBookingPaymentCode;
   booking_id: string | null;
   already_confirmed: boolean;
+  /** True only the first time this payment needs the practitioner's attention. */
+  notify: boolean;
+};
+
+export type ReleasePendingBookingResult = {
+  ok: boolean;
+  code: "released" | "unchanged" | "invalid_input";
 };
 
 export type MarkPaymentFailedResult = {
@@ -207,6 +216,11 @@ export type BookingByTokenSuccess = {
     id: string;
     hold_expires_at: string | null;
     calendar_sync_status: CalendarSyncStatus;
+    duration_minutes: number;
+    amount_paise: number;
+    needs_manual_review: boolean;
+    /** Clerk user who owns the booking. Null for bookings made before login existed. */
+    owner_user_id: string | null;
   };
 };
 
@@ -225,6 +239,7 @@ type WithOptional<T, K extends keyof T> = Omit<T, K> & Partial<Pick<T, K>>;
 export type BookingInsert = WithOptional<
   BookingRow,
   | "id"
+  | "profile_id"
   | "currency"
   | "buffer_minutes"
   | "customer_note"
@@ -309,6 +324,19 @@ type Table<Row, Insert = Row, Update = Partial<Row>> = {
   Relationships: [];
 };
 
+export type ProfileRow = {
+  id: string;
+  clerk_user_id: string;
+  name: string;
+  email: string;
+  phone: string | null;
+  intake_completed_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type ProfileInsert = Pick<ProfileRow, "clerk_user_id"> & Partial<ProfileRow>;
+
 export type GalleryCategoryRow = {
   slug: string;
   label: string;
@@ -332,6 +360,7 @@ export type Database = {
         GalleryCategoryInsert,
         Partial<GalleryCategoryRow>
       >;
+      profiles: Table<ProfileRow, ProfileInsert>;
       practitioner_profile: Table<
         PractitionerProfileRow,
         PractitionerProfileInsert,
@@ -360,6 +389,7 @@ export type Database = {
           p_customer_note: string | null;
           p_timezone: string;
           p_token_hash: string;
+          p_profile_id?: string;
         };
         Returns: CreatePendingBookingResult;
       };
@@ -373,8 +403,13 @@ export type Database = {
           p_razorpay_payment_id: string;
           p_amount_paise: number;
           p_currency: string;
+          p_slot_free?: boolean;
         };
         Returns: ConfirmBookingPaymentResult;
+      };
+      release_pending_booking: {
+        Args: { p_booking_id?: string; p_razorpay_order_id?: string };
+        Returns: ReleasePendingBookingResult;
       };
       mark_payment_failed: {
         Args: { p_razorpay_order_id: string };
