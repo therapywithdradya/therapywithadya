@@ -13,6 +13,7 @@ import { checkRequestedSlot } from "@/lib/availability/requested-slot";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { getRateLimitEnv, getRazorpayEnv } from "@/lib/env.server";
 import { getUserId, unauthorized } from "@/lib/auth";
+import { getIntakeFormConfig, needsIntake } from "@/lib/intake";
 import { getOrCreateProfile, saveContactDetails } from "@/lib/profile";
 import type { CreatePendingBookingResult, ProfileRow } from "@/types/database";
 
@@ -212,6 +213,17 @@ export async function POST(request: Request): Promise<Response> {
         message: "Booking service temporarily unavailable. Please try again shortly.",
       },
       { status: 503, headers: { "Cache-Control": "private, no-store" } },
+    );
+  }
+
+  // New clients fill in the intake form first, even if they skip the page by URL
+  if (needsIntake(profile, getIntakeFormConfig())) {
+    return NextResponse.json(
+      {
+        error: "intake_required",
+        message: "Please fill in the intake form before booking. Refresh the page to open it.",
+      },
+      { status: 403, headers: { "Cache-Control": "private, no-store" } },
     );
   }
 

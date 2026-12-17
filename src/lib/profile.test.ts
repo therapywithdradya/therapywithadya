@@ -8,6 +8,7 @@ vi.mock("@clerk/nextjs/server", () => ({ currentUser: () => mockCurrentUser() })
 const mockFind = vi.fn();
 const mockUpsert = vi.fn();
 const mockUpdate = vi.fn();
+const mockUpdateIs = vi.fn();
 vi.mock("@/lib/supabase/admin", () => ({
   getSupabaseAdmin: () => ({
     from: () => ({
@@ -16,14 +17,18 @@ vi.mock("@/lib/supabase/admin", () => ({
         select: () => ({ single: () => mockUpsert(...args) }),
       }),
       update: (values: unknown) => ({
-        eq: (column: string, id: string) => mockUpdate(values, column, id),
+        eq: (column: string, id: string) =>
+          Object.assign(Promise.resolve(mockUpdate(values, column, id)), {
+            is: (isColumn: string, isValue: unknown) =>
+              mockUpdateIs(values, id, isColumn, isValue),
+          }),
       }),
     }),
   }),
 }));
 
 import type { ProfileRow } from "@/types/database";
-import { getOrCreateProfile, saveContactDetails } from "./profile";
+import { getOrCreateProfile, markIntakeComplete, saveContactDetails } from "./profile";
 
 const profile = { id: "p1", clerk_user_id: "user_1" };
 const none = { data: null, error: null };
@@ -106,5 +111,33 @@ describe("saveContactDetails", () => {
     await expect(saveContactDetails(saved, { ...details, name: "A" })).resolves.toBeUndefined();
     expect(log).toHaveBeenCalledTimes(2);
     log.mockRestore();
+  });
+});
+
+describe("markIntakeComplete", () => {
+  beforeEach(() => {
+    vi.resetAllMocks();
+    mockUpdateIs.mockResolvedValue({ error: null });
+  });
+
+  it("stores only the time, and only if it is not set yet", async () => {
+    await markIntakeComplete({ id: "p1", intake_completed_at: null } as ProfileRow);
+    expect(mockUpdateIs).toHaveBeenCalledTimes(1);
+    const [values, id, column, value] = mockUpdateIs.mock.calls[0]!;
+    expect(Object.keys(values as object)).toEqual(["intake_completed_at"]);
+    expect(id).toBe("p1");
+    expect([column, value]).toEqual(["intake_completed_at", null]);
+  });
+
+  it("does nothing for a returning client", async () => {
+    await markIntakeComplete({ id: "p1", intake_completed_at: "2026-12-01T00:00:00Z" } as ProfileRow);
+    expect(mockUpdateIs).not.toHaveBeenCalled();
+  });
+
+  it("throws when the database fails, so the client can retry", async () => {
+    mockUpdateIs.mockResolvedValue({ error: { message: "down" } });
+    await expect(
+      markIntakeComplete({ id: "p1", intake_completed_at: null } as ProfileRow),
+    ).rejects.toThrow("Could not save the intake step.");
   });
 });

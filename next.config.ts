@@ -17,7 +17,7 @@ const cspHeader = `
   img-src 'self' blob: data: https:;
   font-src 'self' https://fonts.gstatic.com data:;
   connect-src 'self' https://api.razorpay.com https://*.supabase.co https://lumberjack.razorpay.com https://lumberjack-cx.razorpay.com ${clerkOrigin} https://*.protect.clerk.com:*;
-  frame-src 'self' https://api.razorpay.com https://checkout.razorpay.com https://challenges.cloudflare.com https://*.protect.clerk.com;
+  frame-src 'self' https://docs.google.com https://api.razorpay.com https://checkout.razorpay.com https://challenges.cloudflare.com https://*.protect.clerk.com;
   object-src 'none';
   base-uri 'self';
   form-action 'self';

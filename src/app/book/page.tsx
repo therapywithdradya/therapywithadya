@@ -1,4 +1,6 @@
 import { auth } from "@clerk/nextjs/server";
+import { redirect } from "next/navigation";
+import { getIntakeFormConfig, needsIntake } from "@/lib/intake";
 import { wash } from "@/lib/section-wash";
 import { BookingWizard } from "@/components/booking/booking-wizard";
 import { SafetyNotice } from "@/components/common/safety-notice";
@@ -18,7 +20,12 @@ export const metadata: Metadata = {
 export default async function BookPage() {
   // Sends logged-out visitors to log in, then back here
   const { userId } = await auth.protect();
-  const { name, email, phone } = await getOrCreateProfile(userId);
+  const profile = await getOrCreateProfile(userId);
+  // New clients fill in the intake form once, before choosing a time
+  if (needsIntake(profile, getIntakeFormConfig())) {
+    redirect("/book/intake");
+  }
+  const { name, email, phone } = profile;
 
   const content = await getSiteContent();
   const copy = content.sessionsPage;

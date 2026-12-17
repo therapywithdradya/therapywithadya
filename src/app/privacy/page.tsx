@@ -107,6 +107,13 @@ export default async function PrivacyPage() {
                   ID, name, email address and phone number so your bookings are linked to you.
                 </li>
                 <li>
+                  <strong className="text-ink">Client consent form:</strong> Before your first
+                  booking, you fill in Dr. Adya&apos;s consent form, which is a Google Form. Your
+                  answers are sent to Google and kept in Dr. Adya&apos;s Google account. This website
+                  never reads or stores them. It only records the date you said you completed the
+                  form, so you are not asked again.
+                </li>
+                <li>
                   <strong className="text-ink">Payment identifiers:</strong> The transaction identifier,
                   order identifier, and payment amount. Payment card details and UPI credentials are
                   processed directly by our payment provider (Razorpay) and never reach or get stored
@@ -156,8 +163,8 @@ export default async function PrivacyPage() {
               <p className="text-body text-ink [overflow-wrap:anywhere]">
                 Once your payment is verified, an event entry is created in the practitioner&apos;s
                 Google Calendar to reserve the time slot. The calendar entry includes your name, the
-                session title, and the start and end times. Your email address is added as a calendar
-                attendee so you receive an automatic calendar invite.
+                session title, your email address, and the start and end times. Your email address
+                is also added as a calendar attendee so you receive an automatic calendar invite.
               </p>
             </div>
 
@@ -175,7 +182,7 @@ export default async function PrivacyPage() {
               </p>
               <ul className="list-disc space-y-2 pl-6 text-muted">
                 <li><strong className="text-ink">Razorpay:</strong> Payment processing and transaction verification.</li>
-                <li><strong className="text-ink">Google:</strong> Calendar synchronization for confirmed appointments.</li>
+                <li><strong className="text-ink">Google:</strong> Calendar synchronization for confirmed appointments, and the client consent form (Google Forms).</li>
                 <li><strong className="text-ink">Clerk:</strong> Account creation and login. If you choose to log in with Google, Google also processes that login.</li>
                 <li><strong className="text-ink">Supabase:</strong> Database hosting and data storage.</li>
                 <li><strong className="text-ink">Vercel:</strong> Website hosting and infrastructure delivery.</li>

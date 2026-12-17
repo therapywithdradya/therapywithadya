@@ -45,6 +45,12 @@ vi.mock("@/lib/profile", () => ({
   saveContactDetails: (...args: unknown[]) => mockSaveContact(...args),
 }));
 
+const mockIntakeConfig = vi.fn();
+vi.mock("@/lib/intake", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/intake")>()),
+  getIntakeFormConfig: () => mockIntakeConfig(),
+}));
+
 import { POST } from "./route";
 
 describe("POST /api/bookings", () => {
@@ -52,6 +58,7 @@ describe("POST /api/bookings", () => {
     vi.resetAllMocks();
     mockAuth.mockResolvedValue({ userId: "user_1" });
     mockProfile.mockResolvedValue({ id: "profile-1" });
+    mockIntakeConfig.mockReturnValue(null);
     mockCheckRequestedSlot.mockResolvedValue({ ok: true });
     mockCheckRateLimit.mockResolvedValue({
       allowed: true,
@@ -95,6 +102,24 @@ describe("POST /api/bookings", () => {
     );
     // No booking was made, so the saved contact details stay as they were
     expect(mockSaveContact).not.toHaveBeenCalled();
+  });
+
+  it("refuses new clients who have not done the intake form", async () => {
+    mockIntakeConfig.mockReturnValue({ formId: "f", nameEntry: "1", emailEntry: "2" });
+    mockProfile.mockResolvedValue({ id: "profile-1", intake_completed_at: null });
+    const res = await send(validPayload);
+    expect(res.status).toBe(403);
+    expect((await res.json()).error).toBe("intake_required");
+    expect(mockRpc).not.toHaveBeenCalled();
+    expect(mockCreateRazorpayOrder).not.toHaveBeenCalled();
+  });
+
+  it("lets returning clients book", async () => {
+    mockIntakeConfig.mockReturnValue({ formId: "f", nameEntry: "1", emailEntry: "2" });
+    mockProfile.mockResolvedValue({ id: "profile-1", intake_completed_at: "2026-12-01T00:00:00Z" });
+    mockRpc.mockResolvedValue({ data: { ok: false, code: "slot_taken" }, error: null });
+    await send(validPayload);
+    expect(mockRpc).toHaveBeenCalledWith("create_pending_booking", expect.anything());
   });
 
   it("does not hold a slot when the profile cannot be loaded", async () => {

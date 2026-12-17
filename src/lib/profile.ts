@@ -69,6 +69,24 @@ export async function saveContactDetails(
   }
 }
 
+/**
+ * Records that the client said they submitted the intake form. Only the time is
+ * stored, never the answers. Keeps the first time if the step is repeated.
+ */
+export async function markIntakeComplete(profile: ProfileRow): Promise<void> {
+  if (profile.intake_completed_at) {
+    return;
+  }
+  const { error } = await getSupabaseAdmin()
+    .from("profiles")
+    .update({ intake_completed_at: new Date().toISOString() })
+    .eq("id", profile.id)
+    .is("intake_completed_at", null);
+  if (error) {
+    throw new Error("Could not save the intake step.", { cause: error });
+  }
+}
+
 async function findProfile(userId: string): Promise<ProfileRow | null> {
   const { data, error } = await getSupabaseAdmin()
     .from("profiles")

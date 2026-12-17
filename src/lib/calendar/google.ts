@@ -311,6 +311,8 @@ export async function createCalendarBookingEvent(
   // the practitioner already knows from the booking.
   const descriptionLines = [
     `Booking ID: ${event.bookingId}`,
+    // Lets the therapist find the client's intake form response
+    `Client email: ${event.customerEmail}`,
   ];
   if (event.razorpayOrderId) {
     descriptionLines.push(`Payment ref: ${event.razorpayOrderId}`);

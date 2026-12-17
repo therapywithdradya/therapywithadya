@@ -387,6 +387,7 @@ describe("Google Calendar Integration", () => {
         "Session: Individual Therapy Session (60 min) - Test Client",
       );
       expect(body.description).toContain("Booking ID:");
+      expect(body.description).toMatch(/^Client email: \S+@\S+$/m);
       expect(body.description).toContain("Payment ref: order_test123");
       expect(body.attendees[0].email).toBe("client@example.com");
       expect(body.start.timeZone).toBe("Asia/Kolkata");
