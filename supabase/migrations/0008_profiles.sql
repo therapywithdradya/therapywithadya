@@ -5,7 +5,7 @@
 -- 1. profiles: one row per Clerk user. Contact details only: no therapy notes, no
 --    reasons for seeking therapy, no intake answers.
 -- 2. bookings.profile_id links a booking to its owner. Null for bookings made before login.
--- 3. create_pending_booking gains p_profile_id.
+-- 3. create_pending_booking gains 
 -- 4. get_booking_by_token_hash also returns owner_user_id, for the server's ownership check.
 
 begin;
