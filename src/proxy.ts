@@ -30,9 +30,15 @@ export default clerkMiddleware({
 
 export const config = {
   matcher: [
-    // Skip Next.js internals and static files. Razorpay webhooks and the cron job are
-    // skipped too: they have their own secrets and must work even if Clerk is down.
-    "/((?!_next|api/webhooks|api/cron|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest|xml|txt)).*)",
+    // Only the pages that read the login on the server, plus the login pages themselves.
+    // Public pages skip this, so they stay fast and never wait on a Clerk session refresh.
+    // Any new page that calls auth() must be added here.
+    "/book/:path*",
+    "/my-bookings/:path*",
+    "/sign-in/:path*",
+    "/sign-up/:path*",
+    // API routes, except Razorpay webhooks and the cron job: they have their own secrets
+    // and must work even if Clerk is down.
     "/api/((?!webhooks|cron).*)",
   ],
 };
