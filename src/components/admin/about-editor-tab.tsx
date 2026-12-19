@@ -59,7 +59,7 @@ export function AboutEditorTab({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="mt-8 space-y-8">
+    <form onSubmit={handleSubmit} className="space-y-8">
       {/* 1. Hero Badges & Biography */}
       <AdminSectionCard
         title="About Page Header, Badges & Full Biography"
@@ -554,7 +554,7 @@ export function AboutEditorTab({
         </div>
       </AdminSectionCard>
 
-      <AdminSaveBar isSaving={isSaving} label="Save About Page Content" />
+      <AdminSaveBar isSaving={isSaving} />
     </form>
   );
 }

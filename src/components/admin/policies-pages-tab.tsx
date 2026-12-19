@@ -59,7 +59,7 @@ export function PoliciesPagesTab({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="mt-8 space-y-8">
+    <form onSubmit={handleSubmit} className="space-y-8">
       {/* 1. POLICIES & TERMS */}
       <AdminSectionCard
         title="Practice Policies & Terms Summary"
@@ -450,7 +450,7 @@ export function PoliciesPagesTab({
         </div>
       </AdminSectionCard>
 
-      <AdminSaveBar isSaving={isSaving} label="Save Policies & Subpage Copy" />
+      <AdminSaveBar isSaving={isSaving} />
     </form>
   );
 }

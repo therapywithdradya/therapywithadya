@@ -3,8 +3,7 @@ import Link from "next/link";
 import { filled, listedSocials, site, socialChannels, wordmark } from "@/content/site";
 import type { EditableSiteContent } from "@/lib/site-content-types";
 
-const footerNav = [
-  { href: "/", label: "Home" },
+const defaultMenu = [
   { href: `/about`, label: "About" },
   { href: `/services`, label: "Services" },
   { href: `/sessions`, label: "Sessions" },
@@ -12,11 +11,18 @@ const footerNav = [
   { href: `/gallery`, label: "Gallery" },
   { href: `/reviews`, label: "Reviews" },
   { href: `/contact`, label: "Contact" },
-  { href: `/book`, label: "Book a session" },
 ];
 
 export function SiteFooter({ content }: { content?: EditableSiteContent }) {
   const year = new Date().getFullYear();
+  const menu = content
+    ? content.nav.filter((item) => item.visible !== false).map(({ href, label }) => ({ href, label }))
+    : defaultMenu;
+  const footerNav = [
+    { href: "/", label: "Home" },
+    ...menu,
+    { href: content?.brand.bookHref || "/book", label: content?.brand.bookLabel || "Book a session" },
+  ];
   const rawEmail = content ? content.contact.email : site.email;
   const rawPhone = content ? content.contact.phone : site.phone;
   const rawWhatsapp = content ? content.contact.whatsapp : site.whatsapp;

@@ -37,9 +37,39 @@ export function AdminSectionCard({
   );
 }
 
+/** "Show on website" switch for a card. Hidden cards stay saved and can be shown again. */
+export function VisibilityToggle({
+  visible,
+  onChange,
+  itemName,
+}: {
+  visible: boolean;
+  onChange: (visible: boolean) => void;
+  itemName: string;
+}) {
+  return (
+    <label
+      className={`inline-flex cursor-pointer items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold transition-colors focus-within:ring-2 focus-within:ring-primary/50 ${
+        visible
+          ? "border-emerald-300 bg-emerald-50 text-emerald-900"
+          : "border-neutral-300 bg-neutral-100 text-neutral-700"
+      }`}
+    >
+      <input
+        type="checkbox"
+        className="h-4 w-4 accent-emerald-700"
+        checked={visible}
+        onChange={(e) => onChange(e.target.checked)}
+        aria-label={`Show ${itemName} on the website`}
+      />
+      {visible ? "Shown on website" : "Hidden"}
+    </label>
+  );
+}
+
 export function AdminSaveBar({
   isSaving,
-  label = "Save All Changes",
+  label = "Save draft",
 }: {
   isSaving: boolean;
   label?: string;
@@ -47,7 +77,7 @@ export function AdminSaveBar({
   return (
     <div className="sticky bottom-4 z-20 flex items-center justify-between gap-4 rounded-xl border border-border bg-surface/95 px-5 py-3.5 shadow-card backdrop-blur">
       <p className="text-xs text-muted sm:text-sm">
-        Changes go live immediately across all public pages once saved.
+        Saves a draft. Visitors see it only after you press <strong className="font-semibold text-ink">Publish</strong> at the top.
       </p>
       <button
         type="submit"
@@ -212,7 +242,7 @@ export function SessionOfferingsEditor({
             Bookable Session Offerings &amp; Fees ({sessions.length})
           </span>
           <p className="text-xs text-muted">
-            Each session here powers Home, /sessions, Step 1 of /book, slot duration, and Razorpay checkout fees.
+            Each session here powers Home, /sessions, Step 1 of /book, slot duration, and the fee clients pay. A hidden session cannot be booked.
           </p>
         </div>
         <button
@@ -256,7 +286,12 @@ export function SessionOfferingsEditor({
                     ₹{feeRupees.toLocaleString("en-IN")} · {session.durationLabel || `${session.durationMinutes} min`}
                   </span>
                 </div>
-                <div className="flex gap-1.5">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <VisibilityToggle
+                    visible={session.visible !== false}
+                    onChange={(visible) => updateSession(idx, { visible })}
+                    itemName={session.name || "this session"}
+                  />
                   <button
                     type="button"
                     onClick={() => moveSession(idx, -1)}

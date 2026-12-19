@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
@@ -11,11 +12,15 @@ import { marketingMetadata } from "@/lib/page-metadata";
 
 export const revalidate = 60;
 
-export const metadata = marketingMetadata({
-  title: site.pages.reviews.title,
-  description: site.pages.reviews.description,
-  path: "/reviews",
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const c = await getSiteContent();
+  return marketingMetadata({
+    title: c.pagesCopy.reviews.title || site.pages.reviews.title,
+    description: c.pagesCopy.reviews.description || site.pages.reviews.description,
+    path: "/reviews",
+    imageUrl: c.seo.shareImageUrl,
+  });
+}
 
 
 export default async function ReviewsPage() {

@@ -9,6 +9,9 @@ function getClerkOrigin(): string {
 
 const clerkOrigin = getClerkOrigin();
 
+// upgrade-insecure-requests is production-only: on http://localhost it sends frames
+// (such as the /admin preview) to https://localhost, which does not exist.
+
 const cspHeader = `
   default-src 'self';
   script-src 'self' 'unsafe-inline' 'unsafe-eval' https://checkout.razorpay.com ${clerkOrigin} https://challenges.cloudflare.com https://*.protect.clerk.com;
@@ -21,7 +24,7 @@ const cspHeader = `
   object-src 'none';
   base-uri 'self';
   form-action 'self';
-  upgrade-insecure-requests;
+  ${process.env.NODE_ENV === "production" ? "upgrade-insecure-requests;" : ""}
 `.replace(/\s{2,}/g, " ").trim();
 
 const securityHeaders = [

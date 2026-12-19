@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { PolicySummary } from "@/components/policy/PolicySummary";
 import { Badge } from "@/components/ui/badge";
@@ -14,11 +15,15 @@ import { marketingMetadata } from "@/lib/page-metadata";
 
 export const revalidate = 60;
 
-export const metadata = marketingMetadata({
-  title: site.pages.sessions.title,
-  description: site.pages.sessions.description,
-  path: "/sessions",
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const c = await getSiteContent();
+  return marketingMetadata({
+    title: c.sessionsPage.title || site.pages.sessions.title,
+    description: c.sessionsPage.description || site.pages.sessions.description,
+    path: "/sessions",
+    imageUrl: c.seo.shareImageUrl,
+  });
+}
 
 
 export default async function SessionsPage() {

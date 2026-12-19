@@ -7,8 +7,10 @@ import { SafetyNotice } from "@/components/common/safety-notice";
 import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { getOrCreateProfile } from "@/lib/profile";
-import { getSiteContent } from "@/lib/site-content.server";
+import { getPublishedSiteContent, getSiteContent } from "@/lib/site-content.server";
+import { bookingDayLists } from "@/lib/booking/schedule";
 import type { Metadata } from "next";
+import { isVisible } from "@/lib/site-content-types";
 
 export const metadata: Metadata = {
   title: "Book a Session | Dr. Adya Vats Practice",
@@ -41,8 +43,9 @@ export default async function BookPage() {
         />
 
         <BookingWizard
-          initialSessions={content.sessions}
+          initialSessions={content.sessions.filter(isVisible)}
           initialContact={{ name, email, phone: phone ?? "" }}
+          {...bookingDayLists((await getPublishedSiteContent()).schedule)}
         />
 
         <div className="mx-auto mt-16 max-w-4xl">

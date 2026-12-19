@@ -1,6 +1,7 @@
 import "server-only";
 
-import { bookingRules } from "@/lib/booking/booking-rules";
+import { blockedDateIntervals, rulesFromSchedule } from "@/lib/booking/schedule";
+import { getPublishedSiteContent } from "@/lib/site-content.server";
 import { createGoogleBusyProvider } from "@/lib/calendar/google";
 import { overlaps, parseIntervals } from "./intervals";
 import { isRequestedSlotAvailable, type SlotAvailabilityResult } from "./slots";
@@ -23,18 +24,23 @@ export async function checkRequestedSlot(
     end: new Date(start.getTime() + DAY_MS),
   };
 
-  const [busy, booked] = await Promise.all([
+  const [busy, booked, content] = await Promise.all([
     createGoogleBusyProvider({ fresh: true }).getBusyIntervals(range),
     createSupabaseBookedProvider().getBookedRanges(range),
+    getPublishedSiteContent(),
   ]);
+  const rules = rulesFromSchedule(content.schedule);
+  const daysOff = blockedDateIntervals(content.schedule?.blockedDates, rules.timezone).filter(
+    (b) => b.start < range.end && b.end > range.start,
+  );
 
   return isRequestedSlotAvailable({
     start,
     session,
-    busy,
+    busy: [...busy, ...daysOff],
     booked,
     now: new Date(),
-    rules: bookingRules,
+    rules,
   });
 }
 

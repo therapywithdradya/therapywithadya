@@ -22,42 +22,39 @@ import { ReviewMarquee } from "@/components/reviews/review-marquee";
 import { toMarqueeReviews } from "@/lib/marquee-reviews";
 import type { Metadata } from "next";
 import { getMetadataBase } from "@/lib/env.public";
+import { shareImage } from "@/lib/page-metadata";
+import { isVisible, type HomeSectionKey } from "@/lib/site-content-types";
+import { Fragment, type ReactNode } from "react";
 
 export const revalidate = 60;
 
-const homeTitle = wordmark();
-
-export const metadata: Metadata = {
-  metadataBase: getMetadataBase(),
-  title: { absolute: homeTitle },
-  description: site.home.description,
-  alternates: {
-    canonical: "/",
-  },
-  openGraph: {
-    type: "website",
-    locale: "en_IN",
-    url: "/",
-    siteName: homeTitle,
-    title: homeTitle,
-    description: site.home.description,
-    images: [
-      {
-        url: "/images/og-default.jpg",
-        width: 1200,
-        height: 630,
-        alt: "Therapy with Dr. Adya Vats - Psychologist and Counselor",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: homeTitle,
-    description: site.home.description,
-    images: ["/images/og-default.jpg"],
-  },
-};
-
+export async function generateMetadata(): Promise<Metadata> {
+  const c = await getSiteContent();
+  const title = c.seo.homeTitle?.trim() || wordmark();
+  const description = c.seo.homeDescription?.trim() || site.home.description;
+  const image = shareImage(c.seo.shareImageUrl);
+  return {
+    metadataBase: getMetadataBase(),
+    title: { absolute: title },
+    description,
+    alternates: { canonical: "/" },
+    openGraph: {
+      type: "website",
+      locale: "en_IN",
+      url: "/",
+      siteName: c.brand.siteName?.trim() || wordmark(),
+      title,
+      description,
+      images: [image],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [image.url],
+    },
+  };
+}
 
 function upcomingEvents(events: EventWorkshopRow[], nowMs: number): EventWorkshopRow[] {
   return events
@@ -99,7 +96,7 @@ export default async function HomePage() {
   const aboutPortraitAlt = content.homeSections.portraitAlt || portrait.alt;
   const aboutIntro = content.homeSections.aboutIntro || site.home.aboutIntro;
 
-  const displayServices = content.services;
+  const displayServices = content.services.filter(isVisible);
   const clientCount = content.brand.clientCount;
 
   const rawEmail = content.contact.email;
@@ -124,6 +121,432 @@ export default async function HomePage() {
         ? `https://wa.me/${waDigits}`
         : undefined;
   const hasContactDetails = Boolean(email || phone || whatsapp || location || socials.length > 0);
+
+  const homeSectionNodes: Record<HomeSectionKey, ReactNode> = {
+    about: (
+      <>
+        {/* 2. ABOUT PREVIEW — peach wash */}
+        <section
+          aria-labelledby="home-about-title"
+          className={`py-section ${wash("peach")}`}
+        >
+          <Container>
+            <SectionHeading
+              id="home-about-title"
+              eyebrow={content.homeSections.aboutEyebrow || "About"}
+              title={content.homeSections.aboutTitle || site.home.aboutTitle}
+              className="mx-auto text-center"
+            />
+            <div className="mx-auto mt-8 grid max-w-4xl items-center gap-8 md:grid-cols-[minmax(0,16rem)_minmax(0,1fr)]">
+              <SiteImage
+                src={aboutPortraitSrc}
+                alt={aboutPortraitAlt}
+                width={portrait.width}
+                height={portrait.height}
+                sizes="(min-width: 768px) 16rem, 13rem"
+                className="mx-auto aspect-[4/5] w-full max-w-[13rem] rounded-[1.25rem] border-4 border-white object-cover shadow-card md:max-w-none"
+              />
+              <div className="min-w-0 rounded-2xl border border-[#E3D5BC]/70 bg-[#FDFAF4]/90 p-6 sm:p-8 shadow-soft">
+                <div className="border-l-2 border-pink-400 pl-5 space-y-3 text-neutral-600 [overflow-wrap:anywhere]">
+                  {aboutIntro.split(/\n\n+/).map((para, i) => (
+                    <p key={i}>{para.trim()}</p>
+                  ))}
+                </div>
+                <Link
+                  href={`/about`}
+                  className="mt-5 inline-flex min-h-11 items-center font-semibold text-pink-700 underline-offset-4 hover:underline"
+                >
+                  {content.homeSections.aboutLinkLabel || "Read more about me"}
+                </Link>
+              </div>
+            </div>
+          </Container>
+        </section>
+      </>
+    ),
+    services: (
+      <>
+        {/* 3. SERVICES OVERVIEW — sky wash */}
+        <section
+          aria-labelledby="home-services-title"
+          className={`py-section ${wash("sky")}`}
+        >
+          <Container>
+            <SectionHeading
+              id="home-services-title"
+              eyebrow={content.homeSections.servicesEyebrow || "Services"}
+              title={content.homeSections.servicesTitle || site.home.servicesTitle}
+              intro={content.homeSections.servicesIntro ?? site.home.servicesIntro}
+              className="mx-auto text-center"
+            />
+            {displayServices.length > 0 ? (
+              <ul className={`mt-8 list-none ${rail.list} md:grid-cols-2 lg:grid-cols-3`}>
+                {displayServices.map((service, idx) => {
+                  const theme = cardTone(idx, { wash: "sky", override: service.tone });
+                  return (
+                    <li key={service.slug} className={`min-w-0 ${rail.item}`}>
+                      <div
+                        style={theme.style} className={`flex h-full flex-col rounded-card border p-5 shadow-soft sm:p-6 transition hover:shadow-card ${theme.card}`}
+                      >
+                        <p className={`font-heading text-xs font-semibold tracking-[0.16em] uppercase ${theme.eyebrow}`}>
+                          {service.eyebrow}
+                        </p>
+                        <h3 className={`mt-2 line-clamp-2 font-heading text-[clamp(1.15rem,2vw,1.4rem)] leading-snug [overflow-wrap:anywhere] ${theme.title}`}>
+                          {service.title}
+                        </h3>
+                        {/* flex-1 sits on the wrapper: on the clamped <p> it stretched the box and showed lines past the ellipsis. */}
+                        <div className="flex-1">
+                          <p className={`mt-3 line-clamp-4 [overflow-wrap:anywhere] ${theme.body}`}>
+                            {service.shortDescription}
+                          </p>
+                        </div>
+                        <div className={`mt-5 border-t pt-3 ${theme.divider}`}>
+                          <Link
+                            href={`/services#${service.slug}`}
+                            className={`inline-flex min-h-11 items-center font-semibold underline-offset-4 hover:underline [overflow-wrap:anywhere] ${theme.link}`}
+                          >
+                            View {service.title}
+                          </Link>
+                        </div>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : null}
+          </Container>
+        </section>
+      </>
+    ),
+    sessions: (
+      <>
+        {/* 4. SESSION OPTIONS — butter wash */}
+        <section
+          id="sessions"
+          aria-labelledby="home-sessions-title"
+          className={`py-section ${wash("butter")}`}
+        >
+          <Container>
+            <SectionHeading
+              id="home-sessions-title"
+              eyebrow={content.homeSections.sessionsEyebrow || "Sessions"}
+              title={content.homeSections.sessionsTitle || site.home.sessionsTitle}
+              intro={content.homeSections.sessionsIntro ?? site.home.sessionsIntro}
+            />
+            <ul className={`mt-8 list-none ${rail.list} md:grid-cols-2 lg:grid-cols-3`}>
+              {sessions.map((session, idx) => {
+                const tone = cardTone(idx, { wash: "butter", offset: 5, override: session.tone });
+                return (
+                  <li key={session.slug} className={`min-w-0 ${rail.item}`}>
+                    <div style={tone.style} className={`flex h-full flex-col rounded-card border p-5 shadow-soft sm:p-6 ${tone.card}`}>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className={`font-heading text-xs font-semibold tracking-[0.16em] uppercase ${tone.eyebrow}`}>
+                          {session.durationLabel ?? formatDuration(session.durationMinutes)}
+                        </span>
+                        {session.mode === "online" ? (
+                          <Badge className={`shrink-0 ${tone.badge}`}>Online</Badge>
+                        ) : null}
+                      </div>
+                      <h3 className={`mt-3 font-heading text-[clamp(1.2rem,2vw,1.45rem)] leading-snug [overflow-wrap:anywhere] ${tone.title}`}>
+                        {session.name}
+                      </h3>
+                      <p className={`mt-3 line-clamp-3 [overflow-wrap:anywhere] ${tone.body}`}>
+                        {session.description}
+                      </p>
+                      <dl className={`mt-5 flex-1 space-y-3 border-t pt-4 text-sm ${tone.divider}`}>
+                        <div className="min-w-0">
+                          <dt className={`font-semibold ${tone.label}`}>Duration</dt>
+                          <dd className={tone.body}>
+                            {session.durationLabel ?? formatDuration(session.durationMinutes)}
+                          </dd>
+                        </div>
+                        {session.approaches?.trim() ? (
+                          <div className="min-w-0">
+                            <dt className={`font-semibold ${tone.label}`}>Approaches may include</dt>
+                            <dd className={`[overflow-wrap:anywhere] ${tone.body}`}>{session.approaches}</dd>
+                          </div>
+                        ) : null}
+                      </dl>
+                      <div className={`mt-6 border-t pt-5 ${tone.divider}`}>
+                        {session.priceLabel ? (
+                          <p className={`text-xl font-bold [overflow-wrap:anywhere] ${tone.price}`}>
+                            {session.priceLabel}
+                          </p>
+                        ) : null}
+                        <Link
+                          href={`/book?session=${encodeURIComponent(session.slug)}`}
+                          className={`mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-button px-4 font-semibold shadow-xs transition ${tone.primaryButton}`}
+                        >
+                          Book this session
+                        </Link>
+                      </div>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+            <Link
+              href={`/sessions`}
+              className="mt-8 inline-flex min-h-11 items-center font-semibold text-emerald-800 underline-offset-4 hover:underline"
+            >
+              {content.homeSections.sessionsLinkLabel || "View full session details"}
+            </Link>
+          </Container>
+        </section>
+      </>
+    ),
+    bookingCta: (
+      <>
+        {/* 5. BOOKING CTA — Black */}
+        <BookingCta
+          title={content.homeSections.bookingTitle}
+          text={content.homeSections.bookingText}
+          bookLabel={content.brand.bookLabel}
+        />
+      </>
+    ),
+    reviews: (
+      <>
+        {/* 6. REVIEWS PREVIEW — lilac wash */}
+        {approvedReviews.length > 0 ? (
+          <section
+            aria-labelledby="home-reviews-title"
+            className={`py-section ${wash("lilac")}`}
+          >
+            <Container>
+              <SectionHeading
+                id="home-reviews-title"
+                eyebrow={content.homeSections.reviewsEyebrow || "Reviews"}
+                title={content.homeSections.reviewsTitle || site.home.reviewsTitle}
+                intro={content.homeSections.reviewsIntro ?? site.home.reviewsIntro}
+              />
+              {clientCount > 0 ? (
+                <p className="mt-4 font-medium text-pink-700">
+                  Over {clientCount.toLocaleString("en-IN")}+ clients supported
+                </p>
+              ) : null}
+              <div className="mt-6">
+                <ReviewMarquee
+                  label={content.homeSections.reviewsTitle || site.home.reviewsTitle}
+                  reviews={toMarqueeReviews(approvedReviews, { wash: "lilac", offset: 10 })}
+                />
+              </div>
+              <Link
+                href={`/reviews`}
+                className="mt-8 inline-flex min-h-11 items-center font-semibold text-pink-700 underline-offset-4 hover:underline"
+              >
+                {content.homeSections.reviewsLinkLabel || "Read reviews"}
+              </Link>
+            </Container>
+          </section>
+        ) : null}
+      </>
+    ),
+    events: (
+      <>
+        {/* 7. EVENTS PREVIEW — peach wash */}
+        <section
+          aria-labelledby="home-events-title"
+          className={`py-section ${wash("peach")}`}
+        >
+          <Container>
+            <SectionHeading
+              id="home-events-title"
+              eyebrow={content.homeSections.eventsEyebrow || "Events"}
+              title={content.homeSections.eventsTitle || site.home.eventsTitle}
+            />
+            {upcoming.length === 0 ? (
+              <p className="mt-6 text-neutral-600">
+                {content.homeSections.eventsEmpty ?? site.home.eventsEmpty}
+              </p>
+            ) : (
+              <ul className={`mt-8 list-none ${rail.list} md:grid-cols-2`}>
+                {upcoming.map((event, idx) => {
+                  const tone = cardTone(idx, { wash: "peach", offset: 14, override: event.card_tone });
+                  const when = formatEventDateRange(
+                    event.starts_at,
+                    event.ends_at,
+                    site.businessTimezone,
+                  );
+                  return (
+                    <li key={event.id} className={`min-w-0 ${rail.item}`}>
+                      <div style={tone.style} className={`h-full rounded-card border p-5 shadow-soft sm:p-6 ${tone.card}`}>
+                        <Badge className={tone.badge}>
+                          {event.kind === "workshop" ? "Workshop" : "Event"}
+                        </Badge>
+                        <h3 className={`mt-3 line-clamp-2 font-heading text-[clamp(1.15rem,2vw,1.4rem)] [overflow-wrap:anywhere] ${tone.title}`}>
+                          {event.title}
+                        </h3>
+                        {when.startIso ? (
+                          <p className={`mt-3 [overflow-wrap:anywhere] ${tone.body}`}>
+                            <time dateTime={when.startIso}>{when.startLabel}</time>
+                            {when.endIso && when.endLabel ? (
+                              <>
+                                {" - "}
+                                <time dateTime={when.endIso}>{when.endLabel}</time>
+                              </>
+                            ) : null}
+                          </p>
+                        ) : (
+                          <p className={`mt-3 ${tone.body}`}>{when.text}</p>
+                        )}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+            <Link
+              href={`/events`}
+              className="mt-8 inline-flex min-h-11 items-center font-semibold text-pink-700 underline-offset-4 hover:underline"
+            >
+              {content.homeSections.eventsLinkLabel || "View events and workshops"}
+            </Link>
+          </Container>
+        </section>
+      </>
+    ),
+    gallery: (
+      <>
+        {/* 8. GALLERY PREVIEW — blush wash */}
+        <section
+          aria-labelledby="home-gallery-title"
+          className={`py-section ${wash("blush")}`}
+        >
+          <Container>
+            <SectionHeading
+              id="home-gallery-title"
+              eyebrow={content.homeSections.galleryEyebrow || "Gallery"}
+              title={content.homeSections.galleryTitle || site.home.galleryTitle}
+            />
+            {galleryPreview.length === 0 ? (
+              <p className="mt-6 text-neutral-600">
+                {content.homeSections.galleryEmpty ?? site.home.galleryEmpty}
+              </p>
+            ) : (
+              <ul className="mt-8 grid list-none grid-cols-2 gap-3 p-0 sm:gap-4 lg:grid-cols-3">
+                {galleryPreview.map((item) => (
+                  <li key={item.id} className="min-w-0">
+                    <Link href={`/gallery`} className="block rounded-[1.25rem]">
+                      <SiteImage
+                        src={item.image_path}
+                        alt={item.alt_text}
+                        width={1200}
+                        height={800}
+                        sizes="(min-width: 1024px) 22rem, 50vw"
+                        className="aspect-[3/2] w-full rounded-[1.25rem] border-2 border-white object-cover shadow-soft"
+                      />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <Link
+              href={`/gallery`}
+              className="mt-8 inline-flex min-h-11 items-center font-semibold text-pink-700 underline-offset-4 hover:underline"
+            >
+              {content.homeSections.galleryLinkLabel || "View the gallery"}
+            </Link>
+          </Container>
+        </section>
+      </>
+    ),
+    contact: (
+      <>
+        {/* 9. CONTACT SECTION — sky wash */}
+        <section
+          aria-labelledby="home-contact-title"
+          className={`py-section ${wash("sky")}`}
+        >
+          <Container>
+            <SectionHeading
+              id="home-contact-title"
+              eyebrow={content.homeSections.contactEyebrow || "Contact"}
+              title={content.homeSections.contactTitle || site.home.contactTitle}
+              intro={content.homeSections.contactIntro ?? site.home.contactIntro}
+            />
+            {hasContactDetails ? (
+              <ul className="mt-6 max-w-xl list-none space-y-2 p-0">
+                {email ? (
+                  <li>
+                    <a
+                      href={`mailto:${email}`}
+                      className="inline-flex min-h-11 items-center gap-2 text-neutral-700 underline-offset-4 hover:text-pink-700 hover:underline"
+                    >
+                      <Mail className="size-5 shrink-0 text-pink-600" aria-hidden="true" />
+                      <span>{email}</span>
+                    </a>
+                  </li>
+                ) : null}
+                {phone ? (
+                  <li>
+                    <a
+                      href={`tel:${phone.replace(/\s+/g, "")}`}
+                      className="inline-flex min-h-11 items-center gap-2 text-neutral-700 underline-offset-4 hover:text-pink-700 hover:underline"
+                    >
+                      <Phone className="size-5 shrink-0 text-pink-600" aria-hidden="true" />
+                      <span>{phone}</span>
+                    </a>
+                  </li>
+                ) : null}
+                {waUrl ? (
+                  <li>
+                    <a
+                      href={waUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-11 items-center gap-2 text-neutral-700 underline-offset-4 hover:text-pink-700 hover:underline"
+                    >
+                      <span>WhatsApp ({whatsapp})</span>
+                    </a>
+                  </li>
+                ) : null}
+                {location ? (
+                  <li className="flex min-h-11 items-center gap-2 text-neutral-700 [overflow-wrap:anywhere]">
+                    <MapPin className="size-5 shrink-0 text-emerald-600" aria-hidden="true" />
+                    <span>{location}</span>
+                  </li>
+                ) : null}
+                {socials.length > 0 ? (
+                  <li>
+                    <ul className="list-none space-y-1 p-0">
+                      {socials.map((item) => (
+                        <li key={item.key}>
+                          <a
+                            href={item.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex min-h-11 items-center gap-2 text-pink-700 underline-offset-4 hover:underline"
+                          >
+                            {item.label}
+                            <span className="sr-only"> (opens in a new tab)</span>
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </li>
+                ) : null}
+              </ul>
+            ) : null}
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+              <Link
+                href={`/contact`}
+                className="inline-flex min-h-11 items-center justify-center rounded-button bg-neutral-900 px-6 font-semibold text-white shadow-xs hover:bg-black transition w-full sm:w-auto"
+              >
+                Contact page
+              </Link>
+              <Link
+                href={`/book`}
+                className="inline-flex min-h-11 items-center justify-center rounded-button border border-pink-200 bg-white px-6 font-semibold text-pink-700 shadow-xs hover:bg-pink-50 transition w-full sm:w-auto"
+              >
+                {content.brand.bookLabel}
+              </Link>
+            </div>
+          </Container>
+        </section>
+      </>
+    ),
+  };
 
   return (
     <>
@@ -181,404 +604,12 @@ export default async function HomePage() {
         </Container>
       </section>
 
-      {/* 2. ABOUT PREVIEW — peach wash */}
-      <section
-        aria-labelledby="home-about-title"
-        className={`py-section ${wash("peach")}`}
-      >
-        <Container>
-          <SectionHeading
-            id="home-about-title"
-            eyebrow={content.homeSections.aboutEyebrow || "About"}
-            title={content.homeSections.aboutTitle || site.home.aboutTitle}
-            className="mx-auto text-center"
-          />
-          <div className="mx-auto mt-8 grid max-w-4xl items-center gap-8 md:grid-cols-[minmax(0,16rem)_minmax(0,1fr)]">
-            <SiteImage
-              src={aboutPortraitSrc}
-              alt={aboutPortraitAlt}
-              width={portrait.width}
-              height={portrait.height}
-              sizes="(min-width: 768px) 16rem, 13rem"
-              className="mx-auto aspect-[4/5] w-full max-w-[13rem] rounded-[1.25rem] border-4 border-white object-cover shadow-card md:max-w-none"
-            />
-            <div className="min-w-0 rounded-2xl border border-[#E3D5BC]/70 bg-[#FDFAF4]/90 p-6 sm:p-8 shadow-soft">
-              <div className="border-l-2 border-pink-400 pl-5 space-y-3 text-neutral-600 [overflow-wrap:anywhere]">
-                {aboutIntro.split(/\n\n+/).map((para, i) => (
-                  <p key={i}>{para.trim()}</p>
-                ))}
-              </div>
-              <Link
-                href={`/about`}
-                className="mt-5 inline-flex min-h-11 items-center font-semibold text-pink-700 underline-offset-4 hover:underline"
-              >
-                {content.homeSections.aboutLinkLabel || "Read more about me"}
-              </Link>
-            </div>
-          </div>
-        </Container>
-      </section>
-
-      {/* 3. SERVICES OVERVIEW — sky wash */}
-      <section
-        aria-labelledby="home-services-title"
-        className={`py-section ${wash("sky")}`}
-      >
-        <Container>
-          <SectionHeading
-            id="home-services-title"
-            eyebrow={content.homeSections.servicesEyebrow || "Services"}
-            title={content.homeSections.servicesTitle || site.home.servicesTitle}
-            intro={content.homeSections.servicesIntro ?? site.home.servicesIntro}
-            className="mx-auto text-center"
-          />
-          {displayServices.length > 0 ? (
-            <ul className={`mt-8 list-none ${rail.list} md:grid-cols-2 lg:grid-cols-3`}>
-              {displayServices.map((service, idx) => {
-                const theme = cardTone(idx, { wash: "sky", override: service.tone });
-                return (
-                  <li key={service.slug} className={`min-w-0 ${rail.item}`}>
-                    <div
-                      style={theme.style} className={`flex h-full flex-col rounded-card border p-5 shadow-soft sm:p-6 transition hover:shadow-card ${theme.card}`}
-                    >
-                      <p className={`font-heading text-xs font-semibold tracking-[0.16em] uppercase ${theme.eyebrow}`}>
-                        {service.eyebrow}
-                      </p>
-                      <h3 className={`mt-2 line-clamp-2 font-heading text-[clamp(1.15rem,2vw,1.4rem)] leading-snug [overflow-wrap:anywhere] ${theme.title}`}>
-                        {service.title}
-                      </h3>
-                      {/* flex-1 sits on the wrapper: on the clamped <p> it stretched the box and showed lines past the ellipsis. */}
-                      <div className="flex-1">
-                        <p className={`mt-3 line-clamp-4 [overflow-wrap:anywhere] ${theme.body}`}>
-                          {service.shortDescription}
-                        </p>
-                      </div>
-                      <div className={`mt-5 border-t pt-3 ${theme.divider}`}>
-                        <Link
-                          href={`/services#${service.slug}`}
-                          className={`inline-flex min-h-11 items-center font-semibold underline-offset-4 hover:underline [overflow-wrap:anywhere] ${theme.link}`}
-                        >
-                          View {service.title}
-                        </Link>
-                      </div>
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          ) : null}
-        </Container>
-      </section>
-
-      {/* 4. SESSION OPTIONS — butter wash */}
-      <section
-        id="sessions"
-        aria-labelledby="home-sessions-title"
-        className={`py-section ${wash("butter")}`}
-      >
-        <Container>
-          <SectionHeading
-            id="home-sessions-title"
-            eyebrow={content.homeSections.sessionsEyebrow || "Sessions"}
-            title={content.homeSections.sessionsTitle || site.home.sessionsTitle}
-            intro={content.homeSections.sessionsIntro ?? site.home.sessionsIntro}
-          />
-          <ul className={`mt-8 list-none ${rail.list} md:grid-cols-2 lg:grid-cols-3`}>
-            {sessions.map((session, idx) => {
-              const tone = cardTone(idx, { wash: "butter", offset: 5, override: session.tone });
-              return (
-                <li key={session.slug} className={`min-w-0 ${rail.item}`}>
-                  <div style={tone.style} className={`flex h-full flex-col rounded-card border p-5 shadow-soft sm:p-6 ${tone.card}`}>
-                    <div className="flex items-center justify-between gap-2">
-                      <span className={`font-heading text-xs font-semibold tracking-[0.16em] uppercase ${tone.eyebrow}`}>
-                        {session.durationLabel ?? formatDuration(session.durationMinutes)}
-                      </span>
-                      {session.mode === "online" ? (
-                        <Badge className={`shrink-0 ${tone.badge}`}>Online</Badge>
-                      ) : null}
-                    </div>
-                    <h3 className={`mt-3 font-heading text-[clamp(1.2rem,2vw,1.45rem)] leading-snug [overflow-wrap:anywhere] ${tone.title}`}>
-                      {session.name}
-                    </h3>
-                    <p className={`mt-3 line-clamp-3 [overflow-wrap:anywhere] ${tone.body}`}>
-                      {session.description}
-                    </p>
-                    <dl className={`mt-5 flex-1 space-y-3 border-t pt-4 text-sm ${tone.divider}`}>
-                      <div className="min-w-0">
-                        <dt className={`font-semibold ${tone.label}`}>Duration</dt>
-                        <dd className={tone.body}>
-                          {session.durationLabel ?? formatDuration(session.durationMinutes)}
-                        </dd>
-                      </div>
-                      {session.approaches?.trim() ? (
-                        <div className="min-w-0">
-                          <dt className={`font-semibold ${tone.label}`}>Approaches may include</dt>
-                          <dd className={`[overflow-wrap:anywhere] ${tone.body}`}>{session.approaches}</dd>
-                        </div>
-                      ) : null}
-                    </dl>
-                    <div className={`mt-6 border-t pt-5 ${tone.divider}`}>
-                      {session.priceLabel ? (
-                        <p className={`text-xl font-bold [overflow-wrap:anywhere] ${tone.price}`}>
-                          {session.priceLabel}
-                        </p>
-                      ) : null}
-                      <Link
-                        href={`/book?session=${encodeURIComponent(session.slug)}`}
-                        className={`mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-button px-4 font-semibold shadow-xs transition ${tone.primaryButton}`}
-                      >
-                        Book this session
-                      </Link>
-                    </div>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-          <Link
-            href={`/sessions`}
-            className="mt-8 inline-flex min-h-11 items-center font-semibold text-emerald-800 underline-offset-4 hover:underline"
-          >
-            {content.homeSections.sessionsLinkLabel || "View full session details"}
-          </Link>
-        </Container>
-      </section>
-
-      {/* 5. BOOKING CTA — Black */}
-      <BookingCta
-        title={content.homeSections.bookingTitle}
-        text={content.homeSections.bookingText}
-        bookLabel={content.brand.bookLabel}
-      />
-
-      {/* 6. REVIEWS PREVIEW — lilac wash */}
-      {approvedReviews.length > 0 ? (
-        <section
-          aria-labelledby="home-reviews-title"
-          className={`py-section ${wash("lilac")}`}
-        >
-          <Container>
-            <SectionHeading
-              id="home-reviews-title"
-              eyebrow={content.homeSections.reviewsEyebrow || "Reviews"}
-              title={content.homeSections.reviewsTitle || site.home.reviewsTitle}
-              intro={content.homeSections.reviewsIntro ?? site.home.reviewsIntro}
-            />
-            {clientCount > 0 ? (
-              <p className="mt-4 font-medium text-pink-700">
-                Over {clientCount.toLocaleString("en-IN")}+ clients supported
-              </p>
-            ) : null}
-            <div className="mt-6">
-              <ReviewMarquee
-                label={content.homeSections.reviewsTitle || site.home.reviewsTitle}
-                reviews={toMarqueeReviews(approvedReviews, { wash: "lilac", offset: 10 })}
-              />
-            </div>
-            <Link
-              href={`/reviews`}
-              className="mt-8 inline-flex min-h-11 items-center font-semibold text-pink-700 underline-offset-4 hover:underline"
-            >
-              {content.homeSections.reviewsLinkLabel || "Read reviews"}
-            </Link>
-          </Container>
-        </section>
-      ) : null}
-
-      {/* 7. EVENTS PREVIEW — peach wash */}
-      <section
-        aria-labelledby="home-events-title"
-        className={`py-section ${wash("peach")}`}
-      >
-        <Container>
-          <SectionHeading
-            id="home-events-title"
-            eyebrow={content.homeSections.eventsEyebrow || "Events"}
-            title={content.homeSections.eventsTitle || site.home.eventsTitle}
-          />
-          {upcoming.length === 0 ? (
-            <p className="mt-6 text-neutral-600">
-              {content.homeSections.eventsEmpty ?? site.home.eventsEmpty}
-            </p>
-          ) : (
-            <ul className={`mt-8 list-none ${rail.list} md:grid-cols-2`}>
-              {upcoming.map((event, idx) => {
-                const tone = cardTone(idx, { wash: "peach", offset: 14, override: event.card_tone });
-                const when = formatEventDateRange(
-                  event.starts_at,
-                  event.ends_at,
-                  site.businessTimezone,
-                );
-                return (
-                  <li key={event.id} className={`min-w-0 ${rail.item}`}>
-                    <div style={tone.style} className={`h-full rounded-card border p-5 shadow-soft sm:p-6 ${tone.card}`}>
-                      <Badge className={tone.badge}>
-                        {event.kind === "workshop" ? "Workshop" : "Event"}
-                      </Badge>
-                      <h3 className={`mt-3 line-clamp-2 font-heading text-[clamp(1.15rem,2vw,1.4rem)] [overflow-wrap:anywhere] ${tone.title}`}>
-                        {event.title}
-                      </h3>
-                      {when.startIso ? (
-                        <p className={`mt-3 [overflow-wrap:anywhere] ${tone.body}`}>
-                          <time dateTime={when.startIso}>{when.startLabel}</time>
-                          {when.endIso && when.endLabel ? (
-                            <>
-                              {" - "}
-                              <time dateTime={when.endIso}>{when.endLabel}</time>
-                            </>
-                          ) : null}
-                        </p>
-                      ) : (
-                        <p className={`mt-3 ${tone.body}`}>{when.text}</p>
-                      )}
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-          <Link
-            href={`/events`}
-            className="mt-8 inline-flex min-h-11 items-center font-semibold text-pink-700 underline-offset-4 hover:underline"
-          >
-            {content.homeSections.eventsLinkLabel || "View events and workshops"}
-          </Link>
-        </Container>
-      </section>
-
-      {/* 8. GALLERY PREVIEW — blush wash */}
-      <section
-        aria-labelledby="home-gallery-title"
-        className={`py-section ${wash("blush")}`}
-      >
-        <Container>
-          <SectionHeading
-            id="home-gallery-title"
-            eyebrow={content.homeSections.galleryEyebrow || "Gallery"}
-            title={content.homeSections.galleryTitle || site.home.galleryTitle}
-          />
-          {galleryPreview.length === 0 ? (
-            <p className="mt-6 text-neutral-600">
-              {content.homeSections.galleryEmpty ?? site.home.galleryEmpty}
-            </p>
-          ) : (
-            <ul className="mt-8 grid list-none grid-cols-2 gap-3 p-0 sm:gap-4 lg:grid-cols-3">
-              {galleryPreview.map((item) => (
-                <li key={item.id} className="min-w-0">
-                  <Link href={`/gallery`} className="block rounded-[1.25rem]">
-                    <SiteImage
-                      src={item.image_path}
-                      alt={item.alt_text}
-                      width={1200}
-                      height={800}
-                      sizes="(min-width: 1024px) 22rem, 50vw"
-                      className="aspect-[3/2] w-full rounded-[1.25rem] border-2 border-white object-cover shadow-soft"
-                    />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-          <Link
-            href={`/gallery`}
-            className="mt-8 inline-flex min-h-11 items-center font-semibold text-pink-700 underline-offset-4 hover:underline"
-          >
-            {content.homeSections.galleryLinkLabel || "View the gallery"}
-          </Link>
-        </Container>
-      </section>
-
-      {/* 9. CONTACT SECTION — sky wash */}
-      <section
-        aria-labelledby="home-contact-title"
-        className={`py-section ${wash("sky")}`}
-      >
-        <Container>
-          <SectionHeading
-            id="home-contact-title"
-            eyebrow={content.homeSections.contactEyebrow || "Contact"}
-            title={content.homeSections.contactTitle || site.home.contactTitle}
-            intro={content.homeSections.contactIntro ?? site.home.contactIntro}
-          />
-          {hasContactDetails ? (
-            <ul className="mt-6 max-w-xl list-none space-y-2 p-0">
-              {email ? (
-                <li>
-                  <a
-                    href={`mailto:${email}`}
-                    className="inline-flex min-h-11 items-center gap-2 text-neutral-700 underline-offset-4 hover:text-pink-700 hover:underline"
-                  >
-                    <Mail className="size-5 shrink-0 text-pink-600" aria-hidden="true" />
-                    <span>{email}</span>
-                  </a>
-                </li>
-              ) : null}
-              {phone ? (
-                <li>
-                  <a
-                    href={`tel:${phone.replace(/\s+/g, "")}`}
-                    className="inline-flex min-h-11 items-center gap-2 text-neutral-700 underline-offset-4 hover:text-pink-700 hover:underline"
-                  >
-                    <Phone className="size-5 shrink-0 text-pink-600" aria-hidden="true" />
-                    <span>{phone}</span>
-                  </a>
-                </li>
-              ) : null}
-              {waUrl ? (
-                <li>
-                  <a
-                    href={waUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex min-h-11 items-center gap-2 text-neutral-700 underline-offset-4 hover:text-pink-700 hover:underline"
-                  >
-                    <span>WhatsApp ({whatsapp})</span>
-                  </a>
-                </li>
-              ) : null}
-              {location ? (
-                <li className="flex min-h-11 items-center gap-2 text-neutral-700 [overflow-wrap:anywhere]">
-                  <MapPin className="size-5 shrink-0 text-emerald-600" aria-hidden="true" />
-                  <span>{location}</span>
-                </li>
-              ) : null}
-              {socials.length > 0 ? (
-                <li>
-                  <ul className="list-none space-y-1 p-0">
-                    {socials.map((item) => (
-                      <li key={item.key}>
-                        <a
-                          href={item.href}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex min-h-11 items-center gap-2 text-pink-700 underline-offset-4 hover:underline"
-                        >
-                          {item.label}
-                          <span className="sr-only"> (opens in a new tab)</span>
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </li>
-              ) : null}
-            </ul>
-          ) : null}
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-            <Link
-              href={`/contact`}
-              className="inline-flex min-h-11 items-center justify-center rounded-button bg-neutral-900 px-6 font-semibold text-white shadow-xs hover:bg-black transition w-full sm:w-auto"
-            >
-              Contact page
-            </Link>
-            <Link
-              href={`/book`}
-              className="inline-flex min-h-11 items-center justify-center rounded-button border border-pink-200 bg-white px-6 font-semibold text-pink-700 shadow-xs hover:bg-pink-50 transition w-full sm:w-auto"
-            >
-              {content.brand.bookLabel}
-            </Link>
-          </div>
-        </Container>
-      </section>
+      {/* Sections 2–9: order and visibility come from the admin's homepage layout settings. */}
+      {content.layout.home
+        .filter((section) => section.visible)
+        .map((section) => (
+          <Fragment key={section.key}>{homeSectionNodes[section.key]}</Fragment>
+        ))}
     </>
   );
 }

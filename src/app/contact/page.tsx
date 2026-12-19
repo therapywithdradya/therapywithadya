@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ExternalLink, Mail, MapPin, MessageSquare, Phone } from "lucide-react";
 import { SafetyNotice } from "@/components/common/safety-notice";
@@ -15,11 +16,15 @@ const appointmentsTone = cardTones.parrot;
 
 export const revalidate = 60;
 
-export const metadata = marketingMetadata({
-  title: site.pages.contact.title,
-  description: site.pages.contact.description,
-  path: "/contact",
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const c = await getSiteContent();
+  return marketingMetadata({
+    title: c.pagesCopy.contact.title || site.pages.contact.title,
+    description: c.pagesCopy.contact.description || site.pages.contact.description,
+    path: "/contact",
+    imageUrl: c.seo.shareImageUrl,
+  });
+}
 
 
 function parsePhoneForHref(phoneStr: string): string | null {

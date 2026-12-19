@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Card } from "@/components/ui/card";
 import { Container } from "@/components/ui/container";
@@ -7,14 +8,19 @@ import { cardTone } from "@/lib/card-tones";
 import { wash } from "@/lib/section-wash";
 import { site } from "@/content/site";
 import { marketingMetadata } from "@/lib/page-metadata";
+import { isVisible } from "@/lib/site-content-types";
 
 export const revalidate = 60;
 
-export const metadata = marketingMetadata({
-  title: site.pages.services.title,
-  description: site.pages.services.description,
-  path: "/services",
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const c = await getSiteContent();
+  return marketingMetadata({
+    title: c.servicesPage.title || site.pages.services.title,
+    description: c.servicesPage.description || site.pages.services.description,
+    path: "/services",
+    imageUrl: c.seo.shareImageUrl,
+  });
+}
 
 
 function mapServiceHref(href?: string): string {
@@ -25,7 +31,7 @@ function mapServiceHref(href?: string): string {
 
 export default async function ServicesPage() {
   const content = await getSiteContent();
-  const services = content.services;
+  const services = content.services.filter(isVisible);
   const copy = content.servicesPage;
 
   return (

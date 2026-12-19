@@ -14,6 +14,8 @@ export type EditableServiceItem = {
   secondaryHighlights?: string[];
   /** "Approaches may include" line, e.g. "CBT • REBT • Gestalt". */
   approaches?: string;
+  /** false hides the card everywhere without deleting it. */
+  visible?: boolean;
   metaNote?: string;
   href?: string;
   linkLabel?: string;
@@ -31,6 +33,8 @@ export type EditableSessionItem = {
   durationLabel?: string;
   bufferMinutes: number;
   pricePaise: number;
+  /** false hides the session and stops new bookings for it. */
+  visible?: boolean;
   /** Card colour picked in admin; leave unset for the automatic rotation. */
   tone?: ToneName;
 };
@@ -61,6 +65,66 @@ export type EditableWorkCard = {
 export type EditableCrisisResource = {
   label: string;
   tel: string;
+};
+
+/** Homepage bands that can be hidden or moved. The hero always comes first. */
+export const HOME_SECTION_KEYS = [
+  "about",
+  "services",
+  "sessions",
+  "bookingCta",
+  "reviews",
+  "events",
+  "gallery",
+  "contact",
+] as const;
+export type HomeSectionKey = (typeof HOME_SECTION_KEYS)[number];
+
+export const HOME_SECTION_LABELS: Record<HomeSectionKey, string> = {
+  about: "About preview",
+  services: "Services",
+  sessions: "Session options",
+  bookingCta: "Book a session banner",
+  reviews: "Client reviews",
+  events: "Events and workshops",
+  gallery: "Gallery",
+  contact: "Contact details",
+};
+
+export type HomeSectionSetting = { key: HomeSectionKey; visible: boolean };
+
+/** Menu links. Addresses are fixed; only the label and visibility can change. */
+export const NAV_HREFS = [
+  "/about",
+  "/services",
+  "/sessions",
+  "/events",
+  "/gallery",
+  "/reviews",
+  "/contact",
+] as const;
+export type NavHref = (typeof NAV_HREFS)[number];
+export type NavItemSetting = { href: NavHref; label: string; visible: boolean };
+
+export type TimeWindowSetting = { start: string; end: string };
+/** A closed day or range of days, as YYYY-MM-DD in India time. `to` may equal `from`. */
+export type BlockedDateRange = { from: string; to: string; note: string };
+
+export type ScheduleSettings = {
+  /** Keys "1" (Monday) to "7" (Sunday). An empty list means closed that day. */
+  weeklyHours: Record<"1" | "2" | "3" | "4" | "5" | "6" | "7", TimeWindowSetting[]>;
+  minNoticeHours: number;
+  maxAdvanceDays: number;
+  blockedDates: BlockedDateRange[];
+};
+
+export type SeoSettings = {
+  homeTitle: string;
+  homeDescription: string;
+  aboutTitle: string;
+  aboutDescription: string;
+  /** Picture shown when a link is shared on WhatsApp, Instagram and others. Empty uses the default. */
+  shareImageUrl: string;
 };
 
 export type EditableSiteContent = {
@@ -249,6 +313,10 @@ export type EditableSiteContent = {
       confirmed: boolean;
     };
   };
+  layout: { home: HomeSectionSetting[] };
+  nav: NavItemSetting[];
+  schedule: ScheduleSettings;
+  seo: SeoSettings;
 };
 
 export const DEFAULT_ABOUT_INTRO =
@@ -809,6 +877,41 @@ export const DEFAULT_SITE_CONTENT: EditableSiteContent = {
       confirmed: true,
     },
   },
+  layout: {
+    home: HOME_SECTION_KEYS.map((key) => ({ key, visible: true })),
+  },
+  nav: [
+    { href: "/about", label: "About", visible: true },
+    { href: "/services", label: "Services", visible: true },
+    { href: "/sessions", label: "Sessions", visible: true },
+    { href: "/events", label: "Events", visible: true },
+    { href: "/gallery", label: "Gallery", visible: true },
+    { href: "/reviews", label: "Reviews", visible: true },
+    { href: "/contact", label: "Contact", visible: true },
+  ],
+  schedule: {
+    weeklyHours: {
+      "1": [{ start: "10:00", end: "18:00" }],
+      "2": [{ start: "10:00", end: "18:00" }],
+      "3": [{ start: "10:00", end: "18:00" }],
+      "4": [{ start: "10:00", end: "18:00" }],
+      "5": [{ start: "10:00", end: "18:00" }],
+      "6": [{ start: "10:00", end: "18:00" }],
+      "7": [],
+    },
+    minNoticeHours: 12,
+    maxAdvanceDays: 60,
+    blockedDates: [],
+  },
+  seo: {
+    homeTitle: "Therapy with Dr. Adya",
+    homeDescription:
+      "Trauma-informed psychologist offering individual psychotherapy, couples therapy, workshops and clinical supervision. CBT, REBT, hypnotherapy and graphology.",
+    aboutTitle: "About Dr. Adya Vats",
+    aboutDescription:
+      "Dr. Adya Vats: trauma-informed psychologist, REBT & CBT therapist, hypnotherapist and Ph.D. research scholar offering compassionate mental health support.",
+    shareImageUrl: "",
+  },
 };
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
@@ -849,3 +952,77 @@ export function mergeSiteContent(
   return mergeObjects(structuredClone(base), override) as EditableSiteContent;
 }
 
+/** True unless an item was switched off in admin. */
+export function isVisible(item: { visible?: boolean }): boolean {
+  return item.visible !== false;
+}
+
+const TIME_RE = /^([01]\d|2[0-3]):([0-5]\d)$/;
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * Repairs lists that a stored copy may have saved in an older shape:
+ * every homepage band and menu link appears exactly once, and schedule values are usable.
+ * Called on every read, so a new band added in code shows up even in old saved content.
+ */
+export function normalizeSiteContent(content: EditableSiteContent): EditableSiteContent {
+  const out = content;
+
+  const seenSections = new Set<HomeSectionKey>();
+  const home: HomeSectionSetting[] = [];
+  for (const item of Array.isArray(out.layout?.home) ? out.layout.home : []) {
+    const key = item?.key as HomeSectionKey;
+    if (HOME_SECTION_KEYS.includes(key) && !seenSections.has(key)) {
+      seenSections.add(key);
+      home.push({ key, visible: item.visible !== false });
+    }
+  }
+  for (const key of HOME_SECTION_KEYS) {
+    if (!seenSections.has(key)) home.push({ key, visible: true });
+  }
+  out.layout = { home };
+
+  const storedNav = new Map<string, NavItemSetting>();
+  for (const item of Array.isArray(out.nav) ? out.nav : []) {
+    if (item && typeof item.href === "string") storedNav.set(item.href, item);
+  }
+  const navOrder = (Array.isArray(out.nav) ? out.nav : [])
+    .map((item) => item?.href)
+    .filter((href): href is NavHref => NAV_HREFS.includes(href as NavHref));
+  const orderedHrefs = [...new Set([...navOrder, ...NAV_HREFS])];
+  out.nav = orderedHrefs.map((href) => {
+    const fallback = DEFAULT_SITE_CONTENT.nav.find((n) => n.href === href)!;
+    const stored = storedNav.get(href);
+    const label = typeof stored?.label === "string" && stored.label.trim() ? stored.label.trim() : fallback.label;
+    return { href, label, visible: stored ? stored.visible !== false : true };
+  });
+
+  const schedule = out.schedule ?? structuredClone(DEFAULT_SITE_CONTENT.schedule);
+  const weeklyHours = { ...DEFAULT_SITE_CONTENT.schedule.weeklyHours };
+  for (const day of ["1", "2", "3", "4", "5", "6", "7"] as const) {
+    const windows = schedule.weeklyHours?.[day];
+    if (Array.isArray(windows)) {
+      weeklyHours[day] = windows.filter(
+        (w) => w && TIME_RE.test(w.start) && TIME_RE.test(w.end) && w.start < w.end,
+      );
+    }
+  }
+  const whole = (value: unknown, fallback: number, min: number, max: number) => {
+    const n = Math.round(Number(value));
+    return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback;
+  };
+  out.schedule = {
+    weeklyHours,
+    minNoticeHours: whole(schedule.minNoticeHours, 12, 0, 24 * 14),
+    maxAdvanceDays: whole(schedule.maxAdvanceDays, 60, 1, 365),
+    blockedDates: (Array.isArray(schedule.blockedDates) ? schedule.blockedDates : [])
+      .filter((b) => b && DATE_RE.test(b.from) && DATE_RE.test(b.to || b.from))
+      .map((b) => {
+        const to = b.to && b.to >= b.from ? b.to : b.from;
+        return { from: b.from, to, note: typeof b.note === "string" ? b.note : "" };
+      }),
+  };
+
+  out.seo = { ...DEFAULT_SITE_CONTENT.seo, ...(out.seo ?? {}) };
+  return out;
+}

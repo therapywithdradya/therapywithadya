@@ -7,7 +7,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { SIGN_IN_URL } from "@/lib/auth-urls";
 
-const navItems = [
+const defaultNavItems = [
   { href: `/about`, label: "About" },
   { href: `/services`, label: "Services" },
   { href: `/sessions`, label: "Sessions" },
@@ -21,10 +21,13 @@ export function SiteHeader({
   siteName = "Therapy with Dr. Adya",
   bookHref = "/book",
   bookLabel = "Book a session",
+  navItems = defaultNavItems,
 }: {
   siteName?: string;
   bookHref?: string;
   bookLabel?: string;
+  /** Menu links from the admin's menu settings; hidden ones are already removed. */
+  navItems?: { href: string; label: string }[];
 }) {
   const pathname = usePathname();
   const [openPath, setOpenPath] = useState<string | null>(null);

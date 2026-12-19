@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Container } from "@/components/ui/container";
@@ -14,11 +15,15 @@ import { marketingMetadata } from "@/lib/page-metadata";
 
 export const revalidate = 60;
 
-export const metadata = marketingMetadata({
-  title: site.pages.events.title,
-  description: site.pages.events.description,
-  path: "/events",
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const c = await getSiteContent();
+  return marketingMetadata({
+    title: c.pagesCopy.events.title || site.pages.events.title,
+    description: c.pagesCopy.events.description || site.pages.events.description,
+    path: "/events",
+    imageUrl: c.seo.shareImageUrl,
+  });
+}
 
 
 function kindLabel(kind: EventWorkshopRow["kind"]): string {

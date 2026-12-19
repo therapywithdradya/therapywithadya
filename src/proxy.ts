@@ -37,8 +37,9 @@ export const config = {
     "/my-bookings/:path*",
     "/sign-in/:path*",
     "/sign-up/:path*",
-    // API routes, except Razorpay webhooks and the cron job: they have their own secrets
-    // and must work even if Clerk is down.
-    "/api/((?!webhooks|cron).*)",
+    // API routes, except Razorpay webhooks, the cron job and /admin's routes: they have their
+    // own secrets or password login and must work even if Clerk is down. Keeping /api/admin out
+    // also stops Clerk's sign-in redirect from breaking the editor's preview frame.
+    "/api/((?!webhooks|cron|admin).*)",
   ],
 };

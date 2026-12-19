@@ -7,6 +7,7 @@ import {
   AdminSectionCard,
   SessionOfferingsEditor,
   StringListEditor,
+  VisibilityToggle,
   type SiteContentTabProps,
 } from "./editor-shared";
 
@@ -54,7 +55,7 @@ export function ServicesSessionsTab({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="mt-8 space-y-8">
+    <form onSubmit={handleSubmit} className="space-y-8">
       {/* 1. LIVE BOOKABLE SESSION TYPES & FEES */}
       <AdminSectionCard
         title="Bookable Session Offerings & Fees"
@@ -178,7 +179,12 @@ export function ServicesSessionsTab({
                   <span className="font-heading text-sm font-bold text-primary">
                     Service {idx + 1}: {service.title || service.slug}
                   </span>
-                  <div className="flex gap-1.5">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <VisibilityToggle
+                      visible={service.visible !== false}
+                      onChange={(visible) => updateService(idx, { visible })}
+                      itemName={service.title || "this service"}
+                    />
                     <button
                       type="button"
                       onClick={() => moveService(idx, -1)}
@@ -254,6 +260,20 @@ export function ServicesSessionsTab({
                   value={service.tone}
                   onChange={(tone) => updateService(idx, { tone })}
                 />
+
+                <div>
+                  <label className="block text-xs font-medium text-muted" htmlFor={`service-approaches-${idx}`}>
+                    &ldquo;Approaches may include&rdquo; line (optional)
+                  </label>
+                  <input
+                    id={`service-approaches-${idx}`}
+                    type="text"
+                    value={service.approaches ?? ""}
+                    onChange={(e) => updateService(idx, { approaches: e.target.value })}
+                    className={inputClass}
+                    placeholder="e.g., CBT • REBT • Gestalt"
+                  />
+                </div>
 
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div>
@@ -477,7 +497,7 @@ export function ServicesSessionsTab({
         </div>
       </AdminSectionCard>
 
-      <AdminSaveBar isSaving={isSaving} label="Save Services & Sessions" />
+      <AdminSaveBar isSaving={isSaving} />
     </form>
   );
 }

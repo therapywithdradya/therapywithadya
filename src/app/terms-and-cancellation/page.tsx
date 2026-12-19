@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { wash } from "@/lib/section-wash";
 import Link from "next/link";
 import { SafetyNotice } from "@/components/common/safety-notice";
@@ -10,11 +11,15 @@ import { getSiteContent } from "@/lib/site-content.server";
 
 export const revalidate = 60;
 
-export const metadata = marketingMetadata({
-  title: site.pages.termsAndCancellation.title,
-  description: site.pages.termsAndCancellation.description,
-  path: "/terms-and-cancellation",
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const c = await getSiteContent();
+  return marketingMetadata({
+    title: c.pagesCopy.termsAndCancellation.title || site.pages.termsAndCancellation.title,
+    description: c.pagesCopy.termsAndCancellation.description || site.pages.termsAndCancellation.description,
+    path: "/terms-and-cancellation",
+    imageUrl: c.seo.shareImageUrl,
+  });
+}
 
 export default async function TermsPage() {
   const content = await getSiteContent();

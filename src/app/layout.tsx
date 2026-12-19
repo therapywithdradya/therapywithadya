@@ -7,7 +7,10 @@ import { site } from "@/content/site";
 import { fontBody, fontHeading } from "@/app/fonts";
 import { SIGN_IN_URL, SIGN_UP_URL } from "@/lib/auth-urls";
 import { getMetadataBase } from "@/lib/env.public";
+import { draftMode } from "next/headers";
+import { PreviewBanner } from "@/components/admin/preview-banner";
 import { getSiteContent } from "@/lib/site-content.server";
+import { isVisible } from "@/lib/site-content-types";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -42,7 +45,9 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
-  const content = await getSiteContent();
+  const [content, draft] = await Promise.all([getSiteContent(), draftMode()]);
+  const bookableSessions = content.sessions.filter(isVisible);
+  const navItems = content.nav.filter(isVisible).map(({ href, label }) => ({ href, label }));
 
   return (
     <html
@@ -67,12 +72,14 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             siteName={content.brand.siteName}
             bookHref={content.brand.bookHref}
             bookLabel={content.brand.bookLabel}
+            navItems={navItems}
           />
           <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
             {children}
           </main>
         </ClerkProvider>
         <SiteFooter content={content} />
+        {draft.isEnabled ? <PreviewBanner /> : null}
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -109,8 +116,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
                   closes: "18:00",
                 },
               ],
-              priceRange: `₹${Math.min(...content.sessions.map((s) => Math.round(s.pricePaise / 100)))} - ₹${Math.max(...content.sessions.map((s) => Math.round(s.pricePaise / 100)))}`,
-              availableService: content.sessions.map((session) => ({
+              priceRange: `₹${Math.min(...bookableSessions.map((s) => Math.round(s.pricePaise / 100)))} - ₹${Math.max(...bookableSessions.map((s) => Math.round(s.pricePaise / 100)))}`,
+              availableService: bookableSessions.map((session) => ({
                 "@type": "MedicalTherapy",
                 name: session.name,
                 description: session.description,

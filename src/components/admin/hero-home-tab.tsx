@@ -49,7 +49,7 @@ export function HeroHomeTab({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="mt-8 space-y-8">
+    <form onSubmit={handleSubmit} className="space-y-8">
       {/* 1. HERO SECTION */}
       <AdminSectionCard
         title="Homepage Hero Section"
@@ -648,7 +648,7 @@ export function HeroHomeTab({
         </div>
       </AdminSectionCard>
 
-      <AdminSaveBar isSaving={isSaving} label="Save Hero & Homepage Content" />
+      <AdminSaveBar isSaving={isSaving} />
     </form>
   );
 }

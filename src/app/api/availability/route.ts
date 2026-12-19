@@ -5,7 +5,8 @@ import { AvailabilityInputError } from "@/lib/availability/types";
 import { createSupabaseBookedProvider } from "@/lib/availability/supabase";
 import { createGoogleBusyProvider } from "@/lib/calendar/google";
 import { bookingRules } from "@/lib/booking/booking-rules";
-import { resolveDynamicSessionBySlug } from "@/lib/site-content.server";
+import { getPublishedSiteContent, resolveDynamicSessionBySlug } from "@/lib/site-content.server";
+import { blockedDateIntervals, rulesFromSchedule, withBlockedDates } from "@/lib/booking/schedule";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { getCachedAvailability, setCachedAvailability } from "@/lib/availability/cache";
 
@@ -113,10 +114,13 @@ export async function GET(request: Request): Promise<Response> {
 
   // 5. Query availability engine
   try {
+    // Published schedule only: a draft in preview must never change real bookings.
+    const { schedule } = await getPublishedSiteContent();
     const effectiveRules = {
-      ...bookingRules,
+      ...rulesFromSchedule(schedule),
       maxRangeDays: MAX_QUERY_DAYS,
     };
+    const daysOff = blockedDateIntervals(schedule?.blockedDates, effectiveRules.timezone);
 
     const slots = await getAvailability({
       fromDate,
@@ -126,7 +130,7 @@ export async function GET(request: Request): Promise<Response> {
         bufferMinutes: sessionConfig.bufferMinutes,
       },
       now: new Date(),
-      busyProvider: createGoogleBusyProvider(),
+      busyProvider: withBlockedDates(createGoogleBusyProvider(), daysOff),
       bookedProvider: createSupabaseBookedProvider(),
       rules: effectiveRules,
     });

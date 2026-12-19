@@ -312,6 +312,21 @@ export type PractitionerProfileInsert = WithOptional<
   | "updated_at"
 >;
 
+/** Website content edited in /admin (migration 0009). JSON columns hold EditableSiteContent. */
+export type SiteSettingsRow = {
+  id: string;
+  draft: unknown;
+  published: unknown;
+  previous: unknown;
+  updated_at: string;
+  published_at: string | null;
+};
+
+export type SiteSettingsInsert = WithOptional<
+  SiteSettingsRow,
+  "draft" | "published" | "previous" | "updated_at" | "published_at"
+>;
+
 export type GalleryItemInsert = WithOptional<
   GalleryItemRow,
   "id" | "caption" | "category" | "sort_order" | "is_published" | "created_at"
@@ -366,6 +381,7 @@ export type Database = {
         PractitionerProfileInsert,
         Partial<PractitionerProfileRow>
       >;
+      site_settings: Table<SiteSettingsRow, SiteSettingsInsert, Partial<SiteSettingsRow>>;
     };
 
 

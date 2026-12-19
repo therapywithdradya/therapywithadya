@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
@@ -19,11 +20,15 @@ import { marketingMetadata } from "@/lib/page-metadata";
 
 export const revalidate = 60;
 
-export const metadata = marketingMetadata({
-  title: site.pages.about.title,
-  description: site.pages.about.description,
-  path: "/about",
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const c = await getSiteContent();
+  return marketingMetadata({
+    title: c.seo.aboutTitle || site.pages.about.title,
+    description: c.seo.aboutDescription || site.pages.about.description,
+    path: "/about",
+    imageUrl: c.seo.shareImageUrl,
+  });
+}
 
 
 export default async function AboutPage() {

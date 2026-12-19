@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { wash } from "@/lib/section-wash";
 import { GalleryLightbox } from "@/components/gallery/gallery-lightbox";
 import { Container } from "@/components/ui/container";
@@ -11,11 +12,15 @@ import { marketingMetadata } from "@/lib/page-metadata";
 
 export const revalidate = 60;
 
-export const metadata = marketingMetadata({
-  title: site.pages.gallery.title,
-  description: site.pages.gallery.description,
-  path: "/gallery",
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const c = await getSiteContent();
+  return marketingMetadata({
+    title: c.pagesCopy.gallery.title || site.pages.gallery.title,
+    description: c.pagesCopy.gallery.description || site.pages.gallery.description,
+    path: "/gallery",
+    imageUrl: c.seo.shareImageUrl,
+  });
+}
 
 
 const sectionPastels = [

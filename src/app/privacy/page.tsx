@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { wash } from "@/lib/section-wash";
 import { Container } from "@/components/ui/container";
 import { Section } from "@/components/ui/section";
@@ -7,11 +8,15 @@ import { getSiteContent } from "@/lib/site-content.server";
 
 export const revalidate = 60;
 
-export const metadata = marketingMetadata({
-  title: site.pages.privacy.title,
-  description: site.pages.privacy.description,
-  path: "/privacy",
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const c = await getSiteContent();
+  return marketingMetadata({
+    title: c.pagesCopy.privacy.title || site.pages.privacy.title,
+    description: c.pagesCopy.privacy.description || site.pages.privacy.description,
+    path: "/privacy",
+    imageUrl: c.seo.shareImageUrl,
+  });
+}
 
 export default async function PrivacyPage() {
   const content = await getSiteContent();

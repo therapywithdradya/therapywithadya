@@ -22,6 +22,7 @@ import type {
   PractitionerProfileRow,
   TestimonialRow,
 } from "@/types/database";
+import { isVisible } from "@/lib/site-content-types";
 
 export type PublicSession = {
   slug: string;
@@ -67,7 +68,7 @@ export async function getSessions(): Promise<PublicSession[]> {
   try {
     const content = await getSiteContent();
     if (content.sessions && content.sessions.length > 0) {
-      activeSessions = content.sessions;
+      activeSessions = content.sessions.filter(isVisible);
     }
   } catch {
     // fallback to defaults

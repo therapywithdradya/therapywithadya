@@ -66,8 +66,14 @@ declare global {
 export function BookingWizard({
   initialSessions,
   initialContact,
+  closedWeekdays = [0],
+  blockedDates = [],
 }: {
   initialSessions?: SessionOption[];
+  /** Days with no opening hours, as JS weekday numbers (0 = Sunday). From the admin's booking hours. */
+  closedWeekdays?: number[];
+  /** Whole days off (YYYY-MM-DD) from the admin's booking settings. */
+  blockedDates?: string[];
   /** From the client's profile. They can still edit it in step 3. */
   initialContact?: { name: string; email: string; phone: string };
 } = {}) {
@@ -111,18 +117,17 @@ export function BookingWizard({
     }
   }, []);
 
-  // Compute upcoming dates (next 14 days, excluding Sundays)
+  // Compute upcoming dates (next 14 open days, skipping closed weekdays and days off)
   const availableDates: { dateString: string; label: string; weekday: string }[] = [];
   const today = new Date();
-  for (let i = 1; i <= 21 && availableDates.length < 14; i++) {
+  for (let i = 1; i <= 42 && availableDates.length < 14; i++) {
     const d = new Date(today);
     d.setDate(today.getDate() + i);
-    // Sunday is 0 in JS Date
-    if (d.getDay() !== 0) {
-      const yyyy = d.getFullYear();
-      const mm = String(d.getMonth() + 1).padStart(2, "0");
-      const dd = String(d.getDate()).padStart(2, "0");
-      const dateString = `${yyyy}-${mm}-${dd}`;
+    const yyyy = d.getFullYear();
+    const mm = String(d.getMonth() + 1).padStart(2, "0");
+    const dd = String(d.getDate()).padStart(2, "0");
+    const dateString = `${yyyy}-${mm}-${dd}`;
+    if (!closedWeekdays.includes(d.getDay()) && !blockedDates.includes(dateString)) {
       const weekday = d.toLocaleDateString("en-IN", { weekday: "short" });
       const label = d.toLocaleDateString("en-IN", { month: "short", day: "numeric" });
       availableDates.push({ dateString, label, weekday });

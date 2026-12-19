@@ -2,7 +2,7 @@
 
 **Project**: Dr. Adya's Practice Website (`therapywithadya.com`)  
 **Stack**: Next.js 16.3.8 (App Router, Turbopack, React 19, Node 24 LTS), Tailwind CSS v4, Supabase (PostgreSQL 15+), Razorpay, Google Calendar API, Vitest.  
-**Last Updated**: October 2026  
+**Last Updated**: December 2026  
 **Repository Branch**: `main` (tracked at `therapywithdradya/therapywithadya`)  
 
 ---
@@ -84,6 +84,14 @@ This project is a bespoke, privacy-first web application for Dr. Adya’s clinic
 - Added GitHub Actions workflow [`.github/workflows/keep-supabase-active.yml`](file:///d:/Major%20Project/adyas-project/.github/workflows/keep-supabase-active.yml) to prevent Supabase free tier inactivity pausing.
 
 ---
+
+### Self-service website editor (December 2026)
+- `/admin` rebuilt as a sectioned editor (`src/components/admin/admin-console.tsx`) with **draft → preview → publish**, undo of the last publish and per-section reset to defaults. Guide for Dr. Adya: [`docs/ADMIN_GUIDE.md`](ADMIN_GUIDE.md).
+- Storage: `public.site_settings` (migration `0009_site_settings.sql`, service role only) holds `draft`, `published` and `previous` JSON. Until the migration runs, the site reads the old `practitioner_profile` rows and the editor shows "Setup needed".
+- Preview uses Next.js Draft Mode (`/api/admin/preview`, `/api/admin/preview/exit`); a yellow banner marks preview on public pages.
+- New editable settings: homepage section order and visibility, menu labels and visibility, show/hide per service and session (hidden sessions can't be booked), weekly booking hours, minimum notice, booking window, days off (`src/lib/booking/schedule.ts`), page titles and descriptions for Google, sharing picture.
+- Prices, sessions and booking hours always come from the **published** copy, never a draft.
+- `/api/admin/*` is outside the Clerk middleware; `upgrade-insecure-requests` is now production-only.
 
 ## 3. What Needs to Be Done (From This Point to Launch)
 
