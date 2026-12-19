@@ -72,6 +72,18 @@ export default async function SessionsPage() {
                           {session.durationLabel ?? formatDuration(session.durationMinutes)}
                         </dd>
                       </div>
+                      {session.approaches?.trim() ? (
+                        <div className="min-w-0">
+                          <dt className={`font-semibold ${tone.label}`}>Approaches may include</dt>
+                          <dd className={`[overflow-wrap:anywhere] ${tone.body}`}>{session.approaches}</dd>
+                        </div>
+                      ) : null}
+                      {session.whoItFor?.trim() ? (
+                        <div className="min-w-0">
+                          <dt className={`font-semibold ${tone.label}`}>Who it is for</dt>
+                          <dd className={`[overflow-wrap:anywhere] ${tone.body}`}>{session.whoItFor}</dd>
+                        </div>
+                      ) : null}
                     </dl>
                     <div className={`mt-6 border-t pt-5 ${tone.divider}`}>
                       {session.priceLabel ? (

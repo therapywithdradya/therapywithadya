@@ -99,7 +99,7 @@ export default async function HomePage() {
   const aboutPortraitAlt = content.homeSections.portraitAlt || portrait.alt;
   const aboutIntro = content.homeSections.aboutIntro || site.home.aboutIntro;
 
-  const displayServices = content.services ?? site.services;
+  const displayServices = content.services;
   const clientCount = content.brand.clientCount;
 
   const rawEmail = content.contact.email;
@@ -310,6 +310,12 @@ export default async function HomePage() {
                           {session.durationLabel ?? formatDuration(session.durationMinutes)}
                         </dd>
                       </div>
+                      {session.approaches?.trim() ? (
+                        <div className="min-w-0">
+                          <dt className={`font-semibold ${tone.label}`}>Approaches may include</dt>
+                          <dd className={`[overflow-wrap:anywhere] ${tone.body}`}>{session.approaches}</dd>
+                        </div>
+                      ) : null}
                     </dl>
                     <div className={`mt-6 border-t pt-5 ${tone.divider}`}>
                       {session.priceLabel ? (

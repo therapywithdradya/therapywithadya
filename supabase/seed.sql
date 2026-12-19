@@ -48,7 +48,7 @@ insert into public.testimonials (
   (
     '11111111-1111-4111-8111-111111111105',
     'Anonymous',
-    'I''ve been seeing Adya for a long time and I can honestly say it''s been a life-changing experience. She created a safe, non-judgmental space for me to explore my thoughts, emotions, and concerns. Adya is an exceptional listener, empathetic, and insightful. She helped me identify emotional patterns, gain new perspectives, and develop coping strategies to manage stress, anxiety, and relationships. What I appreciate most is her warm, compassionate, and genuine approach. She is knowledgeable, experienced, and up-to-date with the latest techniques. If you''re struggling with mental health issues or simply seeking personal growth, I highly recommend Adya.',
+    'I''ve been seeing Adya for a long time and I can honestly say it''s been a life-changing experience. She created a safe, non-judgmental space for me to explore my thoughts, emotions, and concerns. Adya is an exceptional listener, empathetic, and insightful. She helped me identify emotional patterns, gain new perspectives, and develop coping strategies to manage stress, anxiety, and relationships. What I appreciate most is her warm, compassionate, and genuine approach. She is knowledgeable, experienced, and up-to-date with the latest techniques. If you''re struggling with mental health issues or simply seeking personal growth, I highly recommend Adya. She is an outstanding counselor who will support, guide, and empower you to achieve your goals.',
     5,
     true,
     5

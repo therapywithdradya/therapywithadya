@@ -12,6 +12,8 @@ export type EditableServiceItem = {
   highlights?: string[];
   secondaryHighlightsTitle?: string;
   secondaryHighlights?: string[];
+  /** "Approaches may include" line, e.g. "CBT • REBT • Gestalt". */
+  approaches?: string;
   metaNote?: string;
   href?: string;
   linkLabel?: string;
@@ -362,7 +364,7 @@ export const DEFAULT_SITE_CONTENT: EditableSiteContent = {
     certificationsEyebrow: "Credentials & Focus",
     certificationsTitle: "My Certifications & Areas of Support",
     certificationsSummary:
-      "I am a Trauma-Informed Therapist, REBT & CBT Therapist, Hypnotherapist, Art Therapist, Career Counselor, Graphologist, Tarot Card Reader, and Sound Healer.",
+      "I am certified as a CBT & REBT Practitioner, Trauma-Informed Therapist, Hypnotherapist, Art Therapist, Career Counselor, Graphologist, and Tarot Card Reader.",
     certificationsPhilosophy:
       "I believe therapy should never be one-size-fits-all. My work draws from an integrative and flexible approach, adapting to the individual’s needs, concerns, comfort, and goals.",
     concernsHeading: "Concerns & Challenges I Work With",
@@ -392,19 +394,43 @@ export const DEFAULT_SITE_CONTENT: EditableSiteContent = {
     approachesEyebrow: "Modalities",
     approachesTitle: "My Approach",
     approachesIntro:
-      "My work is grounded in a trauma-informed, emotion-focused, and mindfulness-based approach. I adapt my therapeutic work to each individual’s experiences, needs, comfort, and goals.",
+      "My work may draw from the approaches below. The approach is selected and adapted according to your needs, concerns, comfort, and goals.",
     approaches: [
       {
-        name: "Trauma-Informed",
+        name: "Cognitive Behavioural Therapy (CBT)",
+        desc: "Identifying unhelpful thought patterns and behaviours, and developing healthier ways of thinking and responding.",
+      },
+      {
+        name: "Rational Emotive Behaviour Therapy (REBT)",
+        desc: "Challenging rigid or limiting beliefs and building more flexible, balanced ways of looking at yourself and your situation.",
+      },
+      {
+        name: "Gestalt Therapy",
+        desc: "Bringing attention to what you are feeling and experiencing in the present moment, to understand yourself more fully.",
+      },
+      {
+        name: "Mindfulness-Based Approaches",
+        desc: "Cultivating present-moment awareness and developing a more compassionate relationship with thoughts, emotions, and experiences.",
+      },
+      {
+        name: "Hypnotherapy",
+        desc: "Using guided hypnosis to work with the deeper, subconscious patterns that may influence thoughts, emotions, beliefs, and behaviours.",
+      },
+      {
+        name: "Art Therapy",
+        desc: "Using creative expression to explore and communicate emotions, experiences, and thoughts that may be difficult to express through words.",
+      },
+      {
+        name: "Graphology",
+        desc: "Using handwriting analysis as an exploratory tool for self-reflection and understanding personality and behavioural patterns.",
+      },
+      {
+        name: "Trauma-Informed Approaches",
         desc: "Creating a safe, compassionate, and empowering space that recognises the impact of past experiences while respecting each person’s pace, boundaries, and sense of safety.",
       },
       {
         name: "Emotion-Focused",
         desc: "Helping you understand, process, and make sense of your emotions, rather than simply suppressing or avoiding them.",
-      },
-      {
-        name: "Mindfulness-Based",
-        desc: "Cultivating present-moment awareness and developing a more compassionate relationship with thoughts, emotions, and experiences.",
       },
     ],
     qualificationsEyebrow: "Credentials & Training",
@@ -488,12 +514,14 @@ export const DEFAULT_SITE_CONTENT: EditableSiteContent = {
     {
       slug: "individual-psychotherapy",
       eyebrow: "01 • INDIVIDUAL SUPPORT",
-      title: "Individual Counselling & Therapy",
+      title: "Individual Psychotherapy",
       hook: "Feeling overwhelmed, stuck, or unsure where to begin? You’re in the right place.",
       shortDescription:
-        "Personalised, trauma-informed therapy to help you understand what you’re experiencing, work through challenges, and move forward with greater clarity, self-compassion, and self-awareness.",
+        "Personalized, trauma-informed therapy to help you understand what you’re experiencing, work through challenges, and move forward with greater clarity and self-compassion.",
       longDescription:
-        "Personalised, trauma-informed therapy to help you understand what you’re experiencing, work through challenges, and move forward with greater clarity, self-compassion, and self-awareness.",
+        "Personalized, trauma-informed therapy to help you understand what you’re experiencing, work through challenges, and move forward with greater clarity and self-compassion.\n\nTherapy can offer a space to pause, reflect, understand your patterns, and work towards meaningful change at your own pace.",
+      approaches:
+        "CBT • REBT • Gestalt • Mindfulness • Hypnotherapy • Art Therapy • Graphology • Trauma-informed approaches",
       metaNote: "Session Options: 30-minute session — ₹1,000  •  60-minute session — ₹2,000",
       href: "/sessions",
       linkLabel: "View Session Options",
@@ -504,66 +532,98 @@ export const DEFAULT_SITE_CONTENT: EditableSiteContent = {
       title: "Couples Therapy",
       hook: "Finding it difficult to communicate, understand each other, or feel connected again?",
       shortDescription:
-        "A supportive space for couples to communicate openly, understand each other better, work through recurring challenges, and build healthier, more connected relationship patterns.",
+        "Couples therapy offers a supportive space to communicate openly, understand each other better, work through recurring challenges, and build a healthier, more connected relationship.",
       longDescription:
-        "A supportive space for couples to communicate openly, understand each other better, work through recurring challenges, and build healthier, more connected relationship patterns.",
+        "Couples therapy offers a supportive space to communicate openly, understand each other better, work through recurring challenges, and build a healthier, more connected relationship.\n\nThe approach is tailored to the needs of each couple.",
+      approaches:
+        "CBT • REBT • Gestalt • Mindfulness • Hypnotherapy • Art Therapy • Graphology • Trauma-informed approaches",
       metaNote: "Session Details: Duration 60–75 minutes  •  Fee: ₹3,000",
       href: "/sessions",
       linkLabel: "Book a Couples Session",
     },
     {
-      slug: "workshops",
-      eyebrow: "03 • INSTITUTIONAL PROGRAMS",
-      title: "Workshops, Seminars & Institutional Programs",
-      hook: "Looking to create a healthier, more resilient, and supportive environment?",
+      slug: "tarot-reading",
+      eyebrow: "03 • INTUITIVE REFLECTION",
+      title: "Tarot Card Reading",
+      hook: "Looking for a little clarity, reflection, or a different perspective?",
       shortDescription:
-        "Interactive mental health and wellbeing workshops, seminars, and institutional programs for schools, colleges, educational institutions, and corporate teams.",
+        "Tarot readings can offer a reflective space to explore your thoughts, emotions, questions, and the possibilities you may be considering.",
       longDescription:
-        "Interactive mental health and wellbeing workshops, seminars, and institutional programs for schools, colleges, educational institutions, and corporate teams.\n\nEach program can be customised according to the needs, concerns, and goals of the institution.",
-      topicsHeading: "Topics May Include",
+        "Tarot readings can offer a reflective space to explore your thoughts, emotions, questions, and the possibilities you may be considering.\n\nEach reading is approached with openness and without judgment, helping you reflect on your present situation and gain a different perspective on what may be unfolding in your life.",
+      highlightsTitle: "Tarot readings can explore areas such as",
+      highlights: [
+        "Love & relationships",
+        "Career & professional life",
+        "Personal growth",
+        "Life transitions",
+        "Decision-making",
+        "Emotional clarity",
+        "General guidance",
+      ],
+      metaNote: "A space to pause, reflect, and see things from a different perspective.",
+      href: "/contact",
+      linkLabel: "Book a Tarot Reading",
+    },
+    {
+      slug: "workshops",
+      eyebrow: "04 • INSTITUTIONAL PROGRAMS",
+      title: "Workshops, Seminars & Institutional Programs",
+      hook: "Looking to create a healthier, more resilient, and better-functioning environment?",
+      shortDescription:
+        "Interactive mental health workshops, seminars, and institutional programs for schools, colleges, educational institutions, and corporate teams.",
+      longDescription:
+        "I conduct interactive mental health workshops, seminars, and institutional programs for schools, colleges, educational institutions, and corporate teams.\n\nEach program is customized according to the needs, concerns, and goals of the institution, making the sessions practical, engaging, and relevant to the people they are designed for.",
+      topicsHeading: "Programs can focus on",
       highlightsTitle: "For Schools & Educational Institutions",
       highlights: [
         "Mental health awareness",
-        "Stress & exam anxiety",
-        "Emotional regulation & coping",
+        "Stress and exam anxiety",
+        "Emotional regulation and coping skills",
         "Building resilience",
-        "Self-esteem & confidence",
-        "Peer relationships & communication",
-        "Bullying & healthy boundaries",
-        "Digital wellbeing",
-        "Teacher wellbeing",
+        "Self-esteem and confidence",
+        "Peer relationships and communication",
+        "Bullying and healthy boundaries",
+        "Digital wellbeing and screen habits",
+        "Teacher wellbeing and burnout",
+        "Supporting student mental health",
       ],
       secondaryHighlightsTitle: "For Corporates & Professional Teams",
       secondaryHighlights: [
-        "Workplace stress & burnout",
-        "Work-life balance",
+        "Workplace stress and burnout",
+        "Work-life balance and healthy boundaries",
         "Emotional wellbeing at work",
-        "Communication & team relationships",
+        "Effective communication",
+        "Team building and interpersonal relationships",
         "Managing difficult emotions",
-        "Resilience & coping",
+        "Resilience and coping strategies",
         "Employee wellbeing",
-        "Focus, productivity & work efficiency",
+        "Improving focus, productivity, and work efficiency",
+        "Creating a psychologically healthier workplace",
       ],
-      href: "/events",
+      metaNote:
+        "Programs can also be designed around specific needs identified by your institution, organisation, or team.\nPractical awareness. Meaningful conversations. Skills that can be carried beyond the session.",
+      href: "/contact",
       linkLabel: "Enquire About a Workshop",
     },
     {
       slug: "supervision",
-      eyebrow: "04 • PROFESSIONAL MENTORSHIP",
+      eyebrow: "05 • PROFESSIONAL MENTORSHIP",
       title: "Supervision for Budding Psychologists",
       hook: "Starting your practice but unsure how to navigate the therapy room?",
       shortDescription:
-        "Practical supervision and mentorship for budding psychologists and counsellors who may feel stuck with a client, need help carrying a session forward, or want greater confidence in their practice.",
+        "Practical guidance for budding psychologists who feel stuck with a client, unsure in a difficult session, or want more confidence in the therapy room.",
       longDescription:
-        "Practical supervision and mentorship for budding psychologists and counsellors who may feel stuck with a client, need help carrying a session forward, or want greater confidence in their practice.",
-      highlightsTitle: "Supervision May Include",
+        "You may have studied the theories, but starting your own practice can bring a completely different set of questions.\n\nWhat do I do when I feel stuck with a client?\nHow do I navigate a difficult session?\nWhat if I’m not sure what to do next?\nHow do I feel more confident while taking sessions?\n\nSupervision offers a supportive space where you can bring these concerns and receive practical guidance to navigate your work as a practicing psychologist.\n\nWhether you’re just beginning your practice, feeling unsure about taking sessions, stuck with a particular client, or simply looking for professional guidance — supervision can help you approach your practice with greater clarity and confidence.",
+      highlightsTitle: "Supervision can support you with",
       highlights: [
-        "Case Discussions & Planning",
-        "Navigating Challenging Sessions",
-        "Structuring Client Sessions",
-        "Applying Approaches in Practice",
-        "Building Therapy-Room Confidence",
-        "Professional & Ethical Guidance",
+        "Navigating difficult or challenging sessions",
+        "Moving forward when you feel stuck with a client",
+        "Case discussions and therapeutic planning",
+        "Applying therapeutic approaches in practice",
+        "Building confidence in the therapy room",
+        "Structuring and carrying forward sessions",
+        "Reflecting on your therapeutic approach",
+        "Professional and ethical guidance",
       ],
       metaNote: "You don’t have to navigate your practice alone.",
       href: "/contact",
@@ -571,37 +631,28 @@ export const DEFAULT_SITE_CONTENT: EditableSiteContent = {
     },
     {
       slug: "internships-courses",
-      eyebrow: "05 • PRACTICAL TRAINING",
+      eyebrow: "06 • PRACTICAL TRAINING",
       title: "Internships & Courses",
       hook: "Want to move beyond learning theories and actually understand how to use them in practice?",
       shortDescription:
-        "Practical learning programs designed to bridge the gap between psychological theory and real-world application.",
+        "Upcoming internships and courses focused on practical learning, therapeutic approaches, and the confidence to apply what you learn.",
       longDescription:
-        "Practical learning programs designed to bridge the gap between psychological theory and real-world application.",
-      highlightsTitle: "Programs May Include",
+        "Psychology is more than knowing the theories. It’s about understanding how to translate what you learn into the therapy room.\n\nMy upcoming internships and courses will focus on practical learning, therapeutic approaches, and developing the confidence to apply what you learn in real-world settings.\n\nThe aim is to help aspiring psychologists learn the approach, understand how it works, practice the skills, and begin integrating them into their own professional practice.",
+      highlightsTitle: "Courses may include",
       highlights: [
-        "Understanding Therapeutic Approaches",
-        "Practical Application of Techniques",
-        "Case-Based Learning",
-        "Role Plays & Simulated Sessions",
-        "Structuring Therapy Sessions",
-        "Bridging Theory & Practice",
+        "Learning different therapeutic approaches",
+        "Understanding the principles behind each therapy",
+        "Practical application of therapeutic techniques",
+        "Case-based learning",
+        "Role plays and simulated therapy sessions",
+        "Understanding how to structure therapy sessions",
+        "Developing therapeutic skills and confidence",
+        "Bridging the gap between theory and practice",
       ],
-      metaNote: "Learn. Practice. Apply. Grow. • Coming Soon",
+      metaNote:
+        "Coming Soon — Internships • Therapy Courses • Practical Training Programs\nLearn. Practice. Apply. Grow. Stay tuned for upcoming programs.",
       href: "/contact",
       linkLabel: "Stay Tuned for Programs",
-    },
-    {
-      slug: "tarot-reading",
-      eyebrow: "06 • INTUITIVE REFLECTION",
-      title: "Tarot Card Reading",
-      hook: "Looking for a little clarity, reflection, or a different perspective?",
-      shortDescription:
-        "Tarot readings offer a reflective space to explore your thoughts, questions, emotions, and possibilities — helping you pause, reflect, and look at your situation from a different perspective.",
-      longDescription:
-        "Tarot readings offer a reflective space to explore your thoughts, questions, emotions, and possibilities — helping you pause, reflect, and look at your situation from a different perspective.",
-      href: "/contact",
-      linkLabel: "Book a Tarot Reading",
     },
   ],
   sessionsPage: {

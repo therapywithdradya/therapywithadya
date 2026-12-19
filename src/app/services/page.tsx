@@ -83,9 +83,19 @@ export default async function ServicesPage() {
                     ) : null}
                     <div className={`mt-4 space-y-2 text-sm leading-relaxed [overflow-wrap:anywhere] ${theme.body}`}>
                       {service.longDescription.split(/\n\n+/).map((para, i) => (
-                        <p key={i}>{para.trim()}</p>
+                        <p key={i} className="whitespace-pre-line">{para.trim()}</p>
                       ))}
                     </div>
+                    {service.approaches?.trim() ? (
+                      <div className="mt-4">
+                        <h3 className={`text-xs font-semibold tracking-wider uppercase ${theme.companion.chipLabel}`}>
+                          Approaches may include
+                        </h3>
+                        <p className={`mt-1.5 text-sm font-medium [overflow-wrap:anywhere] ${theme.title}`}>
+                          {service.approaches}
+                        </p>
+                      </div>
+                    ) : null}
 
                     {service.highlights && service.highlights.length > 0 ? (
                       <div className={`mt-5 flex-1 space-y-4 border-t pt-5 ${theme.divider}`}>
@@ -132,7 +142,7 @@ export default async function ServicesPage() {
 
                     <div className={`mt-6 border-t pt-5 ${theme.divider}`}>
                       {service.metaNote ? (
-                        <p className={`text-sm font-medium [overflow-wrap:anywhere] ${theme.title}`}>
+                        <p className={`whitespace-pre-line text-sm font-medium [overflow-wrap:anywhere] ${theme.title}`}>
                           {service.metaNote}
                         </p>
                       ) : null}
