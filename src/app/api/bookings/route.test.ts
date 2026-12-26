@@ -25,7 +25,9 @@ vi.mock("@/lib/availability/requested-slot", () => ({
   checkRequestedSlot: (...args: unknown[]) => mockCheckRequestedSlot(...args),
 }));
 
+const mockBookingOpen = vi.fn();
 vi.mock("@/lib/env.server", () => ({
+  isOnlineBookingOpen: () => mockBookingOpen(),
   getRateLimitEnv: () => ({
     bookingLimit: 8,
     bookingWindowSeconds: 600,
@@ -56,6 +58,7 @@ import { POST } from "./route";
 describe("POST /api/bookings", () => {
   beforeEach(() => {
     vi.resetAllMocks();
+    mockBookingOpen.mockReturnValue(true);
     mockAuth.mockResolvedValue({ userId: "user_1" });
     mockProfile.mockResolvedValue({ id: "profile-1" });
     mockIntakeConfig.mockReturnValue(null);
@@ -83,6 +86,15 @@ describe("POST /api/bookings", () => {
         body: JSON.stringify(body),
       }),
     );
+
+  it("refuses every booking while online booking is closed", async () => {
+    mockBookingOpen.mockReturnValue(false);
+    const res = await send(validPayload);
+    expect(res.status).toBe(503);
+    expect((await res.json()).error).toBe("booking_closed");
+    expect(mockRpc).not.toHaveBeenCalled();
+    expect(mockCreateRazorpayOrder).not.toHaveBeenCalled();
+  });
 
   it("returns 401 without a login and touches nothing", async () => {
     mockAuth.mockResolvedValue({ userId: null });

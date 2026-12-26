@@ -86,8 +86,8 @@ export const site = {
     portrait: {
       src: "/images/dr-adya-portrait.jpg",
       alt: "Portrait of Dr. Adya Vats, Psychologist and Trauma-Informed Therapist",
-      width: 400,
-      height: 400,
+      width: 1200,
+      height: 1500,
     } satisfies SiteImageSource,
     servicesTitle: "Services",
     servicesIntro:

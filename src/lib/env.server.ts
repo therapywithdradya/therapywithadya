@@ -121,6 +121,14 @@ export function getRateLimitEnv(): RateLimitEnv {
   };
 }
 
+/**
+ * Online booking and payment stay closed unless ONLINE_BOOKING_OPEN is exactly "true".
+ * Closed is the default, so adding Razorpay keys alone never starts taking payments.
+ */
+export function isOnlineBookingOpen(): boolean {
+  return process.env.ONLINE_BOOKING_OPEN?.trim() === "true";
+}
+
 export type EmailEnv = {
   RESEND_API_KEY: string;
   EMAIL_FROM: string;

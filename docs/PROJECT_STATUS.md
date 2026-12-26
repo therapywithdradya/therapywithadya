@@ -1,6 +1,6 @@
 # Project Status & Completion Roadmap
 
-**Project**: Dr. Adya's Practice Website (`therapywithadya.com`)  
+**Project**: Dr. Adya's Practice Website (`therapywithdradya.com`)  
 **Stack**: Next.js 16.3.8 (App Router, Turbopack, React 19, Node 24 LTS), Tailwind CSS v4, Supabase (PostgreSQL 15+), Razorpay, Google Calendar API, Vitest.  
 **Last Updated**: December 2026  
 **Repository Branch**: `main` (tracked at `therapywithdradya/therapywithadya`)  
@@ -339,7 +339,7 @@ Step 8: Post-Deployment Smoke Test
 | **Razorpay** | Active business account with KYC approved | Generate Live Key Id & Secret |
 | **Google Cloud** | Project with Google Calendar API enabled | Set OAuth Consent Screen to **In production** |
 | **Vercel** | Team/Personal project connected to GitHub | Pinned to Node.js 24.x |
-| **Domain** | DNS control for `therapywithadya.com` | Ready to add CNAME / A records |
+| **Domain** | DNS control for `therapywithdradya.com` | Ready to add CNAME / A records |
 
 ---
 
@@ -372,7 +372,7 @@ Step 8: Post-Deployment Smoke Test
 1. Log into Razorpay Dashboard → Toggle from Test to **Live**.
 2. **Settings → API Keys** → Generate Live Key (`rzp_live_...`).
 3. **Settings → Webhooks** → Add Webhook:
-   - URL: `https://therapywithadya.com/api/webhooks/razorpay`
+   - URL: `https://www.therapywithdradya.com/api/webhooks/razorpay`
    - Secret: Generate high-entropy string (`openssl rand -hex 32`)
    - Events: `payment.captured`, `payment.failed`, `order.paid`, `refund.processed`
 
@@ -381,7 +381,7 @@ Step 8: Post-Deployment Smoke Test
 2. **Project Settings → General**: Set Node.js Version to **24.x**.
 3. **Project Settings → Environment Variables**:
    ```env
-   NEXT_PUBLIC_SITE_URL=https://therapywithadya.com
+   NEXT_PUBLIC_SITE_URL=https://www.therapywithdradya.com
    SUPABASE_URL=https://<prod-ref>.supabase.co
    SUPABASE_SERVICE_ROLE_KEY=<prod-service-role-key>
    RAZORPAY_KEY_ID=rzp_live_XXXXXXXXXXXX
@@ -407,7 +407,7 @@ Step 8: Post-Deployment Smoke Test
    ```
 
 #### Step 5: Custom Domain & DNS
-1. In Vercel: **Settings → Domains** → Add `therapywithadya.com` and `www.therapywithadya.com`.
+1. In Vercel: **Settings → Domains** → Add `therapywithdradya.com` and `www.therapywithdradya.com`.
 2. At Domain Registrar (DNS settings):
    - `A` Record: `@` → `76.76.21.21` (Vercel IP)
    - `CNAME` Record: `www` → `cname.vercel-dns.com`
@@ -415,7 +415,7 @@ Step 8: Post-Deployment Smoke Test
 
 #### Step 6: Post-Deployment Smoke Test
 Perform a live verification check:
-- [ ] Visit `https://therapywithadya.com` — verify HTTPS, fonts, and the beige theme load instantly.
+- [ ] Visit `https://www.therapywithdradya.com` — verify HTTPS, fonts, and the beige theme load instantly.
 - [ ] Check all marketing pages (`/about`, `/services`, `/sessions`, `/events`, `/gallery`, `/reviews`, `/contact`, `/privacy`, `/terms-and-cancellation`).
 - [ ] Visit `/book` — verify availability loads without delay or 503 errors.
 - [ ] Book a test session using real payment (or ₹1 test coupon if configured in Razorpay).

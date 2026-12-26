@@ -1,6 +1,6 @@
 # Website editor guide (for Dr. Adya)
 
-Open **therapywithadya.com/admin** and log in with your editor password.
+Open **therapywithdradya.com/admin** and log in with your editor password.
 
 ## How saving works
 

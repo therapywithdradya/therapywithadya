@@ -315,7 +315,7 @@ export default async function AboutPage() {
           <Container>
             <div className="grid gap-8 lg:grid-cols-2">
               {qualifications.length > 0 ? (
-                <div>
+                <div className="min-w-0">
                   <SectionHeading
                     id="about-qualifications-title"
                     eyebrow={about.qualificationsEyebrow}

@@ -407,7 +407,7 @@ export const DEFAULT_SITE_CONTENT: EditableSiteContent = {
     workEyebrow: "Experience",
     workTitle: "My Professional Work",
     workIntro:
-      "Supporting students, adults, institutions, and emerging psychologists across clinical and educational settings.",
+      "Supporting students, adults, institutions, and emerging psychologists across therapeutic and educational settings.",
     professionalWork: [
       {
         eyebrow: "School Counseling & Adolescents",

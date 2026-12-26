@@ -1,6 +1,6 @@
 # Dr. Adya's Practice Website
 
-Production-ready web application for Dr. Adya's clinical psychology practice (`therapywithadya.com`), built with Next.js 16 (App Router, React 19, Node 24), Tailwind CSS v4, Supabase (PostgreSQL), Razorpay, and Google Calendar.
+Production-ready web application for Dr. Adya's clinical psychology practice (`therapywithdradya.com`), built with Next.js 16 (App Router, React 19, Node 24), Tailwind CSS v4, Supabase (PostgreSQL), Razorpay, and Google Calendar.
 
 ## Current State
 

@@ -11,7 +11,7 @@ import {
 import { createRazorpayOrder } from "@/lib/razorpay/client";
 import { checkRequestedSlot } from "@/lib/availability/requested-slot";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
-import { getRateLimitEnv, getRazorpayEnv } from "@/lib/env.server";
+import { getRateLimitEnv, getRazorpayEnv, isOnlineBookingOpen } from "@/lib/env.server";
 import { getUserId, unauthorized } from "@/lib/auth";
 import { getIntakeFormConfig, needsIntake } from "@/lib/intake";
 import { getOrCreateProfile, saveContactDetails } from "@/lib/profile";
@@ -65,6 +65,17 @@ export async function POST(request: Request): Promise<Response> {
     return NextResponse.json(
       { error: "forbidden", message: "Cross-origin request rejected" },
       { status: 403, headers: { "Cache-Control": "private, no-store" } },
+    );
+  }
+
+  // Closed until payments are ready. Checked here too, so a page left open cannot book.
+  if (!isOnlineBookingOpen()) {
+    return NextResponse.json(
+      {
+        error: "booking_closed",
+        message: "Online booking isn't open yet. Please email Dr. Adya to book a session.",
+      },
+      { status: 503, headers: { "Cache-Control": "private, no-store" } },
     );
   }
 

@@ -84,8 +84,11 @@ Go to Supabase dashboard → **SQL Editor**. Run each file as a **separate query
 | 4 | `supabase/migrations/0004_practitioner_profile.sql` | Practitioner profile table & media storage policies for Admin Dashboard |
 | 5 | `supabase/migrations/0005_gallery_categories.sql` | Gallery categories |
 | 6 | `supabase/migrations/0006_card_tone.sql` | `card_tone` column on reviews and events, for the admin card colour picker. Safe to re-run. Until it runs, choosing a colour for a review or event shows an error; everything else works. |
-| 7 | `supabase/seed.sql` | Dummy rows for development only |
-| 8 | `supabase/tests/verify.sql` | Runs as one script — read the NOTICE output |
+| 7 | `supabase/migrations/0007_payment_hardening.sql` | Slot release and safer payment confirmation. Run **before** deploying the code that uses it. |
+| 8 | `supabase/migrations/0008_profiles.sql` | Client profiles for login and My bookings |
+| 9 | `supabase/migrations/0009_site_settings.sql` | Draft / publish storage for the `/admin` website editor. Safe to re-run. Until it runs, the site still works but the editor cannot save. |
+| 10 | `supabase/seed.sql` | Dummy rows for development only |
+| 11 | `supabase/tests/verify.sql` | Runs as one script — read the NOTICE output |
 
 After seed, confirm row counts:
 
@@ -446,7 +449,11 @@ Set `NEXT_PUBLIC_SITE_URL` to the production domain (e.g., `https://adyas.in`).
 1. Complete KYC on Razorpay if not done.
 2. Razorpay dashboard → **Live** tab → **Settings → API Keys** → generate live keys.
 3. In Vercel → update `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` for **Production** only.
-4. Create a live webhook at `https://YOUR_DOMAIN/api/webhooks/razorpay` with the same four events. Use a new `RAZORPAY_WEBHOOK_SECRET`.
+4. Create a live webhook at `https://www.therapywithdradya.com/api/webhooks/razorpay` with the same four events. Use a new `RAZORPAY_WEBHOOK_SECRET`, and set the same value in Vercel → Production.
+   - Use the `www` address exactly. `therapywithdradya.com` without `www` answers with a 308 redirect instead of handling the event.
+   - `therapywithadya.com` (without the "dr") is not our domain and is not registered. Check that the website listed in Razorpay is `https://www.therapywithdradya.com`.
+5. Set `ONLINE_BOOKING_OPEN=true` for Production once KYC is approved. Until then `/book` shows an "Online booking opens soon" notice and the server refuses bookings.
+6. Redeploy after changing the variables. Vercel only applies them to new deployments.
 
 #### 12e. Add the cron job
 

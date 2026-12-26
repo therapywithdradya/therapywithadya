@@ -61,7 +61,7 @@ export function SeoTab({ content, setContent, onSave, isSaving, inputClass, text
         <div className="rounded-xl border border-border bg-background p-4" aria-hidden="true">
           <p className="text-xs font-medium uppercase tracking-wide text-muted">Example in Google</p>
           <p className="mt-2 truncate text-lg text-[#1a0dab]">{seo.homeTitle || "Therapy with Dr. Adya"}</p>
-          <p className="text-xs text-emerald-800">therapywithadya.com</p>
+          <p className="text-xs text-emerald-800">therapywithdradya.com</p>
           <p className="mt-1 line-clamp-2 text-sm text-neutral-700">{seo.homeDescription}</p>
         </div>
       </AdminSectionCard>

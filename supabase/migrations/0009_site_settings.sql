@@ -34,3 +34,5 @@ where id = 'site_content'
   and about_intro is not null
   and left(btrim(about_intro), 1) = '{'
 on conflict (id) do nothing;
+
+
