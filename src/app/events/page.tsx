@@ -7,7 +7,8 @@ import { site } from "@/content/site";
 import { getEventsAndWorkshops } from "@/lib/content";
 import { clockMs, formatEventDateRange } from "@/lib/format";
 import { getSiteContent } from "@/lib/site-content.server";
-import type { EventWorkshopRow } from "@/types/database";
+import { splitEvents } from "@/lib/events";
+import type { PublicEvent } from "@/types/database";
 import { cardTone, type CardTone } from "@/lib/card-tones";
 import { wash } from "@/lib/section-wash";
 import { rail } from "@/lib/mobile-rail";
@@ -26,32 +27,12 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 
-function kindLabel(kind: EventWorkshopRow["kind"]): string {
+function kindLabel(kind: PublicEvent["kind"]): string {
   return kind === "workshop" ? "Workshop" : "Event";
 }
 
-function splitEvents(
-  events: EventWorkshopRow[],
-  nowMs: number,
-): { upcoming: EventWorkshopRow[]; past: EventWorkshopRow[] } {
-  const upcoming: EventWorkshopRow[] = [];
-  const past: EventWorkshopRow[] = [];
-
-  for (const event of events) {
-    const boundary = Date.parse(event.ends_at ?? event.starts_at);
-    if (Number.isFinite(boundary) && boundary >= nowMs) {
-      upcoming.push(event);
-    } else {
-      past.push(event);
-    }
-  }
-
-  upcoming.sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
-  past.sort((a, b) => Date.parse(b.starts_at) - Date.parse(a.starts_at));
-  return { upcoming, past: past.slice(0, 24) };
-}
-
-function EventDateDisplay({ event, textClass }: { event: EventWorkshopRow; textClass: string }) {
+function EventDateDisplay({ event, textClass }: { event: PublicEvent; textClass: string }) {
+  if (!event.starts_at) return null;
   const when = formatEventDateRange(event.starts_at, event.ends_at, site.businessTimezone);
   if (!when.startIso) {
     return <p className={`mt-3 text-sm [overflow-wrap:anywhere] ${textClass}`}>{when.text}</p>;
@@ -69,7 +50,7 @@ function EventDateDisplay({ event, textClass }: { event: EventWorkshopRow; textC
   );
 }
 
-function EventCard({ event, tone }: { event: EventWorkshopRow; tone: CardTone }) {
+function EventCard({ event, tone }: { event: PublicEvent; tone: CardTone }) {
   return (
     <article style={tone.style} className={`flex h-full flex-col rounded-card border shadow-soft overflow-hidden ${tone.card}`}>
       {event.image_path ? (
@@ -107,8 +88,10 @@ export default async function EventsPage() {
   const [events, content] = await Promise.all([getEventsAndWorkshops(), getSiteContent()]);
   const copy = content.pagesCopy.events;
   const nowMs = clockMs();
-  const { upcoming, past } = splitEvents(events, nowMs);
-  const hasAny = upcoming.length > 0 || past.length > 0;
+  const { topics, upcoming, past: allPast } = splitEvents(events, nowMs);
+  const past = allPast.slice(0, 24);
+  const hasAny = events.length > 0;
+  const hasDated = upcoming.length > 0 || past.length > 0;
 
   return (
     <>
@@ -148,29 +131,51 @@ export default async function EventsPage() {
         </section>
       ) : (
         <>
-          <section
-            aria-labelledby="events-upcoming-title"
-            className={`py-section ${wash("sky")}`}
-          >
-            <Container>
-              <SectionHeading
-                id="events-upcoming-title"
-                eyebrow={copy.upcomingEyebrow}
-                title={copy.upcomingTitle}
-              />
-              {upcoming.length === 0 ? (
-                <p className="mt-6 text-neutral-600">No upcoming events right now.</p>
-              ) : (
+          {topics.length > 0 ? (
+            <section
+              aria-labelledby="events-topics-title"
+              className={`py-section ${wash("sky")}`}
+            >
+              <Container>
+                <h2 id="events-topics-title" className="font-heading text-heading text-neutral-900 [overflow-wrap:anywhere]">
+                  Workshop and seminar topics
+                </h2>
                 <ul className={`mt-8 list-none ${rail.list} md:grid-cols-2`} role="list">
-                  {upcoming.map((event, idx) => (
+                  {topics.map((event, idx) => (
                     <li key={event.id} className={`min-w-0 ${rail.item}`}>
                       <EventCard event={event} tone={cardTone(idx, { wash: "sky", override: event.card_tone })} />
                     </li>
                   ))}
                 </ul>
-              )}
-            </Container>
-          </section>
+              </Container>
+            </section>
+          ) : null}
+
+          {hasDated ? (
+            <section
+              aria-labelledby="events-upcoming-title"
+              className={`py-section ${wash("sky")}`}
+            >
+              <Container>
+                <SectionHeading
+                  id="events-upcoming-title"
+                  eyebrow={copy.upcomingEyebrow}
+                  title={copy.upcomingTitle}
+                />
+                {upcoming.length === 0 ? (
+                  <p className="mt-6 text-neutral-600">No upcoming events right now.</p>
+                ) : (
+                  <ul className={`mt-8 list-none ${rail.list} md:grid-cols-2`} role="list">
+                    {upcoming.map((event, idx) => (
+                      <li key={event.id} className={`min-w-0 ${rail.item}`}>
+                        <EventCard event={event} tone={cardTone(idx, { wash: "sky", override: event.card_tone })} />
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </Container>
+            </section>
+          ) : null}
 
           {past.length > 0 ? (
             <section

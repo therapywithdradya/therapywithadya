@@ -17,9 +17,9 @@ import {
 } from "@/lib/gallery-categories";
 
 import type {
-  EventWorkshopRow,
   GalleryItemRow,
   PractitionerProfileRow,
+  PublicEvent,
   TestimonialRow,
 } from "@/types/database";
 import { isVisible } from "@/lib/site-content-types";
@@ -148,7 +148,7 @@ export async function getTestimonials(): Promise<TestimonialRow[]> {
   return getDummyTestimonials();
 }
 
-export async function getEventsAndWorkshops(): Promise<EventWorkshopRow[]> {
+export async function getEventsAndWorkshops(): Promise<PublicEvent[]> {
   try {
     const supabase = getSupabaseAdmin();
     const { data, error } = await supabase

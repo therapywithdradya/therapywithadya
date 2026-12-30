@@ -1,17 +1,10 @@
 import "server-only";
 
 import type {
-  EventWorkshopRow,
   GalleryItemRow,
+  PublicEvent,
   TestimonialRow,
 } from "@/types/database";
-
-function isoFromNow(days: number, extraHours = 0): string {
-  const date = new Date(
-    Date.now() + days * 24 * 60 * 60 * 1000 + extraHours * 60 * 60 * 1000,
-  );
-  return date.toISOString();
-}
 
 export function getDummyTestimonials(): TestimonialRow[] {
   const createdAt = new Date().toISOString();
@@ -100,7 +93,11 @@ export function getDummyTestimonials(): TestimonialRow[] {
   ];
 }
 
-export function getDummyEventsAndWorkshops(): EventWorkshopRow[] {
+/**
+ * Topics shown until real events are added in /admin. They are not scheduled,
+ * so they carry no date or venue: never invent one here.
+ */
+export function getDummyEventsAndWorkshops(): PublicEvent[] {
   const createdAt = new Date().toISOString();
 
   return [
@@ -111,9 +108,9 @@ export function getDummyEventsAndWorkshops(): EventWorkshopRow[] {
       title: "Building Emotional Resilience & Conquering Self-Doubt",
       description:
         "An interactive workshop focusing on cognitive reframing, emotional regulation, and nurturing self-compassion for young adults and students.",
-      starts_at: isoFromNow(14),
-      ends_at: isoFromNow(14, 2),
-      location: "Live Interactive via Google Meet / Zoom",
+      starts_at: null,
+      ends_at: null,
+      location: null,
       image_path: "/images/event-workshop.jpg",
       is_published: true,
       created_at: createdAt,
@@ -125,9 +122,9 @@ export function getDummyEventsAndWorkshops(): EventWorkshopRow[] {
       title: "Workplace Well-Being & Stress Regulation",
       description:
         "A seminar designed for corporate and institutional teams on preventing burnout, interpersonal empathy, and sustainable stress mitigation.",
-      starts_at: isoFromNow(28),
-      ends_at: isoFromNow(28, 2),
-      location: "Online & Institutional Venues",
+      starts_at: null,
+      ends_at: null,
+      location: null,
       image_path: "/images/event-workshop.jpg",
       is_published: true,
       created_at: createdAt,
@@ -139,9 +136,9 @@ export function getDummyEventsAndWorkshops(): EventWorkshopRow[] {
       title: "Fostering Student Mental Health: Educator Training",
       description:
         "Specialized training workshop for teachers and school counselors on early emotional support, active listening, and supporting student mental health.",
-      starts_at: isoFromNow(-20),
-      ends_at: isoFromNow(-20, 2),
-      location: "Educational Conference Hall",
+      starts_at: null,
+      ends_at: null,
+      location: null,
       image_path: "/images/event-workshop.jpg",
       is_published: true,
       created_at: createdAt,
@@ -153,9 +150,9 @@ export function getDummyEventsAndWorkshops(): EventWorkshopRow[] {
       title: "Foundations of Trauma-Informed Counseling & Supervision",
       description:
         "Clinical training and supervision seminar for psychology students and budding therapists on ethical therapeutic alliance and client safety.",
-      starts_at: isoFromNow(-45),
-      ends_at: isoFromNow(-45, 2),
-      location: "Department of Psychology Seminar Room",
+      starts_at: null,
+      ends_at: null,
+      location: null,
       image_path: "/images/event-workshop.jpg",
       is_published: true,
       created_at: createdAt,

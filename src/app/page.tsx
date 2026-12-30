@@ -13,7 +13,8 @@ import {
 } from "@/lib/content";
 import { clockMs, formatDuration, formatEventDateRange } from "@/lib/format";
 import { getSiteContent } from "@/lib/site-content.server";
-import type { EventWorkshopRow } from "@/types/database";
+import { splitEvents } from "@/lib/events";
+import type { PublicEvent } from "@/types/database";
 import { BookingCta } from "@/components/home/booking-cta";
 import { cardTone } from "@/lib/card-tones";
 import { wash } from "@/lib/section-wash";
@@ -56,14 +57,10 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-function upcomingEvents(events: EventWorkshopRow[], nowMs: number): EventWorkshopRow[] {
-  return events
-    .filter((event) => {
-      const boundary = Date.parse(event.ends_at ?? event.starts_at);
-      return Number.isFinite(boundary) && boundary >= nowMs;
-    })
-    .sort((left, right) => Date.parse(left.starts_at) - Date.parse(right.starts_at))
-    .slice(0, 2);
+/** The next two events, or two topics when nothing is scheduled. */
+function eventsPreview(events: PublicEvent[], nowMs: number): PublicEvent[] {
+  const { upcoming, topics } = splitEvents(events, nowMs);
+  return (upcoming.length > 0 ? upcoming : topics).slice(0, 2);
 }
 
 export default async function HomePage() {
@@ -80,7 +77,7 @@ export default async function HomePage() {
     .filter((item) => item.is_approved)
     .sort((left, right) => left.sort_order - right.sort_order)
     .slice(0, 10);
-  const upcoming = upcomingEvents(events, nowMs);
+  const upcoming = eventsPreview(events, nowMs);
   const galleryPreview = [...gallery].sort((a, b) => a.sort_order - b.sort_order).slice(0, 6);
 
   const heroImage = site.home.heroImage;
@@ -363,11 +360,9 @@ export default async function HomePage() {
               <ul className={`mt-8 list-none ${rail.list} md:grid-cols-2`}>
                 {upcoming.map((event, idx) => {
                   const tone = cardTone(idx, { wash: "peach", offset: 14, override: event.card_tone });
-                  const when = formatEventDateRange(
-                    event.starts_at,
-                    event.ends_at,
-                    site.businessTimezone,
-                  );
+                  const when = event.starts_at
+                    ? formatEventDateRange(event.starts_at, event.ends_at, site.businessTimezone)
+                    : null;
                   return (
                     <li key={event.id} className={`min-w-0 ${rail.item}`}>
                       <div style={tone.style} className={`h-full rounded-card border p-5 shadow-soft sm:p-6 ${tone.card}`}>
@@ -377,7 +372,7 @@ export default async function HomePage() {
                         <h3 className={`mt-3 line-clamp-2 font-heading text-[clamp(1.15rem,2vw,1.4rem)] [overflow-wrap:anywhere] ${tone.title}`}>
                           {event.title}
                         </h3>
-                        {when.startIso ? (
+                        {when?.startIso ? (
                           <p className={`mt-3 [overflow-wrap:anywhere] ${tone.body}`}>
                             <time dateTime={when.startIso}>{when.startLabel}</time>
                             {when.endIso && when.endLabel ? (
@@ -388,7 +383,7 @@ export default async function HomePage() {
                             ) : null}
                           </p>
                         ) : (
-                          <p className={`mt-3 ${tone.body}`}>{when.text}</p>
+                          <p className={`mt-3 line-clamp-3 [overflow-wrap:anywhere] ${tone.body}`}>{event.description}</p>
                         )}
                       </div>
                     </li>

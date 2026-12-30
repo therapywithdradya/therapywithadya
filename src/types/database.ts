@@ -101,6 +101,9 @@ export type EventWorkshopRow = {
   card_tone?: string | null;
 };
 
+/** An event as shown on the website. The built-in topic cards have no date. */
+export type PublicEvent = Omit<EventWorkshopRow, "starts_at"> & { starts_at: string | null };
+
 export type GalleryItemRow = {
   id: string;
   image_path: string;
