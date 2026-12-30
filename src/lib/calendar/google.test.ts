@@ -367,14 +367,14 @@ describe("Google Calendar Integration", () => {
         { status: 200, body: TOKEN_RESPONSE },
         {
           status: 200,
-          body: { id: "adyasa1b2c3d4e5f67890abcdef1234567890" },
+          body: { id: "bookinga1b2c3d4e5f67890abcdef1234567890" },
         },
       ]);
       vi.stubGlobal("fetch", fetchMock);
 
       const result = await createCalendarBookingEvent(sampleBookingEvent);
 
-      expect(result.googleEventId).toBe("adyasa1b2c3d4e5f67890abcdef1234567890");
+      expect(result.googleEventId).toBe("bookinga1b2c3d4e5f67890abcdef1234567890");
 
       // Verify the event insert request
       const insertCall = fetchMock.mock.calls[1]!;
@@ -382,7 +382,9 @@ describe("Google Calendar Integration", () => {
       expect(insertCall[0]).toContain("sendUpdates=all");
 
       const body = JSON.parse(insertCall[1].body as string);
-      expect(body.id).toBe("adyasa1b2c3d4e5f67890abcdef1234567890");
+      expect(body.id).toBe("bookinga1b2c3d4e5f67890abcdef1234567890");
+      // Google accepts only a-v and 0-9, 5 to 1024 characters
+      expect(body.id).toMatch(/^[a-v0-9]{5,1024}$/);
       expect(body.summary).toBe(
         "Session: Individual Therapy Session (60 min) - Test Client",
       );
@@ -406,13 +408,13 @@ describe("Google Calendar Integration", () => {
       const result = await createCalendarBookingEvent(sampleBookingEvent);
 
       // Should succeed with the deterministic event ID
-      expect(result.googleEventId).toBe("adyasa1b2c3d4e5f67890abcdef1234567890");
+      expect(result.googleEventId).toBe("bookinga1b2c3d4e5f67890abcdef1234567890");
     });
 
     it("omits payment ref when razorpayOrderId is null", async () => {
       const fetchMock = mockFetchSequence([
         { status: 200, body: TOKEN_RESPONSE },
-        { status: 200, body: { id: "adyasa1b2c3d4e5f67890abcdef1234567890" } },
+        { status: 200, body: { id: "bookinga1b2c3d4e5f67890abcdef1234567890" } },
       ]);
       vi.stubGlobal("fetch", fetchMock);
 
@@ -460,7 +462,7 @@ describe("Google Calendar Integration", () => {
     it("generates correct Google event ID from booking UUID", async () => {
       const fetchMock = mockFetchSequence([
         { status: 200, body: TOKEN_RESPONSE },
-        { status: 200, body: { id: "adyas00000000000000000000000000000000" } },
+        { status: 200, body: { id: "booking00000000000000000000000000000000" } },
       ]);
       vi.stubGlobal("fetch", fetchMock);
 
@@ -470,7 +472,7 @@ describe("Google Calendar Integration", () => {
       });
 
       const body = JSON.parse(fetchMock.mock.calls[1]![1].body as string);
-      expect(body.id).toBe("adyas00000000000000000000000000000000");
+      expect(body.id).toBe("booking00000000000000000000000000000000");
     });
   });
 });

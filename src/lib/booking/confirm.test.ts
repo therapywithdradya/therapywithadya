@@ -87,7 +87,7 @@ describe("confirmBooking", () => {
     });
 
     mockCreateCalendarBookingEvent.mockResolvedValue({
-      googleEventId: "adyasbookuuid123",
+      googleEventId: "bookinga1b2c3",
     });
 
     const result = await confirmBooking({
@@ -102,7 +102,7 @@ describe("confirmBooking", () => {
     expect(mockCreateCalendarBookingEvent).toHaveBeenCalledTimes(1);
     expect(mockRpc).toHaveBeenCalledWith("mark_calendar_synced", {
       p_booking_id: "book-uuid-123",
-      p_google_event_id: "adyasbookuuid123",
+      p_google_event_id: "bookinga1b2c3",
     });
   });
 

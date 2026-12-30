@@ -144,11 +144,12 @@ async function getAccessToken(env: GoogleEnv): Promise<string> {
  * (base32hex alphabet), with length between 5 and 1024 characters.
  *
  * Strategy: prefix + lowercase hex of the UUID (hyphens stripped).
- * Hex chars 0-9a-f are a valid subset of the allowed alphabet.
+ * Hex chars 0-9a-f are a valid subset of the allowed alphabet. The prefix must
+ * be too: Google rejects the whole event if the ID has a letter from w to z.
  */
 function bookingIdToGoogleEventId(bookingId: string): string {
   const hexOnly = bookingId.replace(/-/g, "").toLowerCase();
-  return `adyas${hexOnly}`;
+  return `booking${hexOnly}`;
 }
 
 // ---------------------------------------------------------------------------
