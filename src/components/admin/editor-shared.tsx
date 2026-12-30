@@ -1,16 +1,21 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { ToneSelect } from "@/components/admin/tone-select";
+import { blankSession, checkSession, uniqueSlug } from "@/lib/admin/new-card";
 import type {
   EditableSessionItem,
   EditableSiteContent,
 } from "@/lib/site-content-types";
+import { AddCardButton } from "./add-card-dialog";
+import { SessionFields } from "./card-fields";
+
+export { StringListEditor } from "./string-list-editor";
 
 export interface SiteContentTabProps {
   content: EditableSiteContent;
   setContent: React.Dispatch<React.SetStateAction<EditableSiteContent>>;
-  onSave: (nextContent?: EditableSiteContent) => Promise<void>;
+  /** Saves the draft. Resolves to an error message, or null when it was saved. */
+  onSave: (nextContent?: EditableSiteContent) => Promise<string | null>;
   isSaving: boolean;
   inputClass: string;
   textareaClass: string;
@@ -90,131 +95,15 @@ export function AdminSaveBar({
   );
 }
 
-export function StringListEditor({
-  label,
-  helperText,
-  items,
-  onChange,
-  placeholder = "Enter item...",
-  multiline = false,
-  inputClass,
-  textareaClass,
-  addLabel = "+ Add item",
-}: {
-  label: string;
-  helperText?: string;
-  items: string[];
-  onChange: (next: string[]) => void;
-  placeholder?: string;
-  multiline?: boolean;
-  inputClass: string;
-  textareaClass: string;
-  addLabel?: string;
-}) {
-  const handleItemChange = (index: number, value: string) => {
-    const next = [...items];
-    next[index] = value;
-    onChange(next);
-  };
-
-  const handleRemove = (index: number) => {
-    onChange(items.filter((_, idx) => idx !== index));
-  };
-
-  const handleMove = (index: number, dir: -1 | 1) => {
-    const target = index + dir;
-    if (target < 0 || target >= items.length) return;
-    const next = [...items];
-    const [item] = next.splice(index, 1);
-    if (item === undefined) return;
-    next.splice(target, 0, item);
-    onChange(next);
-  };
-
-  return (
-    <div>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="block text-sm font-medium text-ink">{label}</span>
-        <button
-          type="button"
-          onClick={() => onChange([...items, ""])}
-          className="rounded-lg border border-primary/40 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary hover:bg-primary/20"
-        >
-          {addLabel}
-        </button>
-      </div>
-      {helperText ? <p className="mt-1 text-xs text-muted">{helperText}</p> : null}
-
-      <div className="mt-2.5 space-y-2.5">
-        {items.map((item, idx) => (
-          <div key={idx} className="flex items-start gap-2">
-            {multiline ? (
-              <textarea
-                rows={2}
-                value={item}
-                onChange={(e) => handleItemChange(idx, e.target.value)}
-                placeholder={placeholder}
-                className={`${textareaClass} mt-0 flex-1`}
-              />
-            ) : (
-              <input
-                type="text"
-                value={item}
-                onChange={(e) => handleItemChange(idx, e.target.value)}
-                placeholder={placeholder}
-                className={`${inputClass} mt-0 flex-1`}
-              />
-            )}
-            <div className="flex shrink-0 gap-1 pt-1">
-              <button
-                type="button"
-                onClick={() => handleMove(idx, -1)}
-                disabled={idx === 0}
-                title="Move up"
-                className="rounded border border-border bg-background px-2 py-1 text-xs text-muted hover:text-ink disabled:opacity-30"
-              >
-                ↑
-              </button>
-              <button
-                type="button"
-                onClick={() => handleMove(idx, 1)}
-                disabled={idx === items.length - 1}
-                title="Move down"
-                className="rounded border border-border bg-background px-2 py-1 text-xs text-muted hover:text-ink disabled:opacity-30"
-              >
-                ↓
-              </button>
-              <button
-                type="button"
-                onClick={() => handleRemove(idx)}
-                title="Remove"
-                className="rounded border border-red-200 bg-red-50 px-2.5 py-1 text-xs font-medium text-red-700 hover:bg-red-100"
-              >
-                Remove
-              </button>
-            </div>
-          </div>
-        ))}
-        {items.length === 0 ? (
-          <p className="rounded-lg border border-dashed border-border p-3 text-xs text-muted">
-            No items yet. Click &ldquo;{addLabel}&rdquo; to add one.
-          </p>
-        ) : null}
-      </div>
-    </div>
-  );
-}
-
 export function SessionOfferingsEditor({
   sessions,
   onChange,
-  inputClass,
-  textareaClass,
+  onAdd,
 }: {
   sessions: EditableSessionItem[];
   onChange: (next: EditableSessionItem[]) => void;
-  inputClass: string;
-  textareaClass: string;
+  /** Saves a new card. Resolves to an error message, or null when it was saved. */
+  onAdd: (session: EditableSessionItem) => Promise<string | null>;
 }) {
   const updateSession = (index: number, patch: Partial<EditableSessionItem>) => {
     const current = sessions[index];
@@ -245,28 +134,19 @@ export function SessionOfferingsEditor({
             Each session here powers Home, /sessions, Step 1 of /book, slot duration, and the fee clients pay. A hidden session cannot be booked.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() =>
-            onChange([
-              ...sessions,
-              {
-                slug: `custom-session-${sessions.length + 1}`,
-                name: "New Session Type",
-                description: "",
-                approaches: "",
-                whoItFor: "",
-                durationMinutes: 60,
-                durationLabel: "60 minutes",
-                bufferMinutes: 15,
-                pricePaise: 200000,
-              },
-            ])
+        <AddCardButton
+          label="+ Add Session Type"
+          title="Add a session"
+          blank={blankSession}
+          fields={(draft, update) => <SessionFields session={draft} update={update} isNew />}
+          check={checkSession}
+          onAdd={(draft) =>
+            onAdd({
+              ...draft,
+              slug: uniqueSlug(draft.name, sessions.map((s) => s.slug), "session"),
+            })
           }
-          className="rounded-lg border border-primary/40 bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary hover:bg-primary/20"
-        >
-          + Add Session Type
-        </button>
+        />
       </div>
 
       <div className="space-y-5">
@@ -274,7 +154,7 @@ export function SessionOfferingsEditor({
           const feeRupees = Math.round(session.pricePaise / 100);
           return (
             <div
-              key={`${session.slug}-${idx}`}
+              key={idx}
               className="rounded-xl border border-border bg-background p-5 space-y-4"
             >
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3">
@@ -319,130 +199,7 @@ export function SessionOfferingsEditor({
                 </div>
               </div>
 
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                <div className="sm:col-span-2">
-                  <label className="block text-xs font-medium text-muted">Display Title</label>
-                  <input
-                    type="text"
-                    value={session.name}
-                    onChange={(e) => updateSession(idx, { name: e.target.value })}
-                    className={inputClass}
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-muted">URL Slug</label>
-                  <input
-                    type="text"
-                    value={session.slug}
-                    onChange={(e) => updateSession(idx, { slug: e.target.value })}
-                    className={inputClass}
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-muted">Fee (INR ₹)</label>
-                  <input
-                    type="number"
-                    min={0}
-                    step={50}
-                    value={feeRupees}
-                    onChange={(e) =>
-                      updateSession(idx, {
-                        pricePaise: Math.max(0, Number(e.target.value) || 0) * 100,
-                      })
-                    }
-                    className={inputClass}
-                  />
-                </div>
-              </div>
-
-              <div className="grid gap-4 sm:grid-cols-3">
-                <div>
-                  <label className="block text-xs font-medium text-muted">
-                    Calendar Duration (mins)
-                  </label>
-                  <input
-                    type="number"
-                    min={15}
-                    max={240}
-                    value={session.durationMinutes}
-                    onChange={(e) =>
-                      updateSession(idx, {
-                        durationMinutes: Math.max(15, Number(e.target.value) || 60),
-                      })
-                    }
-                    className={inputClass}
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-muted">
-                    Duration Display Label
-                  </label>
-                  <input
-                    type="text"
-                    value={session.durationLabel ?? ""}
-                    onChange={(e) => updateSession(idx, { durationLabel: e.target.value })}
-                    className={inputClass}
-                    placeholder="e.g., 60–75 minutes"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-muted">
-                    Buffer After Slot (mins)
-                  </label>
-                  <input
-                    type="number"
-                    min={0}
-                    max={120}
-                    value={session.bufferMinutes}
-                    onChange={(e) =>
-                      updateSession(idx, {
-                        bufferMinutes: Math.max(0, Number(e.target.value) || 0),
-                      })
-                    }
-                    className={inputClass}
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-muted">Session Description</label>
-                <textarea
-                  rows={2}
-                  value={session.description}
-                  onChange={(e) => updateSession(idx, { description: e.target.value })}
-                  className={textareaClass}
-                />
-              </div>
-
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div>
-                  <label className="block text-xs font-medium text-muted">
-                    Approaches May Include (optional)
-                  </label>
-                  <input
-                    type="text"
-                    value={session.approaches ?? ""}
-                    onChange={(e) => updateSession(idx, { approaches: e.target.value })}
-                    className={inputClass}
-                    placeholder="CBT • REBT • Mindfulness"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-muted">Who It Is For</label>
-                  <input
-                    type="text"
-                    value={session.whoItFor}
-                    onChange={(e) => updateSession(idx, { whoItFor: e.target.value })}
-                    className={inputClass}
-                  />
-                </div>
-                <div className="sm:col-span-2">
-                  <ToneSelect
-                    value={session.tone}
-                    onChange={(tone) => updateSession(idx, { tone })}
-                  />
-                </div>
-              </div>
+              <SessionFields session={session} update={(patch) => updateSession(idx, patch)} />
             </div>
           );
         })}

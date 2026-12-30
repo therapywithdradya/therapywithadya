@@ -1,7 +1,9 @@
 "use client";
 
-import { ToneSelect } from "@/components/admin/tone-select";
+import { blankService, checkService, uniqueSlug } from "@/lib/admin/new-card";
 import type { EditableServiceItem } from "@/lib/site-content-types";
+import { AddCardButton } from "./add-card-dialog";
+import { ServiceFields } from "./card-fields";
 import {
   AdminSaveBar,
   AdminSectionCard,
@@ -64,8 +66,7 @@ export function ServicesSessionsTab({
         <SessionOfferingsEditor
           sessions={content.sessions}
           onChange={(sessions) => setContent((prev) => ({ ...prev, sessions }))}
-          inputClass={inputClass}
-          textareaClass={textareaClass}
+          onAdd={(session) => onSave({ ...content, sessions: [...content.sessions, session] })}
         />
       </AdminSectionCard>
 
@@ -141,38 +142,23 @@ export function ServicesSessionsTab({
             <span className="text-sm font-semibold text-ink">
               Service Cards ({content.services.length})
             </span>
-            <button
-              type="button"
-              onClick={() =>
-                setContent((prev) => ({
-                  ...prev,
-                  services: [
-                    ...prev.services,
-                    {
-                      slug: `service-${prev.services.length + 1}`,
-                      eyebrow: "New Offering",
-                      title: "New Service",
-                      hook: "",
-                      shortDescription: "",
-                      longDescription: "",
-                      highlightsTitle: "",
-                      highlights: [],
-                      href: "/contact",
-                      linkLabel: "Enquire now",
-                    },
-                  ],
-                }))
-              }
-              className="rounded-lg border border-primary/40 bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary hover:bg-primary/20"
-            >
-              + Add Service Card
-            </button>
+            <AddCardButton
+              label="+ Add Service Card"
+              title="Add a service card"
+              blank={blankService}
+              fields={(draft, update) => <ServiceFields service={draft} update={update} isNew />}
+              check={checkService}
+              onAdd={(draft) => {
+                const slug = uniqueSlug(draft.title, content.services.map((s) => s.slug), "service");
+                return onSave({ ...content, services: [...content.services, { ...draft, slug }] });
+              }}
+            />
           </div>
 
           <div className="space-y-5">
             {content.services.map((service, idx) => (
               <div
-                key={`${service.slug}-${idx}`}
+                key={idx}
                 className="rounded-xl border border-border bg-background p-5 space-y-4"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3">
@@ -216,171 +202,7 @@ export function ServicesSessionsTab({
                   </div>
                 </div>
 
-                <div className="grid gap-3 sm:grid-cols-3">
-                  <div>
-                    <label className="block text-xs font-medium text-muted">Eyebrow</label>
-                    <input
-                      type="text"
-                      value={service.eyebrow}
-                      onChange={(e) => updateService(idx, { eyebrow: e.target.value })}
-                      className={inputClass}
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-medium text-muted">Title</label>
-                    <input
-                      type="text"
-                      value={service.title}
-                      onChange={(e) => updateService(idx, { title: e.target.value })}
-                      className={inputClass}
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-medium text-muted">Slug</label>
-                    <input
-                      type="text"
-                      value={service.slug}
-                      onChange={(e) => updateService(idx, { slug: e.target.value })}
-                      className={inputClass}
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-medium text-muted">Hook Line</label>
-                  <input
-                    type="text"
-                    value={service.hook}
-                    onChange={(e) => updateService(idx, { hook: e.target.value })}
-                    className={inputClass}
-                  />
-                </div>
-
-                <ToneSelect
-                  value={service.tone}
-                  onChange={(tone) => updateService(idx, { tone })}
-                />
-
-                <div>
-                  <label className="block text-xs font-medium text-muted" htmlFor={`service-approaches-${idx}`}>
-                    &ldquo;Approaches may include&rdquo; line (optional)
-                  </label>
-                  <input
-                    id={`service-approaches-${idx}`}
-                    type="text"
-                    value={service.approaches ?? ""}
-                    onChange={(e) => updateService(idx, { approaches: e.target.value })}
-                    className={inputClass}
-                    placeholder="e.g., CBT • REBT • Gestalt"
-                  />
-                </div>
-
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <div>
-                    <label className="block text-xs font-medium text-muted">
-                      Short Description (Home Overview)
-                    </label>
-                    <textarea
-                      rows={3}
-                      value={service.shortDescription}
-                      onChange={(e) => updateService(idx, { shortDescription: e.target.value })}
-                      className={textareaClass}
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-medium text-muted">
-                      Long Description (/services Page)
-                    </label>
-                    <textarea
-                      rows={3}
-                      value={service.longDescription}
-                      onChange={(e) => updateService(idx, { longDescription: e.target.value })}
-                      className={textareaClass}
-                    />
-                  </div>
-                </div>
-
-                <div className="grid gap-4 lg:grid-cols-2">
-                  <div className="space-y-2 rounded-lg border border-border/60 bg-surface/40 p-3">
-                    <label className="block text-xs font-medium text-muted">
-                      Highlights Heading (optional)
-                    </label>
-                    <input
-                      type="text"
-                      value={service.highlightsTitle ?? ""}
-                      onChange={(e) => updateService(idx, { highlightsTitle: e.target.value })}
-                      className={inputClass}
-                      placeholder="e.g., Focus areas"
-                    />
-                    <StringListEditor
-                      label="Highlights Bullet List"
-                      items={service.highlights ?? []}
-                      onChange={(highlights) => updateService(idx, { highlights })}
-                      inputClass={inputClass}
-                      textareaClass={textareaClass}
-                      addLabel="+ Add bullet"
-                    />
-                  </div>
-
-                  <div className="space-y-2 rounded-lg border border-border/60 bg-surface/40 p-3">
-                    <label className="block text-xs font-medium text-muted">
-                      Secondary Highlights Heading (optional)
-                    </label>
-                    <input
-                      type="text"
-                      value={service.secondaryHighlightsTitle ?? ""}
-                      onChange={(e) =>
-                        updateService(idx, { secondaryHighlightsTitle: e.target.value })
-                      }
-                      className={inputClass}
-                      placeholder="e.g., Workshop formats"
-                    />
-                    <StringListEditor
-                      label="Secondary Bullet List"
-                      items={service.secondaryHighlights ?? []}
-                      onChange={(secondaryHighlights) =>
-                        updateService(idx, { secondaryHighlights })
-                      }
-                      inputClass={inputClass}
-                      textareaClass={textareaClass}
-                      addLabel="+ Add bullet"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid gap-3 sm:grid-cols-3">
-                  <div>
-                    <label className="block text-xs font-medium text-muted">
-                      Meta Note (optional)
-                    </label>
-                    <input
-                      type="text"
-                      value={service.metaNote ?? ""}
-                      onChange={(e) => updateService(idx, { metaNote: e.target.value })}
-                      className={inputClass}
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-medium text-muted">
-                      Button Link Path
-                    </label>
-                    <input
-                      type="text"
-                      value={service.href ?? "/book"}
-                      onChange={(e) => updateService(idx, { href: e.target.value })}
-                      className={inputClass}
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-medium text-muted">Button Label</label>
-                    <input
-                      type="text"
-                      value={service.linkLabel ?? ""}
-                      onChange={(e) => updateService(idx, { linkLabel: e.target.value })}
-                      className={inputClass}
-                    />
-                  </div>
-                </div>
+                <ServiceFields service={service} update={(patch) => updateService(idx, patch)} />
               </div>
             ))}
           </div>

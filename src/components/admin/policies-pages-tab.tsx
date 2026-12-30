@@ -1,6 +1,9 @@
 "use client";
 
+import { blankHelpline, checkHelpline } from "@/lib/admin/new-card";
 import type { EditableCrisisResource } from "@/lib/site-content-types";
+import { AddCardButton } from "./add-card-dialog";
+import { TextField } from "./card-fields";
 import {
   AdminSaveBar,
   AdminSectionCard,
@@ -174,17 +177,37 @@ export function PoliciesPagesTab({
         <div className="space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-sm font-semibold text-ink">Crisis Helplines</span>
-            <button
-              type="button"
-              onClick={() =>
-                updateLegal({
-                  safetyResources: [...legalAndSafety.safetyResources, { label: "", tel: "" }],
+            <AddCardButton
+              label="+ Add Helpline"
+              title="Add a helpline"
+              blank={blankHelpline}
+              fields={(draft, update) => (
+                <>
+                  <TextField
+                    label="Name and details"
+                    value={draft.label}
+                    onChange={(label) => update({ label })}
+                    placeholder="e.g., Tele-MANAS (India, 24x7): 14416"
+                  />
+                  <TextField
+                    label="Phone number to dial"
+                    value={draft.tel}
+                    onChange={(tel) => update({ tel })}
+                    placeholder="e.g., 14416"
+                  />
+                </>
+              )}
+              check={checkHelpline}
+              onAdd={(draft) =>
+                onSave({
+                  ...content,
+                  legalAndSafety: {
+                    ...legalAndSafety,
+                    safetyResources: [...legalAndSafety.safetyResources, draft],
+                  },
                 })
               }
-              className="rounded-lg border border-primary/40 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary hover:bg-primary/20"
-            >
-              + Add Helpline
-            </button>
+            />
           </div>
           {legalAndSafety.safetyResources.map((res, idx) => (
             <div key={idx} className="flex flex-col gap-2 sm:flex-row sm:items-center">

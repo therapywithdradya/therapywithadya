@@ -1,11 +1,21 @@
 "use client";
 
 import { ToneSelect } from "@/components/admin/tone-select";
+import {
+  blankApproach,
+  blankQualification,
+  blankWorkCard,
+  checkApproach,
+  checkQualification,
+  checkWorkCard,
+} from "@/lib/admin/new-card";
 import type {
   EditableApproachItem,
   EditableQualificationItem,
   EditableWorkCard,
 } from "@/lib/site-content-types";
+import { AddCardButton } from "./add-card-dialog";
+import { AreaField, TextField } from "./card-fields";
 import {
   AdminSaveBar,
   AdminSectionCard,
@@ -25,6 +35,10 @@ export function AboutEditorTab({
 
   const updateAbout = (patch: Partial<typeof content.aboutPage>) =>
     setContent((prev) => ({ ...prev, aboutPage: { ...prev.aboutPage, ...patch } }));
+
+  /** Saves the draft with a new card in it. Resolves to an error message, or null. */
+  const saveAbout = (patch: Partial<typeof content.aboutPage>) =>
+    onSave({ ...content, aboutPage: { ...about, ...patch } });
 
   const updateWorkCard = (index: number, patch: Partial<EditableWorkCard>) => {
     const current = about.professionalWork[index];
@@ -149,20 +163,24 @@ export function AboutEditorTab({
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <span className="text-sm font-semibold text-ink">Work Cards</span>
-            <button
-              type="button"
-              onClick={() =>
-                updateAbout({
-                  professionalWork: [
-                    ...about.professionalWork,
-                    { eyebrow: "New Area", description: "" },
-                  ],
-                })
-              }
-              className="rounded-lg border border-primary/40 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary hover:bg-primary/20"
-            >
-              + Add Work Card
-            </button>
+            <AddCardButton
+              label="+ Add Work Card"
+              title="Add a work card"
+              blank={blankWorkCard}
+              fields={(draft, update) => (
+                <>
+                  <TextField label="Title" value={draft.eyebrow} onChange={(eyebrow) => update({ eyebrow })} />
+                  <AreaField
+                    label="Description"
+                    value={draft.description}
+                    onChange={(description) => update({ description })}
+                  />
+                  <ToneSelect value={draft.tone} onChange={(tone) => update({ tone })} />
+                </>
+              )}
+              check={checkWorkCard}
+              onAdd={(draft) => saveAbout({ professionalWork: [...about.professionalWork, draft] })}
+            />
           </div>
           <div className="grid gap-4 md:grid-cols-2">
             {about.professionalWork.map((card, idx) => (
@@ -374,17 +392,20 @@ export function AboutEditorTab({
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <span className="text-sm font-semibold text-ink">Modality Cards</span>
-            <button
-              type="button"
-              onClick={() =>
-                updateAbout({
-                  approaches: [...about.approaches, { name: "New Modality", desc: "" }],
-                })
-              }
-              className="rounded-lg border border-primary/40 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary hover:bg-primary/20"
-            >
-              + Add Approach
-            </button>
+            <AddCardButton
+              label="+ Add Approach"
+              title="Add an approach"
+              blank={blankApproach}
+              fields={(draft, update) => (
+                <>
+                  <TextField label="Name" value={draft.name} onChange={(name) => update({ name })} />
+                  <AreaField label="Description" value={draft.desc} onChange={(desc) => update({ desc })} />
+                  <ToneSelect value={draft.tone} onChange={(tone) => update({ tone })} />
+                </>
+              )}
+              check={checkApproach}
+              onAdd={(draft) => saveAbout({ approaches: [...about.approaches, draft] })}
+            />
           </div>
           <div className="grid gap-4 md:grid-cols-2">
             {about.approaches.map((item, idx) => (
@@ -455,17 +476,34 @@ export function AboutEditorTab({
 
           <div className="flex items-center justify-between">
             <span className="text-sm font-semibold text-ink">Credentials List</span>
-            <button
-              type="button"
-              onClick={() =>
-                updateAbout({
-                  qualifications: [...about.qualifications, { title: "", issuer: "" }],
-                })
-              }
-              className="rounded-lg border border-primary/40 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary hover:bg-primary/20"
-            >
-              + Add Qualification
-            </button>
+            <AddCardButton
+              label="+ Add Qualification"
+              title="Add a qualification"
+              blank={blankQualification}
+              fields={(draft, update) => (
+                <>
+                  <TextField
+                    label="Title"
+                    value={draft.title}
+                    onChange={(title) => update({ title })}
+                    placeholder="e.g., CBT & REBT"
+                  />
+                  <TextField
+                    label="Credential or role (optional)"
+                    value={draft.subtitle ?? ""}
+                    onChange={(subtitle) => update({ subtitle, issuer: subtitle })}
+                  />
+                  <AreaField
+                    label="Description (optional)"
+                    value={draft.description ?? ""}
+                    onChange={(description) => update({ description })}
+                  />
+                  <ToneSelect value={draft.tone} onChange={(tone) => update({ tone })} />
+                </>
+              )}
+              check={checkQualification}
+              onAdd={(draft) => saveAbout({ qualifications: [...about.qualifications, draft] })}
+            />
           </div>
           <div className="space-y-3">
             {about.qualifications.map((qual, idx) => (

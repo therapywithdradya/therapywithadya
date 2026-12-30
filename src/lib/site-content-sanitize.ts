@@ -15,7 +15,7 @@ function withValidTone<T extends { tone?: unknown }>(item: T): T {
   return { ...item, tone: isToneName(item.tone) ? item.tone : undefined };
 }
 
-function slugify(value: string): string {
+export function slugify(value: string): string {
   return value
     .trim()
     .toLowerCase()

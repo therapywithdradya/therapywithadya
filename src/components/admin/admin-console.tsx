@@ -260,8 +260,9 @@ export function AdminConsole({ onLoggedOut }: { onLoggedOut: () => void }) {
     return () => window.removeEventListener("beforeunload", warn);
   }, [isDirty]);
 
+  /** Resolves to an error message, or null when the draft was saved. */
   const saveDraft = useCallback(
-    async (next?: EditableSiteContent): Promise<boolean> => {
+    async (next?: EditableSiteContent): Promise<string | null> => {
       setIsSaving(true);
       try {
         const res = await fetch("/api/admin/site-content", {
@@ -275,10 +276,11 @@ export function AdminConsole({ onLoggedOut }: { onLoggedOut: () => void }) {
         applyState(data);
         setPreviewKey((k) => k + 1);
         showToast("success", "Draft saved. Press Publish when you're ready for visitors to see it.");
-        return true;
+        return null;
       } catch (err) {
-        showToast("error", err instanceof Error ? err.message : "Could not save.");
-        return false;
+        const message = err instanceof Error ? err.message : "Could not save.";
+        showToast("error", message);
+        return message;
       } finally {
         setIsSaving(false);
       }
@@ -287,7 +289,7 @@ export function AdminConsole({ onLoggedOut }: { onLoggedOut: () => void }) {
   );
 
   const runAction = async (action: "publish" | "revert" | "discard") => {
-    if (action === "publish" && isDirty && !(await saveDraft())) return;
+    if (action === "publish" && isDirty && (await saveDraft()) !== null) return;
     setIsSaving(true);
     try {
       const res = await fetch("/api/admin/site-content", {
@@ -361,9 +363,7 @@ export function AdminConsole({ onLoggedOut }: { onLoggedOut: () => void }) {
   const tabProps = {
     content,
     setContent,
-    onSave: async (next?: EditableSiteContent) => {
-      await saveDraft(next);
-    },
+    onSave: saveDraft,
     isSaving,
     inputClass,
     textareaClass,
