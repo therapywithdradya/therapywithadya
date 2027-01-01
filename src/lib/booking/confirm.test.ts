@@ -34,6 +34,10 @@ vi.mock("@/lib/notifications/email", () => ({
   sendAttentionEmail: (args: unknown) => mockSendAttention(args),
 }));
 
+vi.mock("@/lib/site-content.server", () => ({
+  resolveDynamicSessionBySlug: async () => undefined,
+}));
+
 import { confirmBooking } from "./confirm";
 
 describe("confirmBooking", () => {

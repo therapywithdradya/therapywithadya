@@ -1,3 +1,4 @@
+import { MAX_PACKAGE_SESSIONS, MIN_PACKAGE_SESSIONS } from "@/lib/booking/packages";
 import { isToneName } from "@/lib/card-tones";
 import {
   DEFAULT_SITE_CONTENT,
@@ -13,6 +14,12 @@ export class SiteContentInputError extends Error {}
 /** Keep a card colour only if it names a real tone; otherwise use the rotation. */
 function withValidTone<T extends { tone?: unknown }>(item: T): T {
   return { ...item, tone: isToneName(item.tone) ? item.tone : undefined };
+}
+
+/** A package has at least two sessions; anything less is an ordinary session. */
+function cleanPackageSessions(value: unknown): number | undefined {
+  const count = Math.round(Number(value) || 0);
+  return count >= MIN_PACKAGE_SESSIONS ? Math.min(MAX_PACKAGE_SESSIONS, count) : undefined;
 }
 
 export function slugify(value: string): string {
@@ -54,6 +61,7 @@ export function sanitizeSiteContent(input: unknown): EditableSiteContent {
       durationMinutes: Math.max(15, Math.min(240, Math.round(Number(s.durationMinutes) || 60))),
       bufferMinutes: Math.max(0, Math.min(60, Math.round(Number(s.bufferMinutes) || 15))),
       pricePaise: Math.max(100, Math.round(Number(s.pricePaise) || 100000)),
+      packageSessions: cleanPackageSessions(s.packageSessions),
       visible: s.visible === false ? false : undefined,
     }))
     .map(withValidTone);

@@ -2,6 +2,7 @@
 
 import { useId } from "react";
 import { ToneSelect } from "@/components/admin/tone-select";
+import { MAX_PACKAGE_SESSIONS } from "@/lib/booking/packages";
 import type { EditableServiceItem, EditableSessionItem } from "@/lib/site-content-types";
 import { inputClass, textareaClass } from "./admin-shared";
 import { StringListEditor } from "./string-list-editor";
@@ -132,9 +133,17 @@ export function SessionFields({
         />
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2">
         <NumberField
-          label="Calendar Duration (mins)"
+          label="Sessions in Package (empty for a single session)"
+          min={2}
+          max={MAX_PACKAGE_SESSIONS}
+          zeroIsEmpty
+          value={session.packageSessions ?? 0}
+          onChange={(count) => update({ packageSessions: count || undefined })}
+        />
+        <NumberField
+          label="Calendar Duration of One Session (mins)"
           min={15}
           max={240}
           zeroIsEmpty

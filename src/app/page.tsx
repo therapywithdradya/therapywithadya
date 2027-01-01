@@ -19,6 +19,7 @@ import { BookingCta } from "@/components/home/booking-cta";
 import { cardTone } from "@/lib/card-tones";
 import { wash } from "@/lib/section-wash";
 import { rail } from "@/lib/mobile-rail";
+import { SessionPackages } from "@/components/sessions/session-packages";
 import { ReviewMarquee } from "@/components/reviews/review-marquee";
 import { toMarqueeReviews } from "@/lib/marquee-reviews";
 import type { Metadata } from "next";
@@ -71,6 +72,8 @@ export default async function HomePage() {
     getGalleryItems(),
     getSiteContent(),
   ]);
+  const singleSessions = sessions.filter((s) => !s.packageSessions);
+  const packages = sessions.filter((s) => s.packageSessions);
 
   const nowMs = clockMs();
   const approvedReviews = testimonials
@@ -231,7 +234,7 @@ export default async function HomePage() {
               intro={content.homeSections.sessionsIntro ?? site.home.sessionsIntro}
             />
             <ul className={`mt-8 list-none ${rail.list} md:grid-cols-2 lg:grid-cols-3`}>
-              {sessions.map((session, idx) => {
+              {singleSessions.map((session, idx) => {
                 const tone = cardTone(idx, { wash: "butter", offset: 5, override: session.tone });
                 return (
                   <li key={session.slug} className={`min-w-0 ${rail.item}`}>
@@ -282,6 +285,17 @@ export default async function HomePage() {
                 );
               })}
             </ul>
+            {packages.length > 0 ? (
+              <div className="mt-12">
+                <h3 className="font-heading text-[clamp(1.5rem,3vw,2rem)] leading-tight text-ink">
+                  {content.sessionsPage.packagesTitle}
+                </h3>
+                <p className="mt-3 max-w-2xl text-muted [overflow-wrap:anywhere]">
+                  {content.sessionsPage.packagesIntro}
+                </p>
+                <SessionPackages packages={packages} wash="butter" offset={2} headingLevel="h4" />
+              </div>
+            ) : null}
             <Link
               href={`/sessions`}
               className="mt-8 inline-flex min-h-11 items-center font-semibold text-emerald-800 underline-offset-4 hover:underline"

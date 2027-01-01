@@ -33,6 +33,7 @@ Each section also has **Reset … to default**. It brings back the original text
 - *Home & contact*: the big welcome section, homepage text and photos, email, phone, social links.
 - *About*: biography, qualifications, approaches, photos.
 - *Services & sessions*: service cards, session cards, fees and durations. Each card has a **Shown on website** switch: a hidden session can't be booked.
+  - **Packages:** on a session card, fill in **Sessions in Package** (for example 3) and set the fee to the total price. It then appears under "Session packages". The client pays once and books only the first session online; you arrange the rest and add them to your Google Calendar.
 - *Other pages & policies*: Events, Gallery, Reviews and Contact page text, privacy and cancellation text.
 
 **Collections**: these save straight away, without Publish.

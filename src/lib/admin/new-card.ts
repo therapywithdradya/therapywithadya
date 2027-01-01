@@ -1,3 +1,4 @@
+import { MAX_PACKAGE_SESSIONS } from "@/lib/booking/packages";
 import { slugify } from "@/lib/site-content-sanitize";
 import type {
   EditableApproachItem,
@@ -62,6 +63,9 @@ export function checkSession(s: EditableSessionItem): string | null {
     return "Enter a calendar duration between 15 and 240 minutes.";
   }
   if (s.bufferMinutes > 60) return "Enter a buffer of 60 minutes or less.";
+  if (s.packageSessions === 1 || (s.packageSessions ?? 0) > MAX_PACKAGE_SESSIONS) {
+    return `Enter 2 to ${MAX_PACKAGE_SESSIONS} sessions for a package, or leave the box empty for a single session.`;
+  }
   return null;
 }
 

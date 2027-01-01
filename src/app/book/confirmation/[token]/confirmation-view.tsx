@@ -14,6 +14,7 @@ import {
   IndianRupee,
 } from "lucide-react";
 import { SIGN_IN_URL } from "@/lib/auth-urls";
+import { packageNote } from "@/lib/booking/packages";
 import { formatDuration, formatPriceFromPaise } from "@/lib/format";
 import { useAuthFetch } from "@/lib/use-auth-fetch";
 
@@ -30,6 +31,7 @@ type BookingData = {
   holdExpiresAt: string | null;
   durationMinutes: number;
   amountPaise: number;
+  packageSessions?: number;
   needsAttention: boolean;
 };
 
@@ -265,6 +267,10 @@ export function ConfirmationView({ token }: { token: string }) {
           <h2 className="text-xl font-serif font-medium text-ink mt-0.5">{booking.sessionName}</h2>
           <span className="text-xs text-muted">Consultant: Dr. Adya Vats (Clinical Psychologist)</span>
         </div>
+
+        {booking.packageSessions ? (
+          <p className="text-sm text-ink">{packageNote(booking.packageSessions)}</p>
+        ) : null}
 
         <div className="grid gap-3 sm:grid-cols-2 text-sm">
           <div className="flex items-center gap-2.5 text-ink">

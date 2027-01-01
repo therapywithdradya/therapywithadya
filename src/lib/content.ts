@@ -7,6 +7,7 @@ import {
   getDummyTestimonials,
 } from "@/content/dummy-data";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
+import { packageSavingPaise } from "@/lib/booking/packages";
 import { sessions as defaultSessions } from "@/lib/booking/session-config";
 import { site } from "@/content/site";
 import { getSiteContent } from "@/lib/site-content.server";
@@ -34,6 +35,10 @@ export type PublicSession = {
   durationLabel?: string;
   mode: "online";
   priceLabel: string | null;
+  /** Set for a package: how many sessions the price covers. */
+  packageSessions?: number;
+  /** "Save ₹300" when a package is cheaper than booking one at a time. */
+  savingLabel: string | null;
   /** Card colour picked in admin. */
   tone?: ToneName;
 };
@@ -74,18 +79,23 @@ export async function getSessions(): Promise<PublicSession[]> {
     // fallback to defaults
   }
 
-  return activeSessions.map((session) => ({
-    slug: session.slug,
-    name: session.name,
-    description: session.description,
-    whoItFor: session.whoItFor,
-    approaches: session.approaches,
-    durationMinutes: session.durationMinutes,
-    durationLabel: session.durationLabel,
-    mode: "online",
-    priceLabel: priceLabelFor(session.pricePaise),
-    tone: session.tone,
-  }));
+  return activeSessions.map((session) => {
+    const saving = packageSavingPaise(session, activeSessions);
+    return {
+      slug: session.slug,
+      name: session.name,
+      description: session.description,
+      whoItFor: session.whoItFor,
+      approaches: session.approaches,
+      durationMinutes: session.durationMinutes,
+      durationLabel: session.durationLabel,
+      mode: "online",
+      priceLabel: priceLabelFor(session.pricePaise),
+      packageSessions: session.packageSessions,
+      savingLabel: saving > 0 ? `Save ${formatInrFromPaise(saving)}` : null,
+      tone: session.tone,
+    };
+  });
 }
 
 export async function getPractitionerProfile(): Promise<PractitionerProfileRow> {

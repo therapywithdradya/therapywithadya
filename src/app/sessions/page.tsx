@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PolicySummary } from "@/components/policy/PolicySummary";
+import { SessionPackages } from "@/components/sessions/session-packages";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Container } from "@/components/ui/container";
@@ -27,7 +28,9 @@ export async function generateMetadata(): Promise<Metadata> {
 
 
 export default async function SessionsPage() {
-  const [sessions, content] = await Promise.all([getSessions(), getSiteContent()]);
+  const [allSessions, content] = await Promise.all([getSessions(), getSiteContent()]);
+  const sessions = allSessions.filter((s) => !s.packageSessions);
+  const packages = allSessions.filter((s) => s.packageSessions);
   const copy = content.sessionsPage;
 
   return (
@@ -110,6 +113,19 @@ export default async function SessionsPage() {
           </ul>
         </Container>
       </section>
+
+      {packages.length > 0 ? (
+        <section
+          id="packages"
+          aria-labelledby="packages-title"
+          className={`scroll-mt-24 py-section ${wash("sky")}`}
+        >
+          <Container>
+            <SectionHeading id="packages-title" title={copy.packagesTitle} intro={copy.packagesIntro} />
+            <SessionPackages packages={packages} wash="sky" />
+          </Container>
+        </section>
+      ) : null}
 
       <section
         aria-labelledby="booking-steps-title"

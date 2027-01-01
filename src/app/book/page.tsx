@@ -11,6 +11,7 @@ import { SectionHeading } from "@/components/ui/section-heading";
 import { isOnlineBookingOpen } from "@/lib/env.server";
 import { getOrCreateProfile } from "@/lib/profile";
 import { getPublishedSiteContent, getSiteContent } from "@/lib/site-content.server";
+import { sessionParam, withSession } from "@/lib/booking/book-links";
 import { bookingDayLists } from "@/lib/booking/schedule";
 import type { Metadata } from "next";
 import { isVisible } from "@/lib/site-content-types";
@@ -25,7 +26,7 @@ export function generateMetadata(): Metadata {
 }
 
 
-export default async function BookPage() {
+export default async function BookPage({ searchParams }: PageProps<"/book">) {
   // Read the switch on every request instead of fixing it at build time
   await connection();
   // Before the login check: nobody should have to sign up just to read the notice
@@ -33,12 +34,13 @@ export default async function BookPage() {
     return <BookingClosedPage />;
   }
 
+  const chosenSession = sessionParam((await searchParams).session);
   // Sends logged-out visitors to log in, then back here
   const { userId } = await auth.protect();
   const profile = await getOrCreateProfile(userId);
   // New clients fill in the intake form once, before choosing a time
   if (needsIntake(profile, getIntakeFormConfig())) {
-    redirect("/book/intake");
+    redirect(withSession("/book/intake", chosenSession));
   }
   const { name, email, phone } = profile;
 
@@ -57,6 +59,7 @@ export default async function BookPage() {
 
         <BookingWizard
           initialSessions={content.sessions.filter(isVisible)}
+          initialSlug={chosenSession}
           initialContact={{ name, email, phone: phone ?? "" }}
           {...bookingDayLists((await getPublishedSiteContent()).schedule)}
         />

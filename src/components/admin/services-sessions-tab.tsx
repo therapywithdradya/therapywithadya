@@ -245,6 +245,28 @@ export function ServicesSessionsTab({
           />
         </div>
 
+        <div>
+          <label htmlFor="packages-title-input" className="block text-sm font-medium text-ink">Packages Title</label>
+          <input
+            id="packages-title-input"
+            type="text"
+            value={content.sessionsPage.packagesTitle}
+            onChange={(e) => updateSessionsPage({ packagesTitle: e.target.value })}
+            className={inputClass}
+          />
+        </div>
+
+        <div>
+          <label htmlFor="packages-intro-input" className="block text-sm font-medium text-ink">Packages Intro</label>
+          <textarea
+            id="packages-intro-input"
+            rows={2}
+            value={content.sessionsPage.packagesIntro}
+            onChange={(e) => updateSessionsPage({ packagesIntro: e.target.value })}
+            className={textareaClass}
+          />
+        </div>
+
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label className="block text-sm font-medium text-ink">Booking Steps Eyebrow</label>

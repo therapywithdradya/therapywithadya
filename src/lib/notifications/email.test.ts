@@ -1,6 +1,13 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
+const { mockSend } = vi.hoisted(() => ({ mockSend: vi.fn() }));
+
 vi.mock("server-only", () => ({}));
+vi.mock("resend", () => ({
+  Resend: class {
+    emails = { send: mockSend };
+  },
+}));
 
 import {
   buildAttentionHtml,
@@ -74,6 +81,13 @@ describe("Email Notification Service", () => {
     });
   });
 
+  it("tells both people about the sessions still to arrange in a package", () => {
+    const pack = { ...sampleDetails, packageSessions: 3 };
+    expect(buildClientConfirmationHtml(pack)).toContain("covers all 3 sessions");
+    expect(buildPractitionerNotificationHtml(pack)).toContain("arrange the other 2 sessions");
+    expect(buildClientConfirmationHtml(sampleDetails)).not.toContain("Your package");
+  });
+
   describe("calendar failure and attention emails", () => {
     it("tells both people the truth when the calendar event was not created", () => {
       const failed = { ...sampleDetails, calendarSynced: false };
@@ -109,6 +123,17 @@ describe("Email Notification Service", () => {
       const res = await sendBookingNotificationEmails(sampleDetails);
       expect(res.clientSent).toBe(false);
       expect(res.practitionerSent).toBe(false);
+    });
+
+    it("sends client replies to the public contact address", async () => {
+      process.env.RESEND_API_KEY = "test-key";
+      mockSend.mockResolvedValue({ data: { id: "1" }, error: null });
+      const res = await sendBookingNotificationEmails(sampleDetails);
+      expect(res).toEqual({ clientSent: true, practitionerSent: true });
+      expect(mockSend.mock.calls[0]?.[0]).toMatchObject({
+        to: ["priyanshu@example.com"],
+        replyTo: "adyavats13@gmail.com",
+      });
     });
   });
 });

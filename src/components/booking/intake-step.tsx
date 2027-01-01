@@ -10,7 +10,16 @@ import { useAuthFetch } from "@/lib/use-auth-fetch";
  * The intake Google Form, shown inside the booking flow. The site cannot see whether
  * the form was sent, so the client confirms it with the button.
  */
-export function IntakeStep({ embedUrl, formUrl }: { embedUrl: string; formUrl: string }) {
+export function IntakeStep({
+  bookHref,
+  embedUrl,
+  formUrl,
+}: {
+  /** Where to continue, with the chosen session kept. */
+  bookHref: string;
+  embedUrl: string;
+  formUrl: string;
+}) {
   const router = useRouter();
   const authFetch = useAuthFetch();
   const [saving, setSaving] = useState(false);
@@ -25,7 +34,7 @@ export function IntakeStep({ embedUrl, formUrl }: { embedUrl: string; formUrl: s
         const data = (await res.json().catch(() => ({}))) as { message?: string };
         throw new Error(data.message || "We couldn't save this step. Please try again.");
       }
-      router.push("/book");
+      router.push(bookHref);
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "We couldn't save this step. Please try again.");

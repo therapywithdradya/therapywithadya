@@ -33,6 +33,8 @@ export type EditableSessionItem = {
   durationLabel?: string;
   bufferMinutes: number;
   pricePaise: number;
+  /** Set for a package: how many sessions the price covers. Duration is for one session. */
+  packageSessions?: number;
   /** false hides the session and stops new bookings for it. */
   visible?: boolean;
   /** Card colour picked in admin; leave unset for the automatic rotation. */
@@ -234,6 +236,8 @@ export type EditableSiteContent = {
     title: string;
     description: string;
     intro: string;
+    packagesTitle: string;
+    packagesIntro: string;
     bookingStepsEyebrow: string;
     bookingStepsTitle: string;
     bookingStepsIntro: string;
@@ -367,7 +371,7 @@ export const DEFAULT_SITE_CONTENT: EditableSiteContent = {
     sessionsEyebrow: "Sessions",
     sessionsTitle: "Session Options",
     sessionsIntro:
-      "Choose a focused 30-minute session, an in-depth 60-minute therapy space, or couples counseling tailored to your immediate needs.",
+      "Choose a focused 30–40 minute session, an in-depth 50–60 minute session, couples counseling, or a 3-session package.",
     sessionsLinkLabel: "View full session details",
     bookingTitle: "Book a session",
     bookingText:
@@ -590,7 +594,7 @@ export const DEFAULT_SITE_CONTENT: EditableSiteContent = {
         "Personalized, trauma-informed therapy to help you understand what you’re experiencing, work through challenges, and move forward with greater clarity and self-compassion.\n\nTherapy can offer a space to pause, reflect, understand your patterns, and work towards meaningful change at your own pace.",
       approaches:
         "CBT • REBT • Gestalt • Mindfulness • Hypnotherapy • Art Therapy • Graphology • Trauma-informed approaches",
-      metaNote: "Session Options: 30-minute session — ₹1,000  •  60-minute session — ₹2,000",
+      metaNote: "Session Options: 30–40 minutes — ₹1,500  •  50–60 minutes — ₹2,000  •  3-session packages from ₹4,200",
       href: "/sessions",
       linkLabel: "View Session Options",
     },
@@ -727,9 +731,12 @@ export const DEFAULT_SITE_CONTENT: EditableSiteContent = {
     eyebrow: "Online Counseling & Therapy",
     title: "Sessions",
     description:
-      "Book confidential 30-minute, 60-minute, and couples online therapy sessions with Dr. Adya Vats. Safe, compassionate, and personalized care.",
+      "Book confidential individual and couples online therapy sessions, or a 3-session package, with Dr. Adya Vats. Safe, compassionate, and personalized care.",
     intro:
       "Confidential 1-on-1 and couples consultations tailored to your individual needs. Select a session below to book an appointment.",
+    packagesTitle: "Session packages",
+    packagesIntro:
+      "Planning to come regularly? Pay once for three sessions. Choose a time for the first one now, and Dr. Adya will arrange the other two with you.",
     bookingStepsEyebrow: "Booking Flow",
     bookingStepsTitle: "How booking works",
     bookingStepsIntro:
@@ -748,25 +755,27 @@ export const DEFAULT_SITE_CONTENT: EditableSiteContent = {
   sessions: [
     {
       slug: "individual-therapy-30",
-      name: "Individual Therapy (30 min)",
+      name: "Individual Therapy (30–40 min)",
       description:
         "A focused, compassionate session tailored to your immediate concerns — helping you understand what you’re experiencing, gain clarity, and take meaningful steps forward.",
       approaches: "CBT • REBT • Mindfulness • Gestalt",
       whoItFor:
         "Adolescents and adults seeking support with anxiety, stress, self-doubt, emotional concerns, relationships, and life challenges.",
-      durationMinutes: 30,
+      durationMinutes: 40,
+      durationLabel: "30–40 minutes",
       bufferMinutes: 15,
-      pricePaise: 100000,
+      pricePaise: 150000,
     },
     {
       slug: "individual-therapy-60",
-      name: "Individual Therapy (60 min)",
+      name: "Individual Therapy (50–60 min)",
       description:
         "A deeper therapeutic space to explore your emotions, experiences, patterns, and challenges at your own pace.",
       approaches: "CBT • REBT • Gestalt • Mindfulness • Hypnotherapy • Art Therapy",
       whoItFor:
         "Adolescents and adults navigating anxiety, depression, stress, self-doubt, trauma, relationship concerns, or major life transitions.",
       durationMinutes: 60,
+      durationLabel: "50–60 minutes",
       bufferMinutes: 15,
       pricePaise: 200000,
     },
@@ -782,6 +791,30 @@ export const DEFAULT_SITE_CONTENT: EditableSiteContent = {
       durationLabel: "60–75 minutes",
       bufferMinutes: 15,
       pricePaise: 300000,
+    },
+    {
+      slug: "package-3-sessions-40",
+      name: "3-Session Package (30–40 min)",
+      description:
+        "Three focused individual sessions, for steady support with something specific.",
+      whoItFor: "",
+      durationMinutes: 40,
+      durationLabel: "3 × 30–40 minutes",
+      bufferMinutes: 15,
+      pricePaise: 420000,
+      packageSessions: 3,
+    },
+    {
+      slug: "package-3-sessions-60",
+      name: "3-Session Package (50–60 min)",
+      description:
+        "Three longer individual sessions, with more room to explore and work through things.",
+      whoItFor: "",
+      durationMinutes: 60,
+      durationLabel: "3 × 50–60 minutes",
+      bufferMinutes: 15,
+      pricePaise: 550000,
+      packageSessions: 3,
     },
   ],
   pagesCopy: {
@@ -834,7 +867,7 @@ export const DEFAULT_SITE_CONTENT: EditableSiteContent = {
       appointmentsEyebrow: "Appointments & Programs",
       appointmentsTitle: "Ready to schedule a session?",
       appointmentsText:
-        "You can reserve 30-minute individual therapy, 60-minute individual therapy, or 60–75 minute couples therapy directly online. For school workshops, corporate seminars, or supervision, write in directly.",
+        "You can reserve individual therapy (30–40 or 50–60 minutes), couples therapy (60–75 minutes), or a 3-session package directly online. For school workshops, corporate seminars, or supervision, write in directly.",
       changesEyebrow: "Booking Support",
       changesTitle: "Cancel or change a booking",
     },

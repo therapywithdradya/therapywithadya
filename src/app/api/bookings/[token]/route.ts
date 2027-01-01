@@ -4,6 +4,7 @@ import { hashConfirmationToken } from "@/lib/booking/token";
 import { fetchRazorpayOrderPayments } from "@/lib/razorpay/client";
 import { confirmBooking } from "@/lib/booking/confirm";
 import { denyUnlessOwner } from "@/lib/auth";
+import { resolveDynamicSessionBySlug } from "@/lib/site-content.server";
 import type { BookingByTokenResult } from "@/types/database";
 
 export async function GET(
@@ -87,6 +88,21 @@ export async function GET(
     }
   }
 
+  // Lets the confirmation page say that the other sessions in a package are still to come
+  let packageSessions: number | undefined;
+  try {
+    const { data } = await supabase
+      .from("bookings")
+      .select("session_slug")
+      .eq("id", booking.id)
+      .maybeSingle();
+    packageSessions = data
+      ? (await resolveDynamicSessionBySlug(data.session_slug))?.packageSessions
+      : undefined;
+  } catch {
+    // The note is optional; never fail the status read for it
+  }
+
   // 3. Return sanitized public booking details (zero sensitive tokens or keys)
   return NextResponse.json(
     {
@@ -104,6 +120,7 @@ export async function GET(
         holdExpiresAt: booking.hold_expires_at,
         durationMinutes: booking.duration_minutes,
         amountPaise: booking.amount_paise,
+        packageSessions,
         needsAttention: booking.needs_manual_review,
       },
     },

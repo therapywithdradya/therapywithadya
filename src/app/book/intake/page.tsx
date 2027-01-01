@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { IntakeStep } from "@/components/booking/intake-step";
 import { Container } from "@/components/ui/container";
+import { sessionParam, withSession } from "@/lib/booking/book-links";
 import { buildIntakeFormUrl, getIntakeFormConfig, needsIntake } from "@/lib/intake";
 import { getOrCreateProfile } from "@/lib/profile";
 import { wash } from "@/lib/section-wash";
@@ -12,7 +13,8 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function IntakePage() {
+export default async function IntakePage({ searchParams }: PageProps<"/book/intake">) {
+  const bookHref = withSession("/book", sessionParam((await searchParams).session));
   // Sends logged-out visitors to log in, then back here
   const { userId } = await auth.protect();
   const profile = await getOrCreateProfile(userId);
@@ -20,7 +22,7 @@ export default async function IntakePage() {
   const config = getIntakeFormConfig();
   // Returning clients, or no form set up: go straight to choosing a time
   if (!config || !needsIntake(profile, config)) {
-    redirect("/book");
+    redirect(bookHref);
   }
 
   const contact = { name: profile.name, email: profile.email };
@@ -42,6 +44,7 @@ export default async function IntakePage() {
           </div>
 
           <IntakeStep
+            bookHref={bookHref}
             embedUrl={buildIntakeFormUrl(config, contact, { embedded: true })}
             formUrl={buildIntakeFormUrl(config, contact, { embedded: false })}
           />

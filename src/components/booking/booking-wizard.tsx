@@ -14,6 +14,7 @@ import {
   ChevronLeft,
   Lock,
 } from "lucide-react";
+import { packageNote, remainingSessions } from "@/lib/booking/packages";
 import { formatPriceFromPaise } from "@/lib/format";
 import { useAuthFetch } from "@/lib/use-auth-fetch";
 
@@ -24,35 +25,9 @@ type SessionOption = {
   durationMinutes: number;
   durationLabel?: string;
   pricePaise: number;
+  /** Set for a package: how many sessions the price covers. */
+  packageSessions?: number;
 };
-
-const SESSIONS: SessionOption[] = [
-  {
-    slug: "individual-therapy-30",
-    name: "Individual Therapy (30 min)",
-    description:
-      "A focused, compassionate session tailored to your immediate concerns — helping you understand what you’re experiencing, gain clarity, and take meaningful steps forward.",
-    durationMinutes: 30,
-    pricePaise: 100000,
-  },
-  {
-    slug: "individual-therapy-60",
-    name: "Individual Therapy (60 min)",
-    description:
-      "A deeper therapeutic space to explore your emotions, experiences, patterns, and challenges at your own pace.",
-    durationMinutes: 60,
-    pricePaise: 200000,
-  },
-  {
-    slug: "couples-therapy",
-    name: "Couples Therapy (60–75 min)",
-    description:
-      "A supportive space for couples to communicate openly, understand each other better, work through recurring challenges, and build a healthier, more connected relationship.",
-    durationMinutes: 75,
-    durationLabel: "60–75 minutes",
-    pricePaise: 300000,
-  },
-];
 
 declare global {
   interface Window {
@@ -64,26 +39,35 @@ declare global {
 }
 
 export function BookingWizard({
-  initialSessions,
+  initialSessions: sessionsList,
+  initialSlug,
   initialContact,
   closedWeekdays = [0],
   blockedDates = [],
 }: {
-  initialSessions?: SessionOption[];
+  /** Visible sessions from the website content. Never empty: the editor keeps at least one. */
+  initialSessions: SessionOption[];
+  /** The session whose "Book" button was pressed, from /book?session=… */
+  initialSlug?: string;
   /** Days with no opening hours, as JS weekday numbers (0 = Sunday). From the admin's booking hours. */
   closedWeekdays?: number[];
   /** Whole days off (YYYY-MM-DD) from the admin's booking settings. */
   blockedDates?: string[];
   /** From the client's profile. They can still edit it in step 3. */
   initialContact?: { name: string; email: string; phone: string };
-} = {}) {
+}) {
   const router = useRouter();
   const authFetch = useAuthFetch();
-  const sessionsList = initialSessions && initialSessions.length > 0 ? initialSessions : SESSIONS;
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
+  const sessionGroups = [
+    { title: "Single sessions", items: sessionsList.filter((s) => !s.packageSessions) },
+    { title: "Session packages", items: sessionsList.filter((s) => s.packageSessions) },
+  ].filter((group) => group.items.length > 0);
 
   // Step 1: Session
-  const [selectedSession, setSelectedSession] = useState<SessionOption>(sessionsList[0]!);
+  const [selectedSession, setSelectedSession] = useState<SessionOption>(
+    () => sessionsList.find((s) => s.slug === initialSlug) ?? sessionsList[0]!,
+  );
 
   // Step 2: Date & Slot
   const [selectedDate, setSelectedDate] = useState<string>("");
@@ -443,68 +427,81 @@ export function BookingWizard({
             </p>
           </div>
 
-          <div role="radiogroup" aria-label="Session type" className="grid gap-4 md:grid-cols-2">
-            {sessionsList.map((session) => {
-              const isSelected = selectedSession.slug === session.slug;
-              const selectSession = () => {
-                if (!isSelected) {
-                  setSelectedSession(session);
-                  setSlotsCache({});
-                  setSelectedSlot("");
-                }
-              };
-              return (
-                <div
-                  key={session.slug}
-                  role="radio"
-                  aria-checked={isSelected}
-                  tabIndex={0}
-                  onClick={selectSession}
-                  onKeyDown={(event) => {
-                    if (event.key === "Enter" || event.key === " ") {
-                      event.preventDefault();
-                      selectSession();
-                    }
-                  }}
-                  className={`group relative flex cursor-pointer flex-col justify-between rounded-xl border p-6 transition-all duration-200 ${
-                    isSelected
-                      ? "border-primary bg-primary/5 shadow-elevation-soft ring-1 ring-primary"
-                      : "border-border bg-background/50 hover:border-border/80 hover:bg-background"
-                  }`}
-                >
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between">
-                      <span className="inline-flex items-center gap-1 rounded-full bg-surface px-3 py-1 text-xs font-medium text-accent">
-                        <Clock className="size-3" />
-                        {session.durationLabel ?? `${session.durationMinutes} minutes`}
-                      </span>
-                      <span className="text-lg font-semibold text-primary">
-                        {formatPriceFromPaise(session.pricePaise)}
-                      </span>
-                    </div>
-                    <h3 className="text-lg font-serif font-medium text-ink">
-                      {session.name}
-                    </h3>
-                    <p className="text-xs leading-relaxed text-muted">
-                      {session.description}
-                    </p>
-                  </div>
+          <div role="radiogroup" aria-label="Session type" className="space-y-6">
+            {sessionGroups.map((group) => (
+              <div key={group.title} role="group" aria-label={group.title} className="space-y-3">
+                {sessionGroups.length > 1 ? (
+                  <h3 className="text-sm font-semibold text-ink">{group.title}</h3>
+                ) : null}
+                <div className="grid gap-4 md:grid-cols-2">
+                  {group.items.map((session) => {
+                    const isSelected = selectedSession.slug === session.slug;
+                    const selectSession = () => {
+                      if (!isSelected) {
+                        setSelectedSession(session);
+                        setSlotsCache({});
+                        setSelectedSlot("");
+                      }
+                    };
+                    return (
+                      <div
+                        key={session.slug}
+                        role="radio"
+                        aria-checked={isSelected}
+                        tabIndex={0}
+                        onClick={selectSession}
+                        onKeyDown={(event) => {
+                          if (event.key === "Enter" || event.key === " ") {
+                            event.preventDefault();
+                            selectSession();
+                          }
+                        }}
+                        className={`group relative flex cursor-pointer flex-col justify-between rounded-xl border p-6 transition-all duration-200 ${
+                          isSelected
+                            ? "border-primary bg-primary/5 shadow-elevation-soft ring-1 ring-primary"
+                            : "border-border bg-background/50 hover:border-border/80 hover:bg-background"
+                        }`}
+                      >
+                        <div className="space-y-3">
+                          <div className="flex items-center justify-between">
+                            <span className="inline-flex items-center gap-1 rounded-full bg-surface px-3 py-1 text-xs font-medium text-accent">
+                              <Clock className="size-3" />
+                              {session.durationLabel ?? `${session.durationMinutes} minutes`}
+                            </span>
+                            <span className="text-lg font-semibold text-primary">
+                              {formatPriceFromPaise(session.pricePaise)}
+                            </span>
+                          </div>
+                          <h4 className="text-lg font-serif font-medium text-ink">
+                            {session.name}
+                          </h4>
+                          <p className="text-xs leading-relaxed text-muted">
+                            {session.description}
+                          </p>
+                        </div>
 
-                  <div className="mt-6 flex items-center justify-between border-t border-border/50 pt-4">
-                    <span className="text-xs text-muted">15-min restorative buffer included</span>
-                    <div
-                      className={`size-5 rounded-full border flex items-center justify-center transition-colors ${
-                        isSelected
-                          ? "border-primary bg-primary text-on-primary"
-                          : "border-border bg-transparent"
-                      }`}
-                    >
-                      {isSelected && <span className="text-[10px]">●</span>}
-                    </div>
-                  </div>
+                        <div className="mt-6 flex items-center justify-between border-t border-border/50 pt-4">
+                          <span className="text-xs text-muted">
+                            {session.packageSessions
+                              ? "Pay once, and choose your first session now"
+                              : "15-min restorative buffer included"}
+                          </span>
+                          <div
+                            className={`size-5 shrink-0 rounded-full border flex items-center justify-center transition-colors ${
+                              isSelected
+                                ? "border-primary bg-primary text-on-primary"
+                                : "border-border bg-transparent"
+                            }`}
+                          >
+                            {isSelected && <span className="text-[10px]">●</span>}
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
-              );
-            })}
+              </div>
+            ))}
           </div>
 
           <div className="mt-8 flex justify-end">
@@ -528,6 +525,13 @@ export function BookingWizard({
               All appointments are in India Standard Time (<span className="text-primary font-medium">IST / Asia/Kolkata</span>).
             </p>
           </div>
+
+          {selectedSession.packageSessions ? (
+            <p className="rounded-xl border border-border bg-surface p-4 text-sm text-ink">
+              Choose a time for your first session. Dr. Adya will arrange{" "}
+              {remainingSessions(selectedSession.packageSessions)} with you.
+            </p>
+          ) : null}
 
           {/* Date Chips Carousel */}
           <div>
@@ -756,6 +760,10 @@ export function BookingWizard({
                 </div>
               </div>
             </div>
+
+            {selectedSession.packageSessions ? (
+              <p className="text-sm text-ink">{packageNote(selectedSession.packageSessions)}</p>
+            ) : null}
 
             <div className="grid gap-3 sm:grid-cols-2 text-sm">
               <div className="flex items-center gap-2 text-ink">

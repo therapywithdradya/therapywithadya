@@ -94,7 +94,7 @@ export const site = {
       "A range of personalised psychological services, professional guidance, and reflective offerings designed to support your wellbeing, personal growth, and journey forward.\n\n*Tailored support for where you are, at your own pace.*",
     sessionsTitle: "Session Options",
     sessionsIntro:
-      "Choose a focused 30-minute session, an in-depth 60-minute therapy space, or couples counseling tailored to your immediate needs.",
+      "Choose a focused 30–40 minute session, an in-depth 50–60 minute session, couples counseling, or a 3-session package.",
     bookingTitle: "Book a session",
     bookingText:
       "Take the first step toward self-compassion and mental clarity. Choose a session and reserve your time.",
@@ -126,7 +126,7 @@ export const site = {
     sessions: {
       title: "Sessions",
       description:
-        "Book confidential 60-minute and 90-minute online therapy sessions with Dr. Adya Vats. Safe, compassionate, and personalized care.",
+        "Book confidential individual and couples online therapy sessions, or a 3-session package, with Dr. Adya Vats. Safe, compassionate, and personalized care.",
       intro:
         "Confidential 1-on-1 consultations tailored to your individual needs. Select a session below to book an appointment.",
     },

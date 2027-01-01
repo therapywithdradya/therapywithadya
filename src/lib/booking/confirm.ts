@@ -8,6 +8,7 @@ import {
   sendAttentionEmail,
   sendBookingNotificationEmails,
 } from "@/lib/notifications/email";
+import { resolveDynamicSessionBySlug } from "@/lib/site-content.server";
 import type { ConfirmBookingPaymentResult } from "@/types/database";
 
 export type ConfirmBookingParams = {
@@ -198,7 +199,7 @@ async function loadEmailDetails(bookingId: string) {
   const { data: booking, error } = await getSupabaseAdmin()
     .from("bookings")
     .select(
-      "id, session_name, customer_name, customer_email, customer_phone, duration_minutes, amount_paise, starts_at, ends_at, timezone, review_reason",
+      "id, session_slug, session_name, customer_name, customer_email, customer_phone, duration_minutes, amount_paise, starts_at, ends_at, timezone, review_reason",
     )
     .eq("id", bookingId)
     .single();
@@ -210,6 +211,8 @@ async function loadEmailDetails(bookingId: string) {
     );
     return null;
   }
+
+  const session = await resolveDynamicSessionBySlug(booking.session_slug);
 
   return {
     reviewReason: booking.review_reason,
@@ -224,6 +227,7 @@ async function loadEmailDetails(bookingId: string) {
       startsAt: new Date(booking.starts_at),
       endsAt: new Date(booking.ends_at),
       timezone: booking.timezone,
+      packageSessions: session?.packageSessions,
     },
   };
 }

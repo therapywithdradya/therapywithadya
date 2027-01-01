@@ -2,6 +2,8 @@ import "server-only";
 
 import { Resend } from "resend";
 import { DateTime } from "luxon";
+import { site } from "@/content/site";
+import { packageNote, remainingSessions } from "@/lib/booking/packages";
 import { getEmailEnv } from "@/lib/env.server";
 
 export type BookingEmailDetails = {
@@ -18,6 +20,8 @@ export type BookingEmailDetails = {
   publicToken?: string;
   /** False when the Google Calendar event could not be created. */
   calendarSynced?: boolean;
+  /** Set when a package was bought: how many sessions the payment covers. */
+  packageSessions?: number;
 };
 
 export type AttentionEmailDetails = BookingEmailDetails & {
@@ -116,6 +120,8 @@ export function buildClientConfirmationHtml(details: BookingEmailDetails): strin
         </div>
       </div>
 
+      ${details.packageSessions ? `<p><strong>Your package:</strong> ${packageNote(details.packageSessions)}</p>` : ""}
+
       <div style="text-align: center;">
         <a href="${confirmationUrl}" class="btn">View your booking</a>
       </div>
@@ -130,7 +136,7 @@ export function buildClientConfirmationHtml(details: BookingEmailDetails): strin
       </div>
     </div>
     <div class="footer">
-      Dr. Adya Vats Practice &bull; <a href="mailto:adyavats13@gmail.com" style="color: #C9A86C; text-decoration: none;">adyavats13@gmail.com</a> &bull; <a href="${siteUrl}" style="color: #6C917B; text-decoration: none;">therapywithdradya.com</a>
+      Dr. Adya Vats Practice &bull; <a href="mailto:${site.email}" style="color: #C9A86C; text-decoration: none;">${site.email}</a> &bull; <a href="${siteUrl}" style="color: #6C917B; text-decoration: none;">therapywithdradya.com</a>
     </div>
   </div>
 </body>
@@ -162,6 +168,7 @@ export function buildPractitionerNotificationHtml(details: BookingEmailDetails):
       <tr><td style="padding: 8px 0; color: #666;">Date & Time:</td><td style="font-weight: bold; color: #16251C;">${dateTimeFormatted}</td></tr>
       <tr><td style="padding: 8px 0; color: #666;">Amount Paid:</td><td>${formattedFee}</td></tr>
     </table>
+    ${details.packageSessions ? `<p style="font-size: 14px; font-weight: bold;">This is a package of ${details.packageSessions}, paid in full. Please arrange ${remainingSessions(details.packageSessions)} with the client and add them to your Google Calendar.</p>` : ""}
     ${
       details.calendarSynced === false
         ? `<p style="font-size: 14px; color: #8a1f1f; font-weight: bold;">This session could NOT be added to your Google Calendar. Please add it yourself.</p>`
@@ -269,6 +276,7 @@ export async function sendBookingNotificationEmails(
     const { error: clientError } = await resend.emails.send({
       from: env.EMAIL_FROM,
       to: [details.customerEmail],
+      replyTo: site.email,
       subject: `Confirmed: Your Session with Dr. Adya Vats — ${details.sessionName}`,
       html: clientHtml,
     });
